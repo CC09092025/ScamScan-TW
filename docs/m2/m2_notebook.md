@@ -620,12 +620,271 @@ length: 1
 ### 3.1 My code
 
 ```js
-YOUR ANSWER HERE
+// data-loader.js
+export async function loadScenarioData() {
+  try {
+    const response = await fetch("./data.json");
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to load scenario data: ${error.message}`, {
+      cause: error,
+    });
+  }
+}
+
+// renderer.js
+import { loadScenarioData } from "./data-loader.js";
+
+const INBOX_LIST_ID = "inbox-list";
+
+const BASE_ITEM_CLASSES = "flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4";
+const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
+const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
+
+const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+
+// Populate a single element with plain text (never interpreted as HTML).
+function setText(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value ?? "";
+  }
+}
+
+function createElement(tagName, className, text) {
+  const element = document.createElement(tagName);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined) {
+    element.textContent = text ?? "";
+  }
+
+  return element;
+}
+
+function createInboxItem(scenario, index, isSelected, onSelect) {
+  const itemNumber = scenario.id ?? index + 1;
+  const link = createElement(
+    "a",
+    isSelected ? SELECTED_ITEM_CLASSES : UNSELECTED_ITEM_CLASSES,
+  );
+
+  link.href = `#scenario-${itemNumber}`;
+  link.id = `scenario-${itemNumber}`;
+
+  // `completed` does not tell us whether the scenario was passed, missed, or failed.
+  // Without progress tracking we can't show an accurate result, so don't claim success.
+  const status = createElement(
+    "span",
+    `rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
+  );
+
+  status.title = "Not completed";
+
+  const title = createElement(
+    "h2",
+    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}`,
+    scenario.title ?? "",
+  );
+  const description = createElement(
+    "p",
+    "text-muted mt-1 truncate text-xs",
+    scenario.description ?? "",
+  );
+
+  const content = createElement("div", "min-w-0 flex-1");
+  content.append(title, description);
+
+  link.append(status, content);
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    onSelect(index);
+  });
+
+  return link;
+}
+
+function renderCta(cta) {
+  if (!cta) {
+    return null;
+  }
+
+  const button = createElement(
+    "button",
+    "rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4",
+    cta.label ?? "",
+  );
+
+  button.type = "button";
+  button.id = "email-cta";
+
+  // Preserve the CTA URL safely; it is stored as data, not used for navigation.
+  const url = typeof cta.url === "string" ? cta.url.trim() : "";
+  button.dataset.url = /^https?:\/\//i.test(url) ? url : "";
+
+  return button;
+}
+
+function renderAttachments(attachments) {
+  const list = document.getElementById("email-attachment-list");
+
+  if (!list) {
+    return;
+  }
+
+  list.replaceChildren();
+
+  const items = Array.isArray(attachments) ? attachments : [];
+
+  if (items.length === 0) {
+    list.append(createElement("p", "text-muted text-sm", "No attachments"));
+    return;
+  }
+
+  const attachmentList = createElement("ul", "space-y-1 text-sm");
+
+  items.forEach((attachment, index) => {
+    const listItem = createElement("li");
+
+    listItem.id = `email-attachment-${index + 1}`;
+
+    const name = attachment?.name ?? "";
+    listItem.append(createElement("span", undefined, name));
+
+    if (attachment?.size) {
+      listItem.append(
+        createElement("span", "text-muted", ` (${attachment.size})`),
+      );
+    }
+
+    attachmentList.append(listItem);
+  });
+
+  list.append(attachmentList);
+}
+
+// Populate the email viewer from a scenario's `email` object.
+export function renderScenario(scenario) {
+  const email = scenario?.email ?? {};
+
+  setText("email-subject", email.subject);
+  setText("email-sender-name", email.senderName);
+
+  // Up to two uppercase initials from the sender name; safe when missing/empty.
+  const senderInitials = String(email.senderName ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+  setText("email-avatar", senderInitials);
+  setText("email-sender-address", email.senderAddress);
+  setText("email-timestamp", email.timestamp);
+  setText("email-recipient", email.recipient);
+
+  // Rebuild the email body: greeting, every paragraph, optional call-to-action.
+  const body = document.getElementById("email-body");
+
+  if (body) {
+    body.replaceChildren();
+
+    const greeting = createElement("p", undefined, email.greeting ?? "");
+    greeting.id = "email-greeting";
+    body.append(greeting);
+
+    const paragraphs = Array.isArray(email.paragraphs) ? email.paragraphs : [];
+
+    paragraphs.forEach((text, index) => {
+      const paragraph = createElement("p", undefined, text ?? "");
+      paragraph.id = `email-paragraph-${index + 1}`;
+      body.append(paragraph);
+    });
+
+    const cta = renderCta(email.cta);
+
+    if (cta) {
+      body.append(cta);
+    }
+  }
+
+  setText("email-signature-name", email.signatureName);
+  setText("email-signature-company", email.signatureCompany);
+
+  renderAttachments(email.attachments);
+}
+
+// Load scenario data, render the inbox, wire up selection, select the first scenario.
+export async function renderScenarios() {
+  const inboxList = document.getElementById(INBOX_LIST_ID);
+
+  if (!inboxList) {
+    return;
+  }
+
+  const scenarios = await loadScenarioData();
+  const items = Array.isArray(scenarios) ? scenarios : [];
+
+  let selectedIndex = 0;
+  const inboxItems = [];
+
+  function select(index) {
+    selectedIndex = index;
+
+    inboxItems.forEach((item, itemIndex) => {
+      const isSelected = itemIndex === selectedIndex;
+
+      item.link.className = isSelected
+        ? SELECTED_ITEM_CLASSES
+        : UNSELECTED_ITEM_CLASSES;
+      item.titleElement.classList.toggle("font-semibold", isSelected);
+      item.titleElement.classList.toggle("font-medium", !isSelected);
+    });
+
+    renderScenario(items[selectedIndex]);
+  }
+
+  inboxList.replaceChildren();
+
+  items.forEach((scenario, index) => {
+    const link = createInboxItem(
+      scenario,
+      index,
+      index === selectedIndex,
+      select,
+    );
+    const title = link.querySelector("h2");
+
+    inboxList.append(link);
+    inboxItems.push({ link, titleElement: title });
+  });
+
+  if (items.length > 0) {
+    select(0);
+  } else {
+    // No scenarios to show.
+    inboxList.append(
+      createElement("p", "text-muted text-sm", "No scenarios available."),
+    );
+  }
+}
 ```
 
 ### 3.2 Home page code
 
-```js
+This is the HTML for the email scenario play page (`play/email/index.html`), not the ScamScan home page. It provides the structure that `renderer.js` uses to dynamically display the available email scenarios and their contents.
+
+```html
 <!doctype html>
 <html lang="en">
   <head>
@@ -829,24 +1088,39 @@ YOUR ANSWER HERE
 
 ### 3.3 Live Server or file://
 
-- **The Console message when I opened the core page by double-clicking it (file://):** YOUR ANSWER HERE
+- **The Console message when I opened the core page by double-clicking it (file://):** When I opened the email scenario page by double-clicking its HTML file (`file://`), the browser blocked the JavaScript modules from loading due to the Same-Origin Policy. The Console displayed `Cross-Origin Request Blocked` errors with the reason `CORS request not http`. This prevented `main.js`, `components.js`, and `theme.js` from loading correctly.
 
 ### 3.4 Console proof
 
 ```text
-(document.querySelectorAll("#item-list article").length)
+// I used #inbox-list a not #item-list article.
+document.querySelectorAll("#inbox-list a").length
+10
 ```
 
 ```text
-(the message I see when the path is wrong, for example "dta.json")
+Error: Failed to load scenario data: JSON.parse: unexpected character at line 1 column 1 of the JSON data
+    loadScenarioData data-loader.js:11
+    renderScenarios renderer.js:195
+    <anonymous> main.js:3
+Caused by: SyntaxError: JSON.parse: unexpected character at line 1 column 1 of the JSON data
+main.js:4:11
 ```
 
 ```text
-(the message I see when data.json has a trailing comma)
+Error: Failed to load scenario data: JSON.parse: unexpected character at line 426 column 1 of the JSON data
+    loadScenarioData data-loader.js:11
+    renderScenarios renderer.js:195
+    <anonymous> main.js:3
+Caused by: SyntaxError: JSON.parse: unexpected character at line 426 column 1 of the JSON data
+main.js:4:11
+    <anonymous> main.js:4
+    (Async: promise callback)
+    <anonymous> main.js:3
 ```
 
 ```text
-(the message I see when data.json is []  )
+The inbox section of my UI shows "No scenarios available."
 ```
 
 ### 3.5 Breakpoint
