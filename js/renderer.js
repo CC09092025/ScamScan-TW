@@ -231,5 +231,10 @@ export async function renderScenarios() {
 
   if (items.length > 0) {
     select(0);
+  } else {
+    // No scenarios to show.
+    inboxList.append(
+      createElement("p", "text-muted text-sm", "No scenarios available."),
+    );
   }
 }
