@@ -1,0 +1,220 @@
+import { loadScenarioData } from "./data-loader.js";
+
+const INBOX_LIST_ID = "inbox-list";
+
+const BASE_ITEM_CLASSES = "flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4";
+const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
+const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
+
+const STATUS_COMPLETED_CLASSES = "bg-status-passed";
+const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+
+// Populate a single element with plain text (never interpreted as HTML).
+function setText(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value ?? "";
+  }
+}
+
+function createElement(tagName, className, text) {
+  const element = document.createElement(tagName);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined) {
+    element.textContent = text ?? "";
+  }
+
+  return element;
+}
+
+function createInboxItem(scenario, index, isSelected, onSelect) {
+  const itemNumber = scenario.id ?? index + 1;
+  const link = createElement(
+    "a",
+    isSelected ? SELECTED_ITEM_CLASSES : UNSELECTED_ITEM_CLASSES,
+  );
+
+  link.href = `#scenario-${itemNumber}`;
+  link.id = `scenario-${itemNumber}`;
+
+  const isCompleted = Boolean(scenario.completed);
+  const status = createElement(
+    "span",
+    `rounded-pill size-2.5 shrink-0 ${isCompleted ? STATUS_COMPLETED_CLASSES : STATUS_UNCOMPLETED_CLASSES}`,
+  );
+
+  status.title = isCompleted ? "Completed successfully" : "Not completed";
+
+  const title = createElement(
+    "h2",
+    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}`,
+    scenario.title ?? "",
+  );
+  const description = createElement(
+    "p",
+    "text-muted mt-1 truncate text-xs",
+    scenario.description ?? "",
+  );
+
+  const content = createElement("div", "min-w-0 flex-1");
+  content.append(title, description);
+
+  link.append(status, content);
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    onSelect(index);
+  });
+
+  return link;
+}
+
+function renderCta(cta) {
+  if (!cta) {
+    return null;
+  }
+
+  const button = createElement(
+    "button",
+    "rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4",
+    cta.label ?? "",
+  );
+
+  button.type = "button";
+  button.id = "email-cta";
+
+  return button;
+}
+
+function renderAttachments(attachments) {
+  const list = document.getElementById("email-attachment-list");
+
+  if (!list) {
+    return;
+  }
+
+  list.replaceChildren();
+
+  const items = Array.isArray(attachments) ? attachments : [];
+
+  if (items.length === 0) {
+    list.append(createElement("p", "text-muted text-sm", "No attachments"));
+    return;
+  }
+
+  const attachmentList = createElement("ul", "space-y-1 text-sm");
+
+  items.forEach((attachment, index) => {
+    const listItem = createElement("li");
+
+    listItem.id = `email-attachment-${index + 1}`;
+
+    const name = attachment?.name ?? "";
+    listItem.append(createElement("span", undefined, name));
+
+    if (attachment?.size) {
+      listItem.append(
+        createElement("span", "text-muted", ` (${attachment.size})`),
+      );
+    }
+
+    attachmentList.append(listItem);
+  });
+
+  list.append(attachmentList);
+}
+
+// Populate the email viewer from a scenario's `email` object.
+export function renderScenario(scenario) {
+  const email = scenario?.email ?? {};
+
+  setText("email-subject", email.subject);
+  setText("email-sender-name", email.senderName);
+  setText("email-sender-address", email.senderAddress);
+  setText("email-timestamp", email.timestamp);
+  setText("email-recipient", email.recipient);
+
+  // Rebuild the email body: greeting, every paragraph, optional call-to-action.
+  const body = document.getElementById("email-body");
+
+  if (body) {
+    body.replaceChildren();
+
+    const greeting = createElement("p", undefined, email.greeting ?? "");
+    greeting.id = "email-greeting";
+    body.append(greeting);
+
+    const paragraphs = Array.isArray(email.paragraphs) ? email.paragraphs : [];
+
+    paragraphs.forEach((text, index) => {
+      const paragraph = createElement("p", undefined, text ?? "");
+      paragraph.id = `email-paragraph-${index + 1}`;
+      body.append(paragraph);
+    });
+
+    const cta = renderCta(email.cta);
+
+    if (cta) {
+      body.append(cta);
+    }
+  }
+
+  setText("email-signature-name", email.signatureName);
+  setText("email-signature-company", email.signatureCompany);
+
+  renderAttachments(email.attachments);
+}
+
+// Load scenario data, render the inbox, wire up selection, select the first scenario.
+export async function renderScenarios() {
+  const inboxList = document.getElementById(INBOX_LIST_ID);
+
+  if (!inboxList) {
+    return;
+  }
+
+  const scenarios = await loadScenarioData();
+  const items = Array.isArray(scenarios) ? scenarios : [];
+
+  let selectedIndex = 0;
+  const inboxItems = [];
+
+  function select(index) {
+    selectedIndex = index;
+
+    inboxItems.forEach((item, itemIndex) => {
+      const isSelected = itemIndex === selectedIndex;
+
+      item.link.className = isSelected
+        ? SELECTED_ITEM_CLASSES
+        : UNSELECTED_ITEM_CLASSES;
+      item.titleElement.classList.toggle("font-semibold", isSelected);
+      item.titleElement.classList.toggle("font-medium", !isSelected);
+    });
+
+    renderScenario(items[selectedIndex]);
+  }
+
+  inboxList.replaceChildren();
+
+  items.forEach((scenario, index) => {
+    const link = createInboxItem(
+      scenario,
+      index,
+      index === selectedIndex,
+      select,
+    );
+    const title = link.querySelector("h2");
+
+    inboxList.append(link);
+    inboxItems.push({ link, titleElement: title });
+  });
+
+  if (items.length > 0) {
+    select(0);
+  }
+}

@@ -40,87 +40,7 @@
         <div
           id="inbox-list"
           class="divide-border min-h-0 flex-1 divide-y overflow-y-auto"
-        >
-          <!-- Scenario 1 -->
-          <a
-            href="#scenario-1"
-            id="scenario-1"
-            class="bg-surface-muted flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-unplayed size-2.5 shrink-0"
-              title="Not completed"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-semibold">
-                Suspicious Job Offer
-              </h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                An unexpected employment opportunity in your inbox.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 2 -->
-          <a
-            href="#scenario-2"
-            id="scenario-2"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-passed size-2.5 shrink-0"
-              title="Completed successfully"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">
-                Investment Opportunity
-              </h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                An investment promising unusually high returns.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 3 -->
-          <a
-            href="#scenario-3"
-            id="scenario-3"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-missed size-2.5 shrink-0"
-              title="Suspicious items missed"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">QR Code Payment</h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                A QR code requesting payment information.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 4 -->
-          <a
-            href="#scenario-4"
-            id="scenario-4"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-failed size-2.5 shrink-0"
-              title="Incorrect selections"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">Account Verification</h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                A message asking you to verify your account credentials.
-              </p>
-            </div>
-          </a>
-        </div>
+        ></div>
 
         <!-- Status legend -->
         <div class="border-border hidden border-t p-5 lg:block">
@@ -212,9 +132,7 @@
             <h2
               id="email-subject"
               class="mb-5 text-lg font-semibold wrap-break-word sm:mb-6 sm:text-xl"
-            >
-              Email Subject
-            </h2>
+            ></h2>
 
             <!-- Sender information -->
             <div class="flex items-start gap-3">
@@ -229,25 +147,19 @@
               <!-- Sender details -->
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p id="email-sender-name" class="text-sm font-semibold">
-                    Sender Name
-                  </p>
+                  <p id="email-sender-name" class="text-sm font-semibold"></p>
 
-                  <span id="email-timestamp" class="text-muted text-xs">
-                    Date and Time
-                  </span>
+                  <span id="email-timestamp" class="text-muted text-xs"></span>
                 </div>
 
                 <p
                   id="email-sender-address"
                   class="text-muted mt-1 text-xs break-all"
-                >
-                  sender@example.com
-                </p>
+                ></p>
 
                 <p class="text-muted mt-1 text-xs">
                   To:
-                  <span id="email-recipient">recipient@example.com</span>
+                  <span id="email-recipient"></span>
                 </p>
               </div>
             </div>
@@ -256,16 +168,11 @@
           <!-- Email body -->
           <div class="sm:p-card flex-1 p-4">
             <div id="email-body" class="max-w-3xl space-y-5 text-sm leading-7">
-              <p id="email-greeting">Hello Recipient,</p>
+              <p id="email-greeting"></p>
 
-              <p id="email-paragraph-1">
-                Email content goes here. This is where the scenario-specific
-                message will be displayed.
-              </p>
+              <p id="email-paragraph-1"></p>
 
-              <p id="email-paragraph-2">
-                Additional paragraphs can be added as needed.
-              </p>
+              <p id="email-paragraph-2"></p>
             </div>
           </div>
 
@@ -276,9 +183,9 @@
           >
             <p>Best regards,</p>
 
-            <p id="email-signature-name" class="font-semibold">Sender Name</p>
+            <p id="email-signature-name" class="font-semibold"></p>
 
-            <p id="email-signature-company" class="text-muted">Company Name</p>
+            <p id="email-signature-company" class="text-muted"></p>
           </div>
 
           <!-- Attachments -->
@@ -290,9 +197,7 @@
               Attachments
             </p>
 
-            <div id="email-attachment-list">
-              <p class="text-muted text-sm">No attachments</p>
-            </div>
+            <div id="email-attachment-list"></div>
           </div>
         </div>
       </section>

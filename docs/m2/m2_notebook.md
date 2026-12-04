@@ -626,7 +626,205 @@ YOUR ANSWER HERE
 ### 3.2 Home page code
 
 ```js
-YOUR ANSWER HERE
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="/css/output.css" />
+    <script type="module" src="../../js/main.js"></script>
+    <title>ScamScan</title>
+
+    <script>
+      const theme = localStorage.getItem("theme");
+
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+
+  <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <!-- Header -->
+    <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
+
+    <!-- Main layout -->
+    <main
+      class="max-w-page mx-auto mt-6 flex w-full flex-1 flex-col gap-4 px-4 pb-6 sm:mt-8 sm:px-6 lg:flex-row lg:gap-6"
+    >
+      <!-- Inbox sidebar -->
+      <aside
+        id="inbox"
+        class="rounded-card border-border bg-surface flex max-h-64 w-full shrink-0 flex-col overflow-hidden border sm:max-h-72 lg:max-h-none lg:w-1/3 lg:max-w-sm"
+      >
+        <div class="border-border border-b p-4 sm:p-5">
+          <h1 class="text-lg font-semibold">Inbox</h1>
+          <p class="text-muted mt-1 text-sm">Your available scenarios</p>
+        </div>
+
+        <!-- Dynamically populated by renderer.js -->
+        <div
+          id="inbox-list"
+          class="divide-border min-h-0 flex-1 divide-y overflow-y-auto"
+        ></div>
+
+        <!-- Status legend -->
+        <div class="border-border hidden border-t p-5 lg:block">
+          <h3
+            class="text-muted mb-3 text-xs font-semibold tracking-wide uppercase"
+          >
+            Status legend
+          </h3>
+
+          <ul class="text-muted space-y-2.5 text-xs">
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-unplayed size-2 shrink-0"
+              ></span>
+              Not completed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-passed size-2 shrink-0"
+              ></span>
+              Completed successfully
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-missed size-2 shrink-0"
+              ></span>
+              Suspicious items missed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-failed size-2 shrink-0"
+              ></span>
+              Incorrect selections
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Email viewing area -->
+      <section
+        id="email-viewer"
+        class="flex min-h-125 min-w-0 flex-1 flex-col gap-4 sm:min-h-150"
+      >
+        <!-- Email toolbar -->
+        <div
+          id="email-toolbar"
+          class="rounded-card border-border bg-surface flex min-h-16 flex-wrap items-center justify-between gap-3 border px-4 py-3 sm:px-5"
+        >
+          <span class="text-sm font-semibold">Email Preview</span>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="email-scam"
+              type="button"
+              class="btn-danger rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Scam
+            </button>
+
+            <button
+              id="email-safe"
+              type="button"
+              class="rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Safe
+            </button>
+
+            <button
+              id="email-confirm"
+              type="button"
+              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+
+        <!-- Email content -->
+        <div
+          id="email-content"
+          class="rounded-card border-border bg-surface flex flex-1 flex-col border"
+        >
+          <!-- Email header -->
+          <div class="border-border sm:p-card border-b p-4">
+            <h2
+              id="email-subject"
+              class="mb-5 text-lg font-semibold wrap-break-word sm:mb-6 sm:text-xl"
+            ></h2>
+
+            <!-- Sender information -->
+            <div class="flex items-start gap-3">
+              <div
+                id="email-avatar"
+                class="rounded-pill bg-border text-muted flex size-10 shrink-0 items-center justify-center text-sm font-semibold"
+              >
+                ?
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p id="email-sender-name" class="text-sm font-semibold"></p>
+                  <span id="email-timestamp" class="text-muted text-xs"></span>
+                </div>
+
+                <p
+                  id="email-sender-address"
+                  class="text-muted mt-1 text-xs break-all"
+                ></p>
+
+                <p class="text-muted mt-1 text-xs">
+                  To:
+                  <span id="email-recipient"></span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email body -->
+          <div class="sm:p-card flex-1 p-4">
+            <div id="email-body" class="max-w-3xl space-y-5 text-sm leading-7">
+              <!-- Dynamically populated by renderer.js -->
+            </div>
+          </div>
+
+          <!-- Email signature -->
+          <div
+            id="email-signature"
+            class="border-border sm:p-card border-t p-4"
+          >
+            <p>Best regards,</p>
+            <p id="email-signature-name" class="font-semibold"></p>
+            <p id="email-signature-company" class="text-muted"></p>
+          </div>
+
+          <!-- Attachments -->
+          <div
+            id="email-attachments"
+            class="border-border sm:p-card border-t p-4"
+          >
+            <p class="text-muted mb-3 text-xs font-semibold uppercase">
+              Attachments
+            </p>
+
+            <div id="email-attachment-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Scripts -->
+    <script type="module" src="/js/components.js"></script>
+    <script type="module" src="/js/theme.js"></script>
+  </body>
+</html>
 ```
 
 ### 3.3 Live Server or file://
