@@ -124,32 +124,494 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 > Paste the whole file. 8 to 12 items. Note which item has the tricky text and which has the long text.
 
 ```json
-YOUR ANSWER HERE
+[
+  {
+    "id": 1,
+    "title": "Suspicious Job Offer",
+    "description": "An unexpected employment opportunity in your inbox.",
+    "category": "Employment",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Remote Position - $45/hr, No Experience Needed",
+      "senderName": "Daniel Hughes",
+      "senderAddress": "d.hughes.recruiting@gmail.com",
+      "timestamp": "Mon, Nov 3, 2026, 9:14 AM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Hello Robert,",
+      "paragraphs": [
+        "We found your resume online and believe you are a perfect fit for our Payment Processing Assistant role. The job is fully remote, pays $45 per hour, and requires no prior experience.",
+        "To get started, we will mail you a cheque to purchase your home office equipment from our approved vendor. Simply deposit it, keep $300 as your first payment, and send the remainder to the vendor by e-transfer.",
+        "Please review the attached job details and reply today, as we only have two positions left."
+      ],
+      "cta": null,
+      "signatureName": "Daniel Hughes",
+      "signatureCompany": "Northbridge Talent Group",
+      "attachments": [{ "name": "Job_Offer_Details.pdf.exe", "size": "212 KB" }]
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "A recruiter from a company would use a company domain, not a free Gmail address."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "High pay with no experience and no interview is a classic bait tactic."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "Being sent a cheque and told to forward money is a fake cheque scam."
+      },
+      {
+        "field": "paragraph-3",
+        "reason": "Artificial urgency pushes you to act before thinking."
+      },
+      {
+        "field": "attachment-1",
+        "reason": "A .pdf.exe file is a program disguised as a document."
+      }
+    ],
+    "explanation": "This is a fake cheque job scam. The cheque eventually bounces, and you owe the bank the money you sent."
+  },
+  {
+    "id": 2,
+    "title": "Investment Opportunity",
+    "description": "An investment promising unusually high returns.",
+    "category": "Finance",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Exclusive: Earn 40% Monthly With Zero Risk",
+      "senderName": "Alex Rivera",
+      "senderAddress": "alex@quantumyield-capital.biz",
+      "timestamp": "Tue, Nov 4, 2026, 2:47 PM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Dear Robert,",
+      "paragraphs": [
+        "I am reaching out because you have been selected for a private investment group. Our members have earned a guaranteed 40% return every month with absolutely no risk to their capital.",
+        "Spots are limited and close at midnight tonight. To secure yours, make a minimum deposit of $1,000 in cryptocurrency using the link below.",
+        "Please keep this opportunity confidential. Our strategy only works if it is not widely known."
+      ],
+      "cta": {
+        "label": "Reserve My Spot",
+        "url": "https://quantumyield-capital.biz/join"
+      },
+      "signatureName": "Alex Rivera",
+      "signatureCompany": "Quantum Yield Capital",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "The .biz domain and lack of any verifiable registration are warning signs."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "Guaranteed high returns with no risk do not exist in legitimate investing."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "Urgency plus a cryptocurrency-only payment is hard to trace or reverse."
+      },
+      {
+        "field": "paragraph-3",
+        "reason": "Secrecy keeps you from asking others for a second opinion."
+      }
+    ],
+    "explanation": "Real investments carry risk and are offered by registered firms. Promises of guaranteed returns are a hallmark of investment fraud."
+  },
+  {
+    "id": 3,
+    "title": "QR Code Payment",
+    "description": "A QR code requesting payment information.",
+    "category": "Payments",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Final Notice: Unpaid Parking Violation",
+      "senderName": "Parking Services",
+      "senderAddress": "billing@cityparking-payments.net",
+      "timestamp": "Wed, Nov 5, 2026, 7:32 AM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Notice to vehicle owner,",
+      "paragraphs": [
+        "Our records show an unpaid parking violation of $65.00 linked to your vehicle. If payment is not received within 24 hours, a late fee of $150.00 will be added.",
+        "To pay quickly, scan the attached QR code with your phone and enter your card details on the payment page."
+      ],
+      "cta": null,
+      "signatureName": "Violations Department",
+      "signatureCompany": "City Parking Services",
+      "attachments": [{ "name": "pay-now-qr.png", "size": "48 KB" }]
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "Municipal services normally use an official government domain."
+      },
+      {
+        "field": "greeting",
+        "reason": "There is no name, plate number or ticket number to identify the violation."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "A short deadline and a threatened penalty create pressure."
+      },
+      {
+        "field": "attachment-1",
+        "reason": "A QR code hides the destination, so you cannot check the link before opening it."
+      }
+    ],
+    "explanation": "This is a QR code phishing attack, sometimes called quishing. Type the official website address yourself instead of scanning."
+  },
+  {
+    "id": 4,
+    "title": "Account Verification",
+    "description": "A message asking you to verify your account credentials.",
+    "category": "Account Security",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Action Required: Verify Your Account Within 24 Hours",
+      "senderName": "Streamline Support",
+      "senderAddress": "no-reply@streamline-account-verify.com",
+      "timestamp": "Thu, Nov 6, 2026, 11:05 PM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Dear Valued Customer,",
+      "paragraphs": [
+        "We detected unusual sign-in activity on your Streamline account. For your protection, your account has been temporarily suspended.",
+        "To restore access, you must verify your email, password and payment method within 24 hours. Accounts that are not verified will be permanently deleted."
+      ],
+      "cta": {
+        "label": "Verify My Account",
+        "url": "http://streamline-account-verify.com/login"
+      },
+      "signatureName": "Account Security Team",
+      "signatureCompany": "Streamline",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "The domain is a lookalike, not the company's real website."
+      },
+      {
+        "field": "greeting",
+        "reason": "A generic greeting means the sender does not know your name."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "Legitimate companies never ask for your password by email."
+      },
+      {
+        "field": "cta",
+        "reason": "The link uses http instead of https and goes to a fake login page."
+      }
+    ],
+    "explanation": "This is a credential phishing email. Go to the service directly instead of using the link in the message."
+  },
+  {
+    "id": 5,
+    "title": "Cloud Storage Full",
+    "description": "A warning that your photos will be deleted unless you upgrade your storage immediately.",
+    "category": "Cloud Storage",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Your photos will be permanently deleted",
+      "senderName": "CloudNest Team",
+      "senderAddress": "storage-alert@cloudnest-support.co",
+      "timestamp": "Fri, Nov 7, 2026, 6:20 PM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Hi there,",
+      "paragraphs": [
+        "Your cloud storage is 100% full. Unless you upgrade immediately, all of your photos and videos will be permanently deleted in 12 hours.",
+        "Upgrade now for just $0.99 to keep your memories safe. Click the button below to update your billing information."
+      ],
+      "cta": {
+        "label": "Upgrade Storage",
+        "url": "https://cloudnest-support.co/upgrade"
+      },
+      "signatureName": "The CloudNest Team",
+      "signatureCompany": "CloudNest",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "The .co domain imitates the real service."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "Services warn you well in advance and do not delete data within hours."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "The tiny price is bait to collect your billing information."
+      }
+    ],
+    "explanation": "Scammers use fear of losing personal files to rush you. Check your storage by signing in to the real app or website."
+  },
+  {
+    "id": 6,
+    "title": "Your \"Package\" Couldn't Be Delivered & <b>Held</b>",
+    "description": "A delivery notice with quotes, an ampersand & <i>HTML-like</i> text, asking you to reschedule via a link.",
+    "category": "Shipping",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "Delivery attempt failed: \"Action needed\" & <b>reschedule</b> now",
+      "senderName": "Parcel Desk",
+      "senderAddress": "delivery@parcel-redelivery-center.com",
+      "timestamp": "Sat, Nov 8, 2026, 10:41 AM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Hello,",
+      "paragraphs": [
+        "We tried to deliver your package today but nobody was home. It's being held at our depot, and a redelivery fee of $2.99 is required.",
+        "Use the link below to pick a new delivery date. If you don't respond within 48 hours, the parcel will be returned to the sender."
+      ],
+      "cta": {
+        "label": "Reschedule Delivery",
+        "url": "https://parcel-redelivery-center.com/track"
+      },
+      "signatureName": "Customer Service",
+      "signatureCompany": "Parcel Desk Logistics",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "The domain does not belong to a known carrier."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "No tracking number or order details are given, and a small fee is requested."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "A short deadline pressures you to click."
+      }
+    ],
+    "explanation": "Fake delivery notices are very common. Use the tracking number from your order confirmation on the carrier's own website."
+  },
+  {
+    "id": 7,
+    "title": "Tax Refund Notification",
+    "description": "A message claiming a government agency owes you a refund and needs your banking details to send it.",
+    "category": "Government",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "You Are Eligible for a Tax Refund of $1,284.50",
+      "senderName": "Revenue Services Office",
+      "senderAddress": "refunds@gov-taxrefund-canada.com",
+      "timestamp": "Sun, Nov 9, 2026, 1:18 PM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Dear Taxpayer,",
+      "paragraphs": [
+        "After a review of your last filing, you are eligible for a refund of $1,284.50. To receive it, please confirm your banking details using the secure form below.",
+        "Refunds that are not claimed within 7 days will be forfeited."
+      ],
+      "cta": {
+        "label": "Claim Refund",
+        "url": "https://gov-taxrefund-canada.com/claim"
+      },
+      "signatureName": "Refund Processing Unit",
+      "signatureCompany": "Revenue Services Office",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "Government agencies use official .gc.ca addresses, not lookalike .com domains."
+      },
+      {
+        "field": "greeting",
+        "reason": "A generic greeting suggests a mass email."
+      },
+      {
+        "field": "paragraph-1",
+        "reason": "Tax agencies do not ask you to enter banking details through an emailed link."
+      },
+      {
+        "field": "paragraph-2",
+        "reason": "A forfeit deadline is used to create urgency."
+      }
+    ],
+    "explanation": "Government impersonation scams are convincing because they sound official. Sign in to your official tax account to check for a refund."
+  },
+  {
+    "id": 8,
+    "title": "Legitimate Order Confirmation",
+    "description": "A receipt for a recent online purchase, with order details and a customer support address.",
+    "category": "Shopping",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": false,
+    "email": {
+      "subject": "Your Hearthside Goods order #48213 is confirmed",
+      "senderName": "Hearthside Goods",
+      "senderAddress": "orders@hearthsidegoods.com",
+      "timestamp": "Mon, Nov 10, 2026, 4:02 PM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Hello Robert,",
+      "paragraphs": [
+        "Thank you for your order. We have received your payment for 1 x Ceramic Pour-Over Set and will send tracking details once it ships, usually within 2 business days.",
+        "Your receipt is attached. If you did not place this order or need help, contact us at support@hearthsidegoods.com."
+      ],
+      "cta": null,
+      "signatureName": "Customer Care",
+      "signatureCompany": "Hearthside Goods",
+      "attachments": [{ "name": "Receipt-48213.pdf", "size": "86 KB" }]
+    },
+    "redFlags": [],
+    "explanation": "This is legitimate. It addresses you by name, matches a purchase you made, asks for no sensitive information and has no pressure to act."
+  },
+  {
+    "id": 9,
+    "title": "Urgent Message From Your Bank's Security Department",
+    "description": "An email that appears to come from your bank, explaining that unusual activity was detected on your account over the past several days, that your online banking access has been temporarily limited as a precaution, and that you must confirm your identity within 24 hours by following the enclosed link and entering your card number, PIN, and security answers, or your account will be permanently closed and any remaining funds frozen pending review.",
+    "category": "Banking",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": true,
+    "email": {
+      "subject": "URGENT: Unusual activity detected - your online banking access has been limited",
+      "senderName": "Maple Credit Union Security",
+      "senderAddress": "security@maplecu-secure-login.net",
+      "timestamp": "Tue, Nov 11, 2026, 8:55 AM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Dear Member,",
+      "paragraphs": [
+        "Our fraud monitoring system has detected unusual activity on your account over the past several days, including multiple sign-in attempts from unrecognised locations and devices. As a precaution, your online banking access has been temporarily limited until your identity can be confirmed.",
+        "To restore full access, you must confirm your identity within 24 hours by following the secure link below and entering your card number, PIN and the answers to your security questions. This step is mandatory for all affected members and cannot be completed over the phone or at a branch.",
+        "If you do not complete verification within the stated time, your account will be permanently closed and any remaining funds will be frozen pending a lengthy review. We apologise for the inconvenience and thank you for your immediate attention to this matter."
+      ],
+      "cta": {
+        "label": "Confirm My Identity",
+        "url": "https://maplecu-secure-login.net/verify"
+      },
+      "signatureName": "Member Security Department",
+      "signatureCompany": "Maple Credit Union",
+      "attachments": []
+    },
+    "redFlags": [
+      {
+        "field": "senderAddress",
+        "reason": "The domain is a lookalike, not the credit union's real website."
+      },
+      { "field": "greeting", "reason": "A real bank would use your name." },
+      {
+        "field": "paragraph-2",
+        "reason": "Banks never ask for your PIN, and claiming it can't be done by phone or branch stops you from checking."
+      },
+      {
+        "field": "paragraph-3",
+        "reason": "Threats of closure and frozen funds are designed to create panic."
+      },
+      {
+        "field": "cta",
+        "reason": "The link leads to a fake site that captures your card details."
+      }
+    ],
+    "explanation": "This is a bank impersonation phishing email. Call the number on the back of your card instead of using any contact details in the message."
+  },
+  {
+    "id": 10,
+    "title": "Appointment Reminder",
+    "description": "A reminder about an upcoming appointment, with the clinic's contact details.",
+    "category": "Appointments",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": false,
+    "email": {
+      "subject": "Reminder: your appointment on Friday, November 14 at 10:30 AM",
+      "senderName": "Lakeview Dental Clinic",
+      "senderAddress": "reminders@lakeviewdental.com",
+      "timestamp": "Wed, Nov 12, 2026, 9:00 AM",
+      "recipient": "robert.miller@example.com",
+      "greeting": "Hello Robert,",
+      "paragraphs": [
+        "This is a friendly reminder that you have a cleaning scheduled at Lakeview Dental Clinic on Friday, November 14 at 10:30 AM.",
+        "If you need to reschedule, please call our front desk at the number listed on our website or on your last visit summary. No payment or personal information is needed ahead of time."
+      ],
+      "cta": null,
+      "signatureName": "Front Desk",
+      "signatureCompany": "Lakeview Dental Clinic",
+      "attachments": []
+    },
+    "redFlags": [],
+    "explanation": "This is legitimate. It matches an appointment you booked, uses your name, has no link and asks for no payment or personal details."
+  }
+]
 ```
 
-- **Fields, and what each one holds (one line each):** YOUR ANSWER HERE
-- **Which M1 data detail each field comes from:** YOUR ANSWER HERE
-- **Tricky-text item (id) and long-text item (id):** YOUR ANSWER HERE
-- **Which of my Milestone 1 form controls are NOT fields of an item, and why:** YOUR ANSWER HERE
+- **Fields, and what each one holds (one line each):**
+  - id: A unique numerical identifier for each email scenario.
+  - title: The name or heading of the scenario.
+  - description: A brief summary of the email's content.
+  - category: The type of scam or email scenario.
+  - difficulty: The assigned difficulty level (Easy, Medium, or Hard).
+  - completed: A Boolean indicating whether the user has completed the scenario.
+  - isScam: A Boolean indicating whether the email is fraudulent.
+  - email: An object containing the email's subject, sender information, timestamp, recipient, greeting.
+  - redFlags: An array containing suspicious email elements and explanations of why they are warning signs.
+  - explanation: An explanation of why the email is legitimate or fraudulent.
+- **Which M1 data detail each field comes from:**
+  - id: Identifies each individual email scenario.
+  - title: Comes from the scenario titles defined in Milestone 1.
+  - description: Comes from the scenario descriptions.
+  - category: Comes from the scam categories identified in Milestone 1.
+  - difficulty: Comes from the difficulty levels assigned to each scenario.
+  - completed: Represents the user's progress through the scenarios.
+  - isScam: Represents the correct classification of each email as legitimate or fraudulent.
+  - email: Comes from the email examples and their individual components, including sender details, message content, links, and attachments.
+  - redFlags: Comes from the suspicious characteristics identified for each email, along with their explanations.
+  - explanation: Comes from the educational explanations provided for each scenario.
+- **Tricky-text item (id) and long-text item (id):**
+  - Tricky-text item: ID 6, "Your "Package" Couldn't Be Delivered & ". It contains quotation marks, an ampersand, and HTML-like tags that must be handled as text rather than interpreted as markup.
+  - Long-text item: ID 9, "Urgent Message From Your Bank's Security Department". It contains an unusually long description and multiple lengthy email paragraphs.
+- **Which of my Milestone 1 form controls are NOT fields of an item, and why:**
+  - Navigation controls, such as buttons for moving between scenarios, are not data fields because they control application navigation rather than describe an email.
+  - Filtering or sorting controls are not data fields because they determine which scenarios are displayed and how they are organized.
+  - Search controls are not data fields because they allow users to find scenarios rather than store information about them.
+  - Buttons for submitting answers or revealing explanations are interface controls that trigger actions rather than store scenario information.
 
 ### 2.3 Console proof
 
+Temporary Console Test
+
 ```text
-(JSON.parse('[{"id": 1,}]')   the exact error message)
+Uncaught SyntaxError: JSON.parse: expected double-quoted property name at line 1 column 11 of the JSON data
+    <anonymous> debugger eval code:1
+ debugger eval code:1:6
+    <anonymous> debugger eval code:1
 ```
 
 ```text
-(JSON.parse('[{"id": 1}]')   the result)
+Array [ {…} ]
+​
+0: Object { id: 1 }
+​
+length: 1
+​
+<prototype>: Array []
 ```
 
-**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** YOUR ANSWER HERE
+**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** The extra comma after `1` is invalid because JSON does not allow trailing commas. If included in `data.json`, parsing would fail, preventing the data loader from loading the scenarios.
 
 ### 2.4 Network panel proof
 
-- **Request method:** YOUR ANSWER HERE
-- **Status code:** YOUR ANSWER HERE
-- **Content-Type:** YOUR ANSWER HERE
-- **Size and time:** YOUR ANSWER HERE
+- **Request method:** GET
+  - **Status code:** 200
+- **Content-Type:** application/json
+- **Size and time:** 18.72 kB (18.45 kB size)
 
 ---
 
@@ -158,35 +620,507 @@ YOUR ANSWER HERE
 ### 3.1 My code
 
 ```js
-YOUR ANSWER HERE
+// data-loader.js
+export async function loadScenarioData() {
+  try {
+    const response = await fetch("./data.json");
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to load scenario data: ${error.message}`, {
+      cause: error,
+    });
+  }
+}
+
+// renderer.js
+import { loadScenarioData } from "./data-loader.js";
+
+const INBOX_LIST_ID = "inbox-list";
+
+const BASE_ITEM_CLASSES = "flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4";
+const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
+const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
+
+const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+
+// Populate a single element with plain text (never interpreted as HTML).
+function setText(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = value ?? "";
+  }
+}
+
+function createElement(tagName, className, text) {
+  const element = document.createElement(tagName);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined) {
+    element.textContent = text ?? "";
+  }
+
+  return element;
+}
+
+function createInboxItem(scenario, index, isSelected, onSelect) {
+  const itemNumber = scenario.id ?? index + 1;
+  const link = createElement(
+    "a",
+    isSelected ? SELECTED_ITEM_CLASSES : UNSELECTED_ITEM_CLASSES,
+  );
+
+  link.href = `#scenario-${itemNumber}`;
+  link.id = `scenario-${itemNumber}`;
+
+  // `completed` does not tell us whether the scenario was passed, missed, or failed.
+  // Without progress tracking we can't show an accurate result, so don't claim success.
+  const status = createElement(
+    "span",
+    `rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
+  );
+
+  status.title = "Not completed";
+
+  const title = createElement(
+    "h2",
+    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}`,
+    scenario.title ?? "",
+  );
+  const description = createElement(
+    "p",
+    "text-muted mt-1 truncate text-xs",
+    scenario.description ?? "",
+  );
+
+  const content = createElement("div", "min-w-0 flex-1");
+  content.append(title, description);
+
+  link.append(status, content);
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    onSelect(index);
+  });
+
+  return link;
+}
+
+function renderCta(cta) {
+  if (!cta) {
+    return null;
+  }
+
+  const button = createElement(
+    "button",
+    "rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4",
+    cta.label ?? "",
+  );
+
+  button.type = "button";
+  button.id = "email-cta";
+
+  // Preserve the CTA URL safely; it is stored as data, not used for navigation.
+  const url = typeof cta.url === "string" ? cta.url.trim() : "";
+  button.dataset.url = /^https?:\/\//i.test(url) ? url : "";
+
+  return button;
+}
+
+function renderAttachments(attachments) {
+  const list = document.getElementById("email-attachment-list");
+
+  if (!list) {
+    return;
+  }
+
+  list.replaceChildren();
+
+  const items = Array.isArray(attachments) ? attachments : [];
+
+  if (items.length === 0) {
+    list.append(createElement("p", "text-muted text-sm", "No attachments"));
+    return;
+  }
+
+  const attachmentList = createElement("ul", "space-y-1 text-sm");
+
+  items.forEach((attachment, index) => {
+    const listItem = createElement("li");
+
+    listItem.id = `email-attachment-${index + 1}`;
+
+    const name = attachment?.name ?? "";
+    listItem.append(createElement("span", undefined, name));
+
+    if (attachment?.size) {
+      listItem.append(
+        createElement("span", "text-muted", ` (${attachment.size})`),
+      );
+    }
+
+    attachmentList.append(listItem);
+  });
+
+  list.append(attachmentList);
+}
+
+// Populate the email viewer from a scenario's `email` object.
+export function renderScenario(scenario) {
+  const email = scenario?.email ?? {};
+
+  setText("email-subject", email.subject);
+  setText("email-sender-name", email.senderName);
+
+  // Up to two uppercase initials from the sender name; safe when missing/empty.
+  const senderInitials = String(email.senderName ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+  setText("email-avatar", senderInitials);
+  setText("email-sender-address", email.senderAddress);
+  setText("email-timestamp", email.timestamp);
+  setText("email-recipient", email.recipient);
+
+  // Rebuild the email body: greeting, every paragraph, optional call-to-action.
+  const body = document.getElementById("email-body");
+
+  if (body) {
+    body.replaceChildren();
+
+    const greeting = createElement("p", undefined, email.greeting ?? "");
+    greeting.id = "email-greeting";
+    body.append(greeting);
+
+    const paragraphs = Array.isArray(email.paragraphs) ? email.paragraphs : [];
+
+    paragraphs.forEach((text, index) => {
+      const paragraph = createElement("p", undefined, text ?? "");
+      paragraph.id = `email-paragraph-${index + 1}`;
+      body.append(paragraph);
+    });
+
+    const cta = renderCta(email.cta);
+
+    if (cta) {
+      body.append(cta);
+    }
+  }
+
+  setText("email-signature-name", email.signatureName);
+  setText("email-signature-company", email.signatureCompany);
+
+  renderAttachments(email.attachments);
+}
+
+// Load scenario data, render the inbox, wire up selection, select the first scenario.
+export async function renderScenarios() {
+  const inboxList = document.getElementById(INBOX_LIST_ID);
+
+  if (!inboxList) {
+    return;
+  }
+
+  const scenarios = await loadScenarioData();
+  const items = Array.isArray(scenarios) ? scenarios : [];
+
+  let selectedIndex = 0;
+  const inboxItems = [];
+
+  function select(index) {
+    selectedIndex = index;
+
+    inboxItems.forEach((item, itemIndex) => {
+      const isSelected = itemIndex === selectedIndex;
+
+      item.link.className = isSelected
+        ? SELECTED_ITEM_CLASSES
+        : UNSELECTED_ITEM_CLASSES;
+      item.titleElement.classList.toggle("font-semibold", isSelected);
+      item.titleElement.classList.toggle("font-medium", !isSelected);
+    });
+
+    renderScenario(items[selectedIndex]);
+  }
+
+  inboxList.replaceChildren();
+
+  items.forEach((scenario, index) => {
+    const link = createInboxItem(
+      scenario,
+      index,
+      index === selectedIndex,
+      select,
+    );
+    const title = link.querySelector("h2");
+
+    inboxList.append(link);
+    inboxItems.push({ link, titleElement: title });
+  });
+
+  if (items.length > 0) {
+    select(0);
+  } else {
+    // No scenarios to show.
+    inboxList.append(
+      createElement("p", "text-muted text-sm", "No scenarios available."),
+    );
+  }
+}
 ```
 
 ### 3.2 Home page code
 
-```js
-YOUR ANSWER HERE
+This is the HTML for the email scenario play page (`play/email/index.html`), not the ScamScan home page. It provides the structure that `renderer.js` uses to dynamically display the available email scenarios and their contents.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="/css/output.css" />
+    <script type="module" src="../../js/main.js"></script>
+    <title>ScamScan</title>
+
+    <script>
+      const theme = localStorage.getItem("theme");
+
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+
+  <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <!-- Header -->
+    <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
+
+    <!-- Main layout -->
+    <main
+      class="max-w-page mx-auto mt-6 flex w-full flex-1 flex-col gap-4 px-4 pb-6 sm:mt-8 sm:px-6 lg:flex-row lg:gap-6"
+    >
+      <!-- Inbox sidebar -->
+      <aside
+        id="inbox"
+        class="rounded-card border-border bg-surface flex max-h-64 w-full shrink-0 flex-col overflow-hidden border sm:max-h-72 lg:max-h-none lg:w-1/3 lg:max-w-sm"
+      >
+        <div class="border-border border-b p-4 sm:p-5">
+          <h1 class="text-lg font-semibold">Inbox</h1>
+          <p class="text-muted mt-1 text-sm">Your available scenarios</p>
+        </div>
+
+        <!-- Dynamically populated by renderer.js -->
+        <div
+          id="inbox-list"
+          class="divide-border min-h-0 flex-1 divide-y overflow-y-auto"
+        ></div>
+
+        <!-- Status legend -->
+        <div class="border-border hidden border-t p-5 lg:block">
+          <h3
+            class="text-muted mb-3 text-xs font-semibold tracking-wide uppercase"
+          >
+            Status legend
+          </h3>
+
+          <ul class="text-muted space-y-2.5 text-xs">
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-unplayed size-2 shrink-0"
+              ></span>
+              Not completed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-passed size-2 shrink-0"
+              ></span>
+              Completed successfully
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-missed size-2 shrink-0"
+              ></span>
+              Suspicious items missed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-failed size-2 shrink-0"
+              ></span>
+              Incorrect selections
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Email viewing area -->
+      <section
+        id="email-viewer"
+        class="flex min-h-125 min-w-0 flex-1 flex-col gap-4 sm:min-h-150"
+      >
+        <!-- Email toolbar -->
+        <div
+          id="email-toolbar"
+          class="rounded-card border-border bg-surface flex min-h-16 flex-wrap items-center justify-between gap-3 border px-4 py-3 sm:px-5"
+        >
+          <span class="text-sm font-semibold">Email Preview</span>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="email-scam"
+              type="button"
+              class="btn-danger rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Scam
+            </button>
+
+            <button
+              id="email-safe"
+              type="button"
+              class="rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Safe
+            </button>
+
+            <button
+              id="email-confirm"
+              type="button"
+              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+
+        <!-- Email content -->
+        <div
+          id="email-content"
+          class="rounded-card border-border bg-surface flex flex-1 flex-col border"
+        >
+          <!-- Email header -->
+          <div class="border-border sm:p-card border-b p-4">
+            <h2
+              id="email-subject"
+              class="mb-5 text-lg font-semibold wrap-break-word sm:mb-6 sm:text-xl"
+            ></h2>
+
+            <!-- Sender information -->
+            <div class="flex items-start gap-3">
+              <div
+                id="email-avatar"
+                class="rounded-pill bg-border text-muted flex size-10 shrink-0 items-center justify-center text-sm font-semibold"
+              >
+                ?
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p id="email-sender-name" class="text-sm font-semibold"></p>
+                  <span id="email-timestamp" class="text-muted text-xs"></span>
+                </div>
+
+                <p
+                  id="email-sender-address"
+                  class="text-muted mt-1 text-xs break-all"
+                ></p>
+
+                <p class="text-muted mt-1 text-xs">
+                  To:
+                  <span id="email-recipient"></span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email body -->
+          <div class="sm:p-card flex-1 p-4">
+            <div id="email-body" class="max-w-3xl space-y-5 text-sm leading-7">
+              <!-- Dynamically populated by renderer.js -->
+            </div>
+          </div>
+
+          <!-- Email signature -->
+          <div
+            id="email-signature"
+            class="border-border sm:p-card border-t p-4"
+          >
+            <p>Best regards,</p>
+            <p id="email-signature-name" class="font-semibold"></p>
+            <p id="email-signature-company" class="text-muted"></p>
+          </div>
+
+          <!-- Attachments -->
+          <div
+            id="email-attachments"
+            class="border-border sm:p-card border-t p-4"
+          >
+            <p class="text-muted mb-3 text-xs font-semibold uppercase">
+              Attachments
+            </p>
+
+            <div id="email-attachment-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Scripts -->
+    <script type="module" src="/js/components.js"></script>
+    <script type="module" src="/js/theme.js"></script>
+  </body>
+</html>
 ```
 
 ### 3.3 Live Server or file://
 
-- **The Console message when I opened the core page by double-clicking it (file://):** YOUR ANSWER HERE
+- **The Console message when I opened the core page by double-clicking it (file://):** When I opened the email scenario page by double-clicking its HTML file (`file://`), the browser blocked the JavaScript modules from loading due to the Same-Origin Policy. The Console displayed `Cross-Origin Request Blocked` errors with the reason `CORS request not http`. This prevented `main.js`, `components.js`, and `theme.js` from loading correctly.
 
 ### 3.4 Console proof
 
 ```text
-(document.querySelectorAll("#item-list article").length)
+// I used #inbox-list a not #item-list article.
+document.querySelectorAll("#inbox-list a").length
+10
 ```
 
 ```text
-(the message I see when the path is wrong, for example "dta.json")
+Error: Failed to load scenario data: JSON.parse: unexpected character at line 1 column 1 of the JSON data
+    loadScenarioData data-loader.js:11
+    renderScenarios renderer.js:195
+    <anonymous> main.js:3
+Caused by: SyntaxError: JSON.parse: unexpected character at line 1 column 1 of the JSON data
+main.js:4:11
 ```
 
 ```text
-(the message I see when data.json has a trailing comma)
+Error: Failed to load scenario data: JSON.parse: unexpected character at line 426 column 1 of the JSON data
+    loadScenarioData data-loader.js:11
+    renderScenarios renderer.js:195
+    <anonymous> main.js:3
+Caused by: SyntaxError: JSON.parse: unexpected character at line 426 column 1 of the JSON data
+main.js:4:11
+    <anonymous> main.js:4
+    (Async: promise callback)
+    <anonymous> main.js:3
 ```
 
 ```text
-(the message I see when data.json is []  )
+The inbox section of my UI shows "No scenarios available."
 ```
 
 ### 3.5 Breakpoint
