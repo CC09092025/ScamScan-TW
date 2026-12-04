@@ -6,7 +6,6 @@ const BASE_ITEM_CLASSES = "flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4";
 const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
 const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
 
-const STATUS_COMPLETED_CLASSES = "bg-status-passed";
 const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
 
 // Populate a single element with plain text (never interpreted as HTML).
@@ -42,13 +41,14 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   link.href = `#scenario-${itemNumber}`;
   link.id = `scenario-${itemNumber}`;
 
-  const isCompleted = Boolean(scenario.completed);
+  // `completed` does not tell us whether the scenario was passed, missed, or failed.
+  // Without progress tracking we can't show an accurate result, so don't claim success.
   const status = createElement(
     "span",
-    `rounded-pill size-2.5 shrink-0 ${isCompleted ? STATUS_COMPLETED_CLASSES : STATUS_UNCOMPLETED_CLASSES}`,
+    `rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
   );
 
-  status.title = isCompleted ? "Completed successfully" : "Not completed";
+  status.title = "Not completed";
 
   const title = createElement(
     "h2",
