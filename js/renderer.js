@@ -87,6 +87,10 @@ function renderCta(cta) {
   button.type = "button";
   button.id = "email-cta";
 
+  // Preserve the CTA URL safely; it is stored as data, not used for navigation.
+  const url = typeof cta.url === "string" ? cta.url.trim() : "";
+  button.dataset.url = /^https?:\/\//i.test(url) ? url : "";
+
   return button;
 }
 
