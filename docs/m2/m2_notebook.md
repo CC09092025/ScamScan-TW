@@ -585,22 +585,33 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 
 ### 2.3 Console proof
 
+Temporary Console Test
+
 ```text
-(JSON.parse('[{"id": 1,}]')   the exact error message)
+Uncaught SyntaxError: JSON.parse: expected double-quoted property name at line 1 column 11 of the JSON data
+    <anonymous> debugger eval code:1
+ debugger eval code:1:6
+    <anonymous> debugger eval code:1
 ```
 
 ```text
-(JSON.parse('[{"id": 1}]')   the result)
+Array [ {…} ]
+​
+0: Object { id: 1 }
+​
+length: 1
+​
+<prototype>: Array []
 ```
 
-**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** YOUR ANSWER HERE
+**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** The extra comma after `1` is invalid because JSON does not allow trailing commas. If included in `data.json`, parsing would fail, preventing the data loader from loading the scenarios.
 
 ### 2.4 Network panel proof
 
-- **Request method:** YOUR ANSWER HERE
-- **Status code:** YOUR ANSWER HERE
-- **Content-Type:** YOUR ANSWER HERE
-- **Size and time:** YOUR ANSWER HERE
+- **Request method:** GET
+  - **Status code:** 200
+- **Content-Type:** application/json
+- **Size and time:** 18.72 kB (18.45 kB size)
 
 ---
 
