@@ -134,6 +134,17 @@ export function renderScenario(scenario) {
 
   setText("email-subject", email.subject);
   setText("email-sender-name", email.senderName);
+
+  // Up to two uppercase initials from the sender name; safe when missing/empty.
+  const senderInitials = String(email.senderName ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+  setText("email-avatar", senderInitials);
   setText("email-sender-address", email.senderAddress);
   setText("email-timestamp", email.timestamp);
   setText("email-recipient", email.recipient);
