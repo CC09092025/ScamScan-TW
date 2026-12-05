@@ -1,6 +1,7 @@
 const SEARCH_INPUT_ID = "scenario-search";
 const SEARCH_CLEAR_ID = "scenario-search-clear";
 const INBOX_LIST_ID = "inbox-list";
+const RESULT_COUNT_ID = "result-count";
 
 // Flatten the searchable fields of a scenario into one lowercase string.
 function searchableText(scenario) {
@@ -57,6 +58,7 @@ export function setupSearch(scenarios) {
   const input = document.getElementById(SEARCH_INPUT_ID);
   const clearButton = document.getElementById(SEARCH_CLEAR_ID);
   const inboxList = document.getElementById(INBOX_LIST_ID);
+  const resultCount = document.getElementById(RESULT_COUNT_ID);
 
   if (!input || !inboxList) {
     return;
@@ -80,6 +82,12 @@ export function setupSearch(scenarios) {
 
     clearButton?.classList.toggle("hidden", term.length === 0);
 
+    if (resultCount) {
+      resultCount.textContent = `${visible.size} ${
+        visible.size === 1 ? "result" : "results"
+      }`;
+    }
+
     if (term && items.length > 0 && visible.size === 0) {
       noResultsMessage = document.createElement("p");
       noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
@@ -96,4 +104,6 @@ export function setupSearch(scenarios) {
     applySearch();
     input.focus();
   });
+
+  applySearch();
 }
