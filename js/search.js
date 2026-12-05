@@ -40,6 +40,16 @@ export function filterScenarios(scenarios, query) {
     return [...items];
   }
 
+  // ":id=5" matches scenario id 5 (or its position when no id is present).
+  const idMatch = term.match(/^:id=(\d+)$/i);
+
+  if (idMatch) {
+    return items.filter(
+      (scenario, index) =>
+        String(scenario?.id ?? index + 1) === idMatch[1],
+    );
+  }
+
   return items.filter((scenario) => searchableText(scenario).includes(term));
 }
 
