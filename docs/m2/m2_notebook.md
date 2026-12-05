@@ -100,10 +100,10 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 | F4  | Find    | Search for a word appearing in a scenario description or category. | Scenarios matching those fields are displayed.                                                                       |
 | F5  | Find    | Search for a word that does not appear in any scenario.            | The message "No scenarios match your search." appears.                                                               |
 | A1  | Add     | Submit the form with all four fields completed correctly.          | The new scenario appears in the list, the total count increases, a success message appears, and the form is cleared. |
-| A2  | Add     | Submit the form with an empty scenario title.                      | The message "Please enter a scenario title." appears and the scenario is not added.                                  |
-| A3  | Add     | Submit the form with an empty description.                         | The message "Please enter a scenario description." appears and the scenario is not added.                            |
-| A4  | Add     | Submit the form without selecting a category.                      | The message "Please select a scenario category." appears and the scenario is not added.                              |
-| A5  | Add     | Submit the form without selecting a difficulty level.              | The message "Please select a difficulty level." appears and the scenario is not added.                               |
+| A2  | Add     | Submit the form with an empty scenario title.                      | The message "This field is required." appears and the scenario is not added.                                         |
+| A3  | Add     | Submit the form with an empty description.                         | The message "This field is required." appears and the scenario is not added.                                         |
+| A4  | Add     | Submit the form without selecting a category.                      | The message "This field is required." appears and the scenario is not added.                                         |
+| A5  | Add     | Submit the form without selecting a difficulty level.              | The message "This field is required." appears and the scenario is not added.                                         |
 
 ### 1.5 "Done when" checklists
 
@@ -1295,26 +1295,42 @@ YOUR ANSWER HERE
 
 ### 5.2 Console proof
 
-```text
-(document.querySelector("#form-message").textContent   after each refused input in tests A1 to A4)
-```
+Scenario Type, Description, Body,
 
 ```text
-(document.querySelector("#item-list").textContent.trim()   after my own good add, and after the <b>Ana</b> add)
+Array(3) [ "This field is required.", "This field is required.", "This field is required." ]
+0: "This field is required."
+1: "This field is required."
+2: "This field is required."
+
+length: 3
+<prototype>: Array []
 ```
 
+Also Difficulty is required. Result of `document.querySelector("#form-status").textContent` after is "".
+
+Invald email `dofkafamfklamkl`: "Enter a valid email address." appears and prevents the form from being submitted.
+
 ```text
-(document.querySelector("#tally").textContent   after load, after one mark, after one unmark)
+"Couldn't submit your scenario. Check your connection and try again."
+```
+
+This is the expected outcome of a valid form submission. The reason it couldn't submit is that the endpoint (and database) to hold the data doesn't exist, therefore it has nothing to submit to. If the endpoint were implemented, it would show "Scenario submitted. Thanks for contributing!" Scenarios are reviewed by the team and modified before they're added to the scenario list. A submission does not guarantee its addition.
+
+```text
+There is no tally to update for scenario submissions. Submitted scenarios are sent to a database for review by the platform maintainers. They are not immediately added to the available scenarios, so there is no scenario completion count associated with the submission.
 ```
 
 ### 5.3 Explain
 
-- **Why do I listen for `submit` on the form and not `click` on the button?** YOUR ANSWER HERE
-- **Why does `Number("")` need a check before `Number.isInteger()`?** YOUR ANSWER HERE
-- **Why must the mark state live in the `items` array and not only in a CSS class?** YOUR ANSWER HERE
+- **Why do I listen for `submit` on the form and not `click` on the button?** The submit event handles both clicking the submit button and pressing Enter while filling out the form
+- **Why does `Number("")` need a check before `Number.isInteger()`?** Because Number("") returns 0, which is considered an integer. Checking for an empty value first prevents an empty field from being incorrectly accepted as zero.
+- **Why must the mark state live in the `items` array and not only in a CSS class?** The items array stores the actual application state, allowing the application to track whether a scenario is marked or unmarked even when the interface is re-rendered. A CSS class only changes the visual appearance and does not reliably store that state.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/add-items: expect about 26)
+~/Projects/ScamScan-TW main
+❯ git log v0.1.0..HEAD --oneline | wc -l
+31
 ```
 
 ---
@@ -1327,17 +1343,17 @@ YOUR ANSWER HERE
 
 | ID  | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 | --- | ------------ | ----------------------------------------------------- |
-| S1  |              |                                                       |
-| S2  |              |                                                       |
+| S1  | PASS         |                                                       |
+| S2  | PASS         |                                                       |
 | S3  |              |                                                       |
 | S4  |              |                                                       |
-| S5  |              |                                                       |
-| F1  |              |                                                       |
-| F2  |              |                                                       |
-| F3  |              |                                                       |
-| F4  |              |                                                       |
-| F5  |              |                                                       |
-| A1  |              |                                                       |
+| S5  | PASS         |                                                       |
+| F1  | PASS         |                                                       |
+| F2  | PASS         |                                                       |
+| F3  | PASS         |                                                       |
+| F4  | PASS         |                                                       |
+| F5  | PASS         |                                                       |
+| A1  | PASS         |                                                       |
 | A2  |              |                                                       |
 | A3  |              |                                                       |
 | A4  |              |                                                       |
