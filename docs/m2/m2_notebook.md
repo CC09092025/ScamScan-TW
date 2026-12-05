@@ -37,7 +37,7 @@ v0.1.0
 | ----- | ----------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | #3    | Display Available Email Scenarios   | Show                     | Users can complete the available scenarios without assistance and receive immediate feedback.                      |
 | #4    | Search and Filter Email Scenarios   | Find                     | Users can correctly identify at least 80% of suspicious elements in the scenarios presented.                       |
-| #5    | Add New Email Scenarios             | Add                      | Users can complete the available scenarios and practise distinguishing between legitimate and fraudulent messages. |
+| #5    | Suggest New Scenarios               | Add                      | Users can complete the available scenarios and practise distinguishing between legitimate and fraudulent messages. |
 
 **Did any of my Milestone 1 Must-haves need a server (log in, save forever, send email)? What did I do with it?**
 
@@ -1125,17 +1125,17 @@ The inbox section of my UI shows "No scenarios available."
 
 ### 3.5 Breakpoint
 
-- **Where I put the breakpoint (file and line):** YOUR ANSWER HERE
-- **One sentence on what I saw in the Scope panel and what it told me:** YOUR ANSWER HERE
+- **Where I put the breakpoint (file and line):** line 214: `renderScenario(items[selectedIndex]);`
+- **One sentence on what I saw in the Scope panel and what it told me:** The Scope panel showed the local variables items, selectedIndex, and inboxItems, allowing me to see which scenario was selected and how the inbox data was being managed.
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** YOUR ANSWER HERE
-- **Why are there two `await` lines (fetch and `.json()`)?** YOUR ANSWER HERE
-- **What did I see on Slow 3G, and why did the page not freeze?** YOUR ANSWER HERE
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** fetch() only rejects when a network error occurs, not when the server returns an HTTP error such as 404. I check response.ok to determine whether the request was successful. If it is false, I throw an error containing the HTTP status and status text.
+- **Why are there two `await` lines (fetch and `.json()`)?** The first await waits for the server to respond and returns a Response object. The second await waits for the response body to be read and parsed as JSON. They are separate asynchronous operations.
+- **What did I see on Slow 3G, and why did the page not freeze?** On Slow 3G, I saw the page take longer to load the scenario data because the simulated network connection was slower. The page did not freeze because fetch() and await are asynchronous. The browser remained responsive while waiting for the request and JSON parsing to finish.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
+13
 ```
 
 ---
@@ -1145,33 +1145,142 @@ The inbox section of my UI shows "No scenarios available."
 ### 4.1 My code
 
 ```js
-YOUR ANSWER HERE
+//search.js
+const SEARCH_INPUT_ID = "scenario-search";
+const SEARCH_CLEAR_ID = "scenario-search-clear";
+const INBOX_LIST_ID = "inbox-list";
+
+// Flatten the searchable fields of a scenario into one lowercase string.
+function searchableText(scenario) {
+  const email = scenario?.email ?? {};
+  const values = [
+    scenario?.title,
+    scenario?.description,
+    scenario?.category,
+    scenario?.difficulty,
+    email.subject,
+    email.senderName,
+    email.senderAddress,
+    email.recipient,
+    email.greeting,
+    ...(Array.isArray(email.paragraphs) ? email.paragraphs : []),
+    email.signatureName,
+    email.signatureCompany,
+    ...(Array.isArray(email.attachments)
+      ? email.attachments.map((attachment) => attachment?.name)
+      : []),
+  ];
+
+  return values
+    .map((value) => String(value ?? ""))
+    .join(" ")
+    .toLowerCase();
+}
+
+// Returns a new array; the original scenario data is never modified.
+export function filterScenarios(scenarios, query) {
+  const term = String(query ?? "")
+    .trim()
+    .toLowerCase();
+  const items = Array.isArray(scenarios) ? scenarios : [];
+
+  if (!term) {
+    return [...items];
+  }
+
+  // ":id=5" matches scenario id 5 (or its position when no id is present).
+  const idMatch = term.match(/^:id=(\d+)$/i);
+
+  if (idMatch) {
+    return items.filter(
+      (scenario, index) => String(scenario?.id ?? index + 1) === idMatch[1],
+    );
+  }
+
+  return items.filter((scenario) => searchableText(scenario).includes(term));
+}
+
+export function setupSearch(scenarios) {
+  const input = document.getElementById(SEARCH_INPUT_ID);
+  const clearButton = document.getElementById(SEARCH_CLEAR_ID);
+  const inboxList = document.getElementById(INBOX_LIST_ID);
+
+  if (!input || !inboxList) {
+    return;
+  }
+
+  const items = Array.isArray(scenarios) ? scenarios : [];
+  const links = [...inboxList.querySelectorAll("a[id]")];
+  let noResultsMessage = null;
+
+  function applySearch() {
+    const term = input.value.trim();
+    const visible = new Set(filterScenarios(items, term));
+
+    noResultsMessage?.remove();
+    noResultsMessage = null;
+
+    // Inbox items are in the same order as the original scenario array.
+    links.forEach((link, index) => {
+      link.hidden = !visible.has(items[index]);
+    });
+
+    clearButton?.classList.toggle("hidden", term.length === 0);
+
+    if (term && items.length > 0 && visible.size === 0) {
+      noResultsMessage = document.createElement("p");
+      noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
+      noResultsMessage.setAttribute("aria-live", "polite");
+      inboxList.append(noResultsMessage);
+      noResultsMessage.textContent = "No matching scenarios found.";
+    }
+  }
+
+  input.addEventListener("input", applySearch);
+
+  clearButton?.addEventListener("click", () => {
+    input.value = "";
+    applySearch();
+    input.focus();
+  });
+}
 ```
 
 ### 4.2 Console proof
 
 ```text
-(document.querySelector("#result-count").textContent   on load, after one search, after a nonsense search)
+document.querySelector("#result-count").textContent
+on load: "10 results"
+"investment": "1 result" (Investment Opportunity)
+nonsense search: "0 results"
 ```
 
 ```text
-(document.querySelector("#no-results").classList.contains("hidden")   for the same three moments)
+// If there is no results the script ADDS the no results text, not hiding or making it appear.
+    if (term && items.length > 0 && visible.size === 0) {
+      noResultsMessage = document.createElement("p");
+      noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
+      noResultsMessage.setAttribute("aria-live", "polite");
+      inboxList.append(noResultsMessage);
+      noResultsMessage.textContent = "No matching scenarios found.";
+    }
+  }
 ```
 
 ### 4.3 Explain
 
-- **Why does an empty search box show every item?** YOUR ANSWER HERE
-- **Why do I filter the `items` array and not the cards on the page?** YOUR ANSWER HERE
-- **Why is `filterItems` called again inside `loadItems`?** YOUR ANSWER HERE
+- **Why does an empty search box show every item?** An empty search query matches every item because there is no search term to compare against. The filtering logic treats an empty query as a match, so all items remain visible.
+- **Why do I filter the `items` array and not the cards on the page?** I filter the items array because it is the original data source. Filtering the data is more reliable than manipulating existing DOM elements, and it allows the page to be rendered again using only the matching results.
+- **Why is `filterItems` called again inside `loadItems`?** filterItems is called again inside loadItems to apply the current search query whenever the data is loaded or refreshed. This ensures that the displayed results stay consistent with the search input instead of automatically showing every item.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/find-items: expect about 18)
+19
 ```
 
 ### 4.4 Pace check
 
 ```text
-(git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l   halfway: you need at least two days now)
+6
 ```
 
 ---
