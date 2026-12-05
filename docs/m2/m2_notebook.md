@@ -1130,12 +1130,12 @@ The inbox section of my UI shows "No scenarios available."
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** YOUR ANSWER HERE
-- **Why are there two `await` lines (fetch and `.json()`)?** YOUR ANSWER HERE
-- **What did I see on Slow 3G, and why did the page not freeze?** YOUR ANSWER HERE
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** `fetch()` only rejects for network errors, not HTTP error responses like 404. I check `response.ok` to determine whether the request succeeded before trying to parse the response.
+- **Why are there two `await` lines (fetch and `.json()`)?** The first `await` waits for the server's response. The second waits for the response body to be read and parsed as JSON. They are separate asynchronous operations.
+- **What did I see on Slow 3G, and why did the page not freeze?** The page took longer to load the scenario data, but the browser remained responsive. This is because `fetch()` and `await` are asynchronous, so the browser can continue handling other tasks while waiting for the response.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
+13
 ```
 
 ---
@@ -1150,28 +1150,52 @@ YOUR ANSWER HERE
 
 ### 4.2 Console proof
 
+Search: safedas
+
 ```text
-(document.querySelector("#result-count").textContent   on load, after one search, after a nonsense search)
+[...document.querySelectorAll("#inbox-list a")]
+  .filter(el => getComputedStyle(el).display !== "none")
+  .length
+0
+```
+
+Search: job
+
+```text
+[...document.querySelectorAll("#inbox-list a")]
+  .filter(el => getComputedStyle(el).display !== "none")
+  .length
+1
 ```
 
 ```text
-(document.querySelector("#no-results").classList.contains("hidden")   for the same three moments)
+The text notice for there being no scenarios under the search query is removed, not hidden.
+    if (term && items.length > 0 && visible.size === 0) {
+      noResultsMessage = document.createElement("p");
+      noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
+      noResultsMessage.textContent = "No matching scenarios found.";
+      inboxList.append(noResultsMessage);
+    }
 ```
 
 ### 4.3 Explain
 
-- **Why does an empty search box show every item?** YOUR ANSWER HERE
-- **Why do I filter the `items` array and not the cards on the page?** YOUR ANSWER HERE
-- **Why is `filterItems` called again inside `loadItems`?** YOUR ANSWER HERE
+- **Why does an empty search box show every item?** Because an empty search query matches every item, so nothing gets filtered out.
+- **Why do I filter the `items` array and not the cards on the page?** Because the array contains the original data, making it easier to filter and re-render the results without manipulating existing DOM elements.
+- **Why is `filterItems` called again inside `loadItems`?** - Because newly loaded items also need to respect the current search query instead of displaying everything regardless of the search.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/find-items: expect about 18)
+~/Projects/ScamScan-TW feat/search*
+❯ git log v0.1.0..HEAD --oneline | wc -l
+18
 ```
 
 ### 4.4 Pace check
 
 ```text
-(git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l   halfway: you need at least two days now)
+~/Projects/ScamScan-TW feat/search*
+❯ git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+6
 ```
 
 ---
@@ -1313,11 +1337,11 @@ YOUR ANSWER HERE
 
 ## Part 8: Git and GitHub
 
-**Repository:** https://github.com/...
-**Issue #3 (closed):** https://github.com/...
-**Issue #4 (closed):** https://github.com/...
-**Issue #5 (closed):** https://github.com/...
-**Merged Pull Request, Show:** https://github.com/...
+**Repository:** https://github.com/CC09092025/ScamScan-TW
+**Issue #3 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/11
+**Issue #4 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/13
+**Issue #5 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/14
+**Merged Pull Request, Show:** https://github.com/CC09092025/ScamScan-TW/pull/15
 **Merged Pull Request, Find:** https://github.com/...
 **Merged Pull Request, Add:** https://github.com/...
 **Merged Pull Request, Polish:** https://github.com/...
