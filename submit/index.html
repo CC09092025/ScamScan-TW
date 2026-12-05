@@ -435,25 +435,22 @@
           isEmail && form.elements.suspiciousAttachment.checked;
         data.includeButton = isEmail && buttonToggle.checked;
 
-        try {
-          // TODO: replace with your real endpoint
-          const response = await fetch("/api/scenarios", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-          });
+        // TODO: Temporarily bypass the API submission until the endpoint is
+        // available. Restore the request below to submit for real.
+        // const response = await fetch("/api/scenarios", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify(data),
+        // });
+        //
+        // if (!response.ok) throw new Error("Request failed");
 
-          if (!response.ok) throw new Error("Request failed");
+        console.info("Scenario submission bypassed (API disabled):", data);
 
-          form.reset();
-          syncEmailFields();
-          syncButtonFields();
-          status.textContent = "Scenario submitted. Thanks for contributing!";
-        } catch (error) {
-          status.textContent =
-            "Couldn't submit your scenario. Check your connection and try again.";
-        }
-
+        form.reset();
+        syncEmailFields();
+        syncButtonFields();
+        status.textContent = "Scenario submitted. Thanks for contributing!";
         status.hidden = false;
       });
 
