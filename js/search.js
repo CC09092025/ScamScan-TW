@@ -83,8 +83,9 @@ export function setupSearch(scenarios) {
     if (term && items.length > 0 && visible.size === 0) {
       noResultsMessage = document.createElement("p");
       noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
-      noResultsMessage.textContent = "No matching scenarios found.";
+      noResultsMessage.setAttribute("aria-live", "polite");
       inboxList.append(noResultsMessage);
+      noResultsMessage.textContent = "No matching scenarios found.";
     }
   }
 
