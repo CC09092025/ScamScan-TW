@@ -31,6 +31,29 @@ function createElement(tagName, className, text) {
   return element;
 }
 
+function createLoadingIndicator() {
+  const wrapper = createElement(
+    "div",
+    "text-muted flex items-center gap-3 p-4 text-sm sm:p-5",
+  );
+
+  wrapper.setAttribute("role", "status");
+  wrapper.setAttribute("aria-live", "polite");
+
+  const spinner = createElement(
+    "span",
+    "border-border border-t-accent size-4 shrink-0 animate-spin rounded-full border-2",
+  );
+
+  spinner.setAttribute("aria-hidden", "true");
+  wrapper.append(
+    spinner,
+    createElement("span", undefined, "Loading scenarios..."),
+  );
+
+  return wrapper;
+}
+
 function createInboxItem(scenario, index, isSelected, onSelect) {
   const itemNumber = scenario.id ?? index + 1;
   const link = createElement(
@@ -191,6 +214,8 @@ export async function renderScenarios() {
   if (!inboxList) {
     return;
   }
+
+  inboxList.replaceChildren(createLoadingIndicator());
 
   let scenarios;
 
