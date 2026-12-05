@@ -192,7 +192,22 @@ export async function renderScenarios() {
     return;
   }
 
-  const scenarios = await loadScenarioData();
+  let scenarios;
+
+  try {
+    scenarios = await loadScenarioData();
+  } catch (error) {
+    console.error(error);
+    inboxList.replaceChildren(
+      createElement(
+        "p",
+        "text-muted p-4 text-sm sm:p-5",
+        "Unable to load scenarios. Please try again later.",
+      ),
+    );
+    return null;
+  }
+
   const items = Array.isArray(scenarios) ? scenarios : [];
 
   let selectedIndex = 0;
