@@ -237,4 +237,6 @@ export async function renderScenarios() {
       createElement("p", "text-muted text-sm", "No scenarios available."),
     );
   }
+
+  return items;
 }
