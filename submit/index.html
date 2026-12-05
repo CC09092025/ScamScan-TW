@@ -135,80 +135,6 @@
                 <p class="field-error text-sm text-red-600" hidden></p>
               </div>
             </div>
-            <!-- Attachments -->
-            <div class="space-y-3">
-              <p class="text-text font-semibold">Attachments</p>
-              <label class="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="legitimateAttachment"
-                  class="h-5 w-5"
-                />
-                <span>Include a legitimate attachment</span>
-              </label>
-              <label class="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="suspiciousAttachment"
-                  class="h-5 w-5"
-                />
-                <span>Include a suspicious attachment</span>
-              </label>
-            </div>
-
-            <!-- Redirect button -->
-            <div class="space-y-4">
-              <label class="flex items-center gap-3">
-                <input
-                  id="includeButton"
-                  type="checkbox"
-                  name="includeButton"
-                  class="h-5 w-5"
-                />
-                <span class="font-semibold">
-                  Include a button that redirects the user
-                </span>
-              </label>
-
-              <div
-                id="button-fields"
-                class="grid grid-cols-2 gap-5 max-md:grid-cols-1"
-                hidden
-              >
-                <div class="space-y-2">
-                  <label
-                    for="buttonLabel"
-                    class="text-text block font-semibold"
-                  >
-                    Button text
-                  </label>
-                  <input
-                    id="buttonLabel"
-                    name="buttonLabel"
-                    type="text"
-                    placeholder="Verify your account"
-                    maxlength="60"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-sm text-red-600" hidden></p>
-                </div>
-
-                <div class="space-y-2">
-                  <label for="buttonUrl" class="text-text block font-semibold">
-                    Button link
-                  </label>
-                  <input
-                    id="buttonUrl"
-                    name="buttonUrl"
-                    type="url"
-                    placeholder="https://example.com/login"
-                    maxlength="300"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-sm text-red-600" hidden></p>
-                </div>
-              </div>
-            </div>
           </fieldset>
 
           <!-- Greeting -->
@@ -241,6 +167,82 @@
             ></textarea>
             <p class="field-error text-sm text-red-600" hidden></p>
           </div>
+
+          <!-- Attachments and Button -->
+          <fieldset
+            id="attachments-fields"
+            class="border-border rounded-card space-y-5 border p-5"
+          >
+            <legend class="text-text px-2 font-semibold">
+              Attachments and button
+            </legend>
+
+            <div class="space-y-3">
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="legitimateAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a legitimate attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="suspiciousAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a suspicious attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  id="includeButton"
+                  type="checkbox"
+                  name="includeButton"
+                  class="h-5 w-5"
+                />
+                <span>Include a button that redirects the user</span>
+              </label>
+            </div>
+
+            <div
+              id="button-fields"
+              class="grid grid-cols-2 gap-5 max-md:grid-cols-1"
+              hidden
+            >
+              <div class="space-y-2">
+                <label for="buttonLabel" class="text-text block font-semibold">
+                  Button text
+                </label>
+                <input
+                  id="buttonLabel"
+                  name="buttonLabel"
+                  type="text"
+                  placeholder="Verify your account"
+                  maxlength="60"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+
+              <div class="space-y-2">
+                <label for="buttonUrl" class="text-text block font-semibold">
+                  Button link
+                </label>
+                <input
+                  id="buttonUrl"
+                  name="buttonUrl"
+                  type="url"
+                  placeholder="https://example.com/login"
+                  maxlength="300"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+            </div>
+          </fieldset>
 
           <!-- Difficulty -->
           <fieldset class="space-y-3">
@@ -295,9 +297,28 @@
       const status = document.getElementById("form-status");
 
       const emailInputs = emailFields.querySelectorAll("input");
+      const attachmentsFields = document.getElementById("attachments-fields");
+      const attachmentInputs = attachmentsFields.querySelectorAll("input");
       const buttonToggle = document.getElementById("includeButton");
       const buttonFields = document.getElementById("button-fields");
       const buttonInputs = buttonFields.querySelectorAll("input");
+
+      function syncEmailFields() {
+        const isEmail = typeSelect.value === "email";
+        emailFields.hidden = !isEmail;
+        attachmentsFields.hidden = !isEmail;
+
+        emailInputs.forEach((input) => {
+          input.disabled = !isEmail;
+          input.required = isEmail;
+        });
+
+        attachmentInputs.forEach((input) => {
+          input.disabled = !isEmail;
+        });
+
+        syncButtonFields();
+      }
 
       function syncButtonFields() {
         const on = buttonToggle.checked && typeSelect.value === "email";
@@ -307,22 +328,6 @@
           input.disabled = !on;
           input.required = on;
         });
-      }
-
-      function syncEmailFields() {
-        const isEmail = typeSelect.value === "email";
-        emailFields.hidden = !isEmail;
-
-        emailInputs.forEach((input) => {
-          input.disabled = !isEmail;
-
-          // Checkboxes and the button fields are never required here
-          const isTextField =
-            input.type !== "checkbox" && !buttonFields.contains(input);
-          input.required = isEmail && isTextField;
-        });
-
-        syncButtonFields();
       }
 
       function showError(field, message) {
@@ -338,6 +343,7 @@
 
         form.querySelectorAll("input, select, textarea").forEach((field) => {
           if (field.disabled) return;
+          if (field.type === "checkbox" || field.type === "radio") return;
 
           const value = field.value.trim();
           let message = "";
@@ -397,7 +403,6 @@
           data[key] = value.trim();
         });
 
-        // Checkboxes only apply to email scenarios
         const isEmail = data.scenarioType === "email";
         data.legitimateAttachment =
           isEmail && form.elements.legitimateAttachment.checked;
@@ -417,6 +422,7 @@
 
           form.reset();
           syncEmailFields();
+          syncButtonFields();
           status.textContent = "Scenario submitted. Thanks for contributing!";
         } catch (error) {
           status.textContent =
@@ -427,6 +433,7 @@
       });
 
       syncEmailFields();
+      syncButtonFields();
     </script>
   </body>
 </html>
