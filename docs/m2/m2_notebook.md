@@ -1945,31 +1945,89 @@ There were initially two errors when checking the Play page HTML. One was header
 **Issue #3 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/11
 **Issue #4 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/13
 **Issue #5 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/14
-**Merged Pull Request, Show:** https://github.com/...
-**Merged Pull Request, Find:** https://github.com/...
-**Merged Pull Request, Add:** https://github.com/...
-**Merged Pull Request, Polish:** https://github.com/...
+**Merged Pull Request, Show:** https://github.com/CC09092025/ScamScan-TW/pull/15
+**Merged Pull Request, Find:** https://github.com/CC09092025/ScamScan-TW/pull/16
+**Merged Pull Request, Add:** https://github.com/CC09092025/ScamScan-TW/pull/19
+**Merged Pull Request, Polish:** https://github.com/CC09092025/ScamScan-TW/pull/20
 **Three open issues for the server milestone:** https://github.com/... , https://github.com/... , https://github.com/...
-**Release v0.2.0:** https://github.com/...
+**Release v0.2.0:** https://github.com/CC09092025/ScamScan-TW/releases/tag/v0.2.0
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l)
+~/Projects/ScamScan-TW main
+❯ git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+6
 ```
 
 ```text
-(git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
+~/Projects/ScamScan-TW main
+❯ git log v0.1.0..HEAD --oneline | wc -l
+42
 ```
 
 ```text
-(git tag)
+~/Projects/ScamScan-TW main
+❯ git tag
+v0.1.0
+v0.2.0
 ```
 
 ```text
-(git branch -a)
+~/Projects/ScamScan-TW main
+❯ git branch -a
+  dev
+  feat/create
+  feat/data
+  feat/improve-submission
+  feat/search
+  feat/search-count
+  game/pages
+  improvements
+  learn/pages
+* main
+  theme/merge
+  ui/lucide
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/dependabot/npm_and_yarn/multi-8cb0106f79
+  remotes/origin/dev
+  remotes/origin/feat/create
+  remotes/origin/feat/data
+  remotes/origin/feat/search
+  remotes/origin/game/pages
+  remotes/origin/improvements
+  remotes/origin/learn/pages
+  remotes/origin/main
+  remotes/origin/theme/merge
+  remotes/origin/ui/lucide
 ```
 
 ```text
-(git log --oneline --graph --all | head -25)
+~/Projects/ScamScan-TW main
+❯ git log --oneline --graph --all | head -25
+*   fcc8655 Merge pull request #25 from CC09092025/improvements
+|\
+| * c7886f0 documentation additions
+|/
+*   e019a6d Merge pull request #20 from CC09092025/improvements
+|\
+| *   d70e2e0 Merge branch 'main' into improvements
+| |\
+| |/
+|/|
+* | b13ef40 Add documentation
+| * 1a6f176 documentation
+| * 71eb4c7 Resolve Nu HTML Checker Errors
+| * e354be7 Made adjustments to the code to satisfy 7.1 checks
+| * 6480acf temporarily bypass API
+| * 51e20e7 Add loading indicator when loading scenarios
+| * e0a9b7e Add notice when fail to find data file.
+| * dfc6fa7 Add documentation
+|/
+*   3a13c8b Merge pull request #19 from CC09092025/feat/create
+|\
+| * b1ce7ec Add more notices
+| * e3a7b5a Add legal notice
+| * f6424d6 Add option to indicate attachment or button inclusion for email scenarios
+| * 86f27e5 create submission form for scenarios
 ```
 
 ---
