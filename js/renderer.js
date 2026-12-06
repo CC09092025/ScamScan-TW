@@ -75,7 +75,9 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
 
   const title = createElement(
     "h2",
-    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}`,
+    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}${
+      scenario.completed ? " done" : ""
+    }`,
     scenario.title ?? "",
   );
   const description = createElement(
@@ -226,14 +228,20 @@ export async function renderScenarios() {
     inboxList.replaceChildren(
       createElement(
         "p",
-        "text-muted p-4 text-sm sm:p-5",
+        "message text-danger m-4",
         "Unable to load scenarios. Please try again later.",
       ),
     );
+    setText("list-status", "Scenarios unavailable.");
+    setText("tally", "");
     return null;
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
+  const completedCount = items.filter((scenario) => scenario?.completed).length;
+
+  setText("list-status", `${items.length} scenarios available.`);
+  setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
 
   let selectedIndex = 0;
   const inboxItems = [];
@@ -252,6 +260,10 @@ export async function renderScenarios() {
     });
 
     renderScenario(items[selectedIndex]);
+    setText(
+      "latest-status",
+      `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
+    );
   }
 
   inboxList.replaceChildren();

@@ -2,6 +2,8 @@ const SEARCH_INPUT_ID = "scenario-search";
 const SEARCH_CLEAR_ID = "scenario-search-clear";
 const INBOX_LIST_ID = "inbox-list";
 const RESULT_COUNT_ID = "result-count";
+const NO_RESULTS_ID = "no-results";
+const LIST_STATUS_ID = "list-status";
 
 // Flatten the searchable fields of a scenario into one lowercase string.
 function searchableText(scenario) {
@@ -46,8 +48,7 @@ export function filterScenarios(scenarios, query) {
 
   if (idMatch) {
     return items.filter(
-      (scenario, index) =>
-        String(scenario?.id ?? index + 1) === idMatch[1],
+      (scenario, index) => String(scenario?.id ?? index + 1) === idMatch[1],
     );
   }
 
@@ -59,6 +60,8 @@ export function setupSearch(scenarios) {
   const clearButton = document.getElementById(SEARCH_CLEAR_ID);
   const inboxList = document.getElementById(INBOX_LIST_ID);
   const resultCount = document.getElementById(RESULT_COUNT_ID);
+  const noResults = document.getElementById(NO_RESULTS_ID);
+  const listStatus = document.getElementById(LIST_STATUS_ID);
 
   if (!input || !inboxList) {
     return;
@@ -66,14 +69,10 @@ export function setupSearch(scenarios) {
 
   const items = Array.isArray(scenarios) ? scenarios : [];
   const links = [...inboxList.querySelectorAll("a[id]")];
-  let noResultsMessage = null;
 
   function applySearch() {
     const term = input.value.trim();
     const visible = new Set(filterScenarios(items, term));
-
-    noResultsMessage?.remove();
-    noResultsMessage = null;
 
     // Inbox items are in the same order as the original scenario array.
     links.forEach((link, index) => {
@@ -88,12 +87,14 @@ export function setupSearch(scenarios) {
       }`;
     }
 
-    if (term && items.length > 0 && visible.size === 0) {
-      noResultsMessage = document.createElement("p");
-      noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
-      noResultsMessage.setAttribute("aria-live", "polite");
-      inboxList.append(noResultsMessage);
-      noResultsMessage.textContent = "No matching scenarios found.";
+    if (listStatus) {
+      listStatus.textContent = term
+        ? `Showing ${visible.size} of ${items.length} scenarios.`
+        : `${items.length} scenarios available.`;
+    }
+
+    if (noResults) {
+      noResults.hidden = !(term && items.length > 0 && visible.size === 0);
     }
   }
 

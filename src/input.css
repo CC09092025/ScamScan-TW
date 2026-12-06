@@ -160,6 +160,14 @@
     @apply rounded-card border-border bg-surface p-card border;
   }
 
+  .message {
+    @apply rounded-control border-border bg-surface-muted text-text border px-4 py-3 text-sm;
+  }
+
+  .done {
+    @apply text-play-text font-semibold;
+  }
+
   .category-list-learn a,
   .category-list-play a {
     @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex flex-row border-2 border-solid font-medium transition-colors;

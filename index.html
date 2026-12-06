@@ -9,15 +9,20 @@
     <title>ScamScan</title>
 
     <script>
-      const theme = localStorage.getItem("theme");
-
-      if (theme === "dark") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.classList.add("dark");
       }
     </script>
   </head>
 
   <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <noscript>
+      <p class="message m-4">
+        ScamScan needs JavaScript for navigation and interactive scenarios.
+        Please enable JavaScript and reload the page.
+      </p>
+    </noscript>
+
     <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
 
     <main
