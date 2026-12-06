@@ -1884,27 +1884,61 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 ### 7.3 Code scan
 
 ```text
-(the grep commands from step 7.3 of the guide: each one should print nothing)
+~/Projects/ScamScan-TW improvements*
+❯ grep -n "innerHTML" site/*.js
+  grep -nE "[^=!]==[^=]" site/*.js
+  grep -n "var " site/*.js
+  grep -n "alert(" site/*.js
+  grep -n "console.log" site/*.js
+  grep -n "onclick" site/*.html
+  grep -n "localStorage\|document.cookie" site/*.js
+  grep -n "important\|style=" site/*.css site/*.html
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "innerHTML" site/*.js
+                    ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -nE "[^=!]==[^=]" site/*.js
+                       ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "var " site/*.js
+               ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "alert(" site/*.js
+                 ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "console.log" site/*.js
+                      ^~~~~~~~^
+fish: No matches for wildcard 'site/*.html'. See `help language#wildcards-globbing`.
+grep -n "onclick" site/*.html
+                  ^~~~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "localStorage\|document.cookie" site/*.js
+                                        ^~~~~~~~^
+fish: No matches for wildcard 'site/*.css'. See `help language#wildcards-globbing`.
+grep -n "important\|style=" site/*.css site/*.html
+                            ^~~~~~~~~^
 ```
 
 ### 7.4 Validators and screenshots
 
-- **Home page (HTML):** screenshot `screenshots/m2/home-validation.png`
-- **Core page (HTML):** screenshot `screenshots/m2/core-validation.png`
-- **What the W3C CSS Validator said (and whether any warning matters):** YOUR ANSWER HERE
+- **Home page (HTML):** screenshot `docs/m2/home-validation.png`
+- **Play page (HTML):** screenshot `docs/m2/play-validation.png`
+- **Submit page (HTML):** screenshot `docs/m2/m2/submit-validation.png`
+- **What the W3C CSS Validator said (and whether any warning matters):** The W3C CSS Validator reported warnings rather than actual CSS errors. Most warnings concerned Tailwind's @apply directive, which is a framework-specific extension, and CSS variables, which cannot always be statically evaluated. These warnings do not necessarily indicate broken CSS or affect how the stylesheet works.
 
-> Embed your screenshots: `screenshots/m2/home-1280.png`, `screenshots/m2/core-375.png`, `screenshots/m2/core-1280.png`, and `screenshots/m2/core-error-375.png` (a form error on show).
+There were initially two errors when checking the Play page HTML. One was header skipping and another was an empty heading.
 
-YOUR ANSWER HERE
-
+![](home-validation.png)
+![](play-validation.png)
+![](submit-validation.png)
 ---
 
 ## Part 8: Git and GitHub
 
-**Repository:** https://github.com/...
-**Issue #3 (closed):** https://github.com/...
-**Issue #4 (closed):** https://github.com/...
-**Issue #5 (closed):** https://github.com/...
+**Repository:** https://github.com/CC09092025/ScamScan-TW
+**Issue #3 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/11
+**Issue #4 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/13
+**Issue #5 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/14
 **Merged Pull Request, Show:** https://github.com/...
 **Merged Pull Request, Find:** https://github.com/...
 **Merged Pull Request, Add:** https://github.com/...
