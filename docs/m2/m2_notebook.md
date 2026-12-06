@@ -1746,8 +1746,9 @@ if (term && items.length > 0 && visible.size === 0) {
 ```
 
 ### 5.2 Console proof
+Also Difficulty is required. Result of `document.querySelector("#form-status").textContent` after is "".
 
-Submitting with Scenario type, Description and Body empty:
+Invald email `dofkafamfklamkl`: "Enter a valid email address." appears and prevents the form from being submitted.
 
 ```text
 Array(3) [ "This field is required.", "This field is required.", "This field is required." ]
