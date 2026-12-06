@@ -3,6 +3,7 @@
 **Student name:** Carter Atkins
 **GitHub username:** CC09092025
 **Project name:** ScamScan
+**Project link:** https://github.com/CC09092025/ScamScan-TW
 
 The repository is titled ScamScan-TW because it utilizes Tailwind. However, TW is not part of the website's branding.
 
