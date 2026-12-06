@@ -1833,6 +1833,8 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 | --- | ---------- | -------------------------------- | ----- | --- |
 | 1   | None       |                                  |       |     |
 
+None found beyond the items in 6.1. I looked by running every test in the plan (S1 to A5), checking the Console during normal use, and testing the missing-file and slow-network cases. The failures I hit (no loading message, no error message, the missing submit endpoint) were features not yet implemented, and I fixed or bypassed them in commits 51e20e7, e0a9b7e and 6480acf.
+
 ### 6.5 My Milestone 1 success criteria, re-checked
 
 | Success criterion (copy from Milestone 1)                                                                                              | Met?    | Evidence (a number, a time, a Console line)                                                                                                                                                                                                                                                  |
@@ -1975,28 +1977,29 @@ There were initially two errors when checking the Play page HTML. One was header
 
 > Two to four sentences each, about your own project.
 
-1. **Async:** YOUR ANSWER HERE
-2. **Data and page:** YOUR ANSWER HERE
-3. **Validation:** YOUR ANSWER HERE
-4. **The hardest bug:** YOUR ANSWER HERE
-5. **Plan against result:** YOUR ANSWER HERE
-6. **Next milestone (what changes when `data.json` becomes a server address):** YOUR ANSWER HERE
-7. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+1. **Async:** fetch() and .json() each return a promise, so the page has to wait for the data before it can build the inbox. I used await for both and checked response.ok, because a 404 doesn't make fetch() reject. Slow 3G showed this working: the page stayed responsive while the data loaded.
+2. **Data and page:** Every scenario in data.json drives both the inbox list and the email viewer, so adding a scenario needs no HTML changes. Scenario 6 has quotes, an ampersand and <b> tags in its text, so I set text with textContent and never innerHTML. That way the tags show as plain text, and scenario 9's very long text didn't break the layout.
+3. **Validation:** The form uses novalidate and a custom validate() function, so every error message is shown in the same way. It trims values, checks required fields, tests the email format, requires an http(s) URL for the button link, and requires a difficulty. The email-only fields are disabled when the type isn't Email, so they can't block a valid submission.
+4. **The hardest bug:** Submitting a valid scenario always showed a connection error, because the /api/scenarios endpoint didn't exist yet. The form logic was correct, so it took a while to see that the missing server was the cause. I bypassed the request in commit 6480acf and left a TODO to restore it.
+5. **Plan against result:** My plan described cards on a home page, a four-field add form and a completed tally. I built an inbox and email viewer instead, a richer submission form with a type and email details, and no tally, because scoring isn't built yet. The data file and the Show, Find and Add features match the plan, but the test messages changed (for example, "This field is required." replaced my planned exact texts).
+6. **Next milestone (what changes when `data.json` becomes a server address):** The fetch("./data.json") call becomes a request to an API URL, and I'll need to handle network failures and slower responses. I'll restore the commented-out POST in the submit handler so submissions reach a database for review. The loading, error and empty states I already built should carry over with little change.
+7. **Tools (including any AI tool, and what I did myself):** I used OpenCode to assist in writing code, including the functionality of the JavaScript files, and to validate parts of the website with automated web tests. I also wrote code myself. I reviewed everything OpenCode produced to make sure I understood what it was doing and that it was correct and functional. I used Claude and ChatGPT to clarify parts I didn't understand, to change how I tested certain features, and to check that I was working through the milestone properly. I answered all the questions in this notebook myself and did the manual testing and debugging.
 
 ### Self-assessment
 
-| Area                                | Points | My score | One line of justification |
-| ----------------------------------- | ------ | -------- | ------------------------- |
-| Behaviour plan and data file        | 10     |          |                           |
-| Show: fetch and render              | 20     |          |                           |
-| Find: live filter                   | 15     |          |                           |
-| Add: validated form, mark and tally | 20     |          |                           |
-| Testing and debugging               | 10     |          |                           |
-| Quality and accessibility           | 5      |          |                           |
-| Git and GitHub                      | 15     |          |                           |
-| Reflection and completeness         | 5      |          |                           |
+| Area                                | Points | My score | One line of justification                                                                                            |
+| ----------------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| Behaviour plan and data file        | 10     | 9        | Complete specs and a 10-item data file with tricky and long entries.                                                 |
+| Show: fetch and render              | 20     | 18       | Loading, error and empty states work, but the spec called for 3 home-page cards and the home page doesn't show them. |
+| Find: live filter                   | 15     | 13       | Case- and space-insensitive search, no-match message and clear button work.                                          |
+| Add: validated form, mark and tally | 20     | 14       | Validation is solid, but the API is bypassed and there is no mark or tally.                                          |
+| Testing and debugging               | 10     | 6        | All planned tests pass, but 6.2 (break it on purpose) and the 6.4 bug log are unfinished.                            |
+| Quality and accessibility           | 5      | 4        | The 375px layout works, but one light-mode contrast pair fails.                                                      |
+| Git and GitHub                      | 15     | 14       | 61 commits, multiple merged PRs, the v0.2.0 release and three open issues.                                           |
+| Reflection and completeness         | 5      | 5        | All parts are filled in and the reflection answers are about my own project.                                         |
 
 ## Bonus (optional)
 
 - **Level up (+3):** which one, the code, and a Console proof: YOUR ANSWER HERE
-- **Live site (+2):** https://...
+- **Live site (+2):** [https://...
+  ](https://scamscan.pages.dev/)
