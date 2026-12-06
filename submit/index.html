@@ -9,9 +9,7 @@
     <title>Submit a Scenario | ScamScan</title>
 
     <script>
-      const theme = localStorage.getItem("theme");
-
-      if (theme === "dark") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.classList.add("dark");
       }
     </script>
@@ -55,7 +53,7 @@
               <option value="investments">Investments</option>
               <option value="qr-codes">QR codes</option>
             </select>
-            <p class="field-error text-sm text-red-600" hidden></p>
+            <p class="field-error text-danger text-sm" hidden></p>
           </div>
 
           <!-- Description -->
@@ -74,7 +72,7 @@
               maxlength="300"
               class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
             ></textarea>
-            <p class="field-error text-sm text-red-600" hidden></p>
+            <p class="field-error text-danger text-sm" hidden></p>
           </div>
 
           <!-- Email-only fields -->
@@ -96,7 +94,7 @@
                 maxlength="150"
                 class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
               />
-              <p class="field-error text-sm text-red-600" hidden></p>
+              <p class="field-error text-danger text-sm" hidden></p>
             </div>
 
             <div class="grid grid-cols-2 gap-5 max-md:grid-cols-1">
@@ -114,7 +112,7 @@
                   maxlength="100"
                   class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
                 />
-                <p class="field-error text-sm text-red-600" hidden></p>
+                <p class="field-error text-danger text-sm" hidden></p>
               </div>
 
               <div class="space-y-2">
@@ -132,7 +130,7 @@
                   maxlength="150"
                   class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
                 />
-                <p class="field-error text-sm text-red-600" hidden></p>
+                <p class="field-error text-danger text-sm" hidden></p>
               </div>
             </div>
           </fieldset>
@@ -150,7 +148,7 @@
               maxlength="100"
               class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
             />
-            <p class="field-error text-sm text-red-600" hidden></p>
+            <p class="field-error text-danger text-sm" hidden></p>
           </div>
 
           <!-- Body -->
@@ -165,7 +163,7 @@
               required
               class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
             ></textarea>
-            <p class="field-error text-sm text-red-600" hidden></p>
+            <p class="field-error text-danger text-sm" hidden></p>
           </div>
 
           <!-- Attachments and Button -->
@@ -224,7 +222,7 @@
                   maxlength="60"
                   class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
                 />
-                <p class="field-error text-sm text-red-600" hidden></p>
+                <p class="field-error text-danger text-sm" hidden></p>
               </div>
 
               <div class="space-y-2">
@@ -239,7 +237,7 @@
                   maxlength="300"
                   class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
                 />
-                <p class="field-error text-sm text-red-600" hidden></p>
+                <p class="field-error text-danger text-sm" hidden></p>
               </div>
             </div>
           </fieldset>
@@ -264,7 +262,7 @@
                 <span>Hard</span>
               </label>
             </div>
-            <p id="difficulty-error" class="text-sm text-red-600" hidden></p>
+            <p id="difficulty-error" class="text-danger text-sm" hidden></p>
           </fieldset>
 
           <div
@@ -279,6 +277,13 @@
             class="text-primary font-semibold"
             role="status"
             aria-live="polite"
+            hidden
+          ></p>
+
+          <p
+            id="form-message"
+            class="message text-danger mt-2"
+            role="alert"
             hidden
           ></p>
         </form>
@@ -320,6 +325,7 @@
       const typeSelect = document.getElementById("scenarioType");
       const emailFields = document.getElementById("email-fields");
       const status = document.getElementById("form-status");
+      const formMessage = document.getElementById("form-message");
 
       const emailInputs = emailFields.querySelectorAll("input");
       const attachmentsFields = document.getElementById("attachments-fields");
@@ -414,8 +420,13 @@
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         status.hidden = true;
+        formMessage.hidden = true;
+        formMessage.textContent = "";
 
         if (!validate()) {
+          formMessage.textContent =
+            "Please fix the highlighted fields and try again.";
+          formMessage.hidden = false;
           (
             form.querySelector("[aria-invalid='true']") ??
             form.querySelector("input[name='difficulty']")
@@ -435,25 +446,22 @@
           isEmail && form.elements.suspiciousAttachment.checked;
         data.includeButton = isEmail && buttonToggle.checked;
 
-        try {
-          // TODO: replace with your real endpoint
-          const response = await fetch("/api/scenarios", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-          });
+        // TODO: Temporarily bypass the API submission until the endpoint is
+        // available. Restore the request below to submit for real.
+        // const response = await fetch("/api/scenarios", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify(data),
+        // });
+        //
+        // if (!response.ok) throw new Error("Request failed");
 
-          if (!response.ok) throw new Error("Request failed");
+        console.info("Scenario submission bypassed (API disabled):", data);
 
-          form.reset();
-          syncEmailFields();
-          syncButtonFields();
-          status.textContent = "Scenario submitted. Thanks for contributing!";
-        } catch (error) {
-          status.textContent =
-            "Couldn't submit your scenario. Check your connection and try again.";
-        }
-
+        form.reset();
+        syncEmailFields();
+        syncButtonFields();
+        status.textContent = "Scenario submitted. Thanks for contributing!";
         status.hidden = false;
       });
 

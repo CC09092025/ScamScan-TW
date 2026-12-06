@@ -1,11 +1,9 @@
 function setTheme(isDark) {
   document.documentElement.classList.toggle("dark", isDark);
-  localStorage.setItem("theme", isDark ? "dark" : "light");
 }
 
-// Apply saved theme
-const theme = localStorage.getItem("theme");
-setTheme(theme === "dark");
+// Follow the operating system preference; the toggle lasts for this page view.
+setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
 
 // Attach event listener after header loads
 document.addEventListener("headerLoaded", () => {

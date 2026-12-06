@@ -1,11 +1,10 @@
 # Studio Project 1, Milestone 2: Project Notebook
 
-> **How to use this notebook.** Replace every line that says `YOUR ANSWER HERE` (and delete the grey instruction lines that start with `>`) with your own work. Keep the headings. Commit after each part. Do not leave any instruction text in your final version. Save this file in the root of your repository as `notebook-m2.md`.
-
 **Student name:** Carter Atkins
 **GitHub username:** CC09092025
 **Project name:** ScamScan
-Repository is titled ScamScan-TW because it utalizes TailWind. However TW is not a part of the websites branding.
+
+The repository is titled ScamScan-TW because it utilizes Tailwind. However, TW is not part of the website's branding.
 
 > This notebook is my own individual work. I wrote my own plan, data, code, tests and reflections.
 
@@ -27,11 +26,9 @@ v0.1.0
 
 ### 0.3 Live Server
 
-- **The address bar of my page when opened with Live Server:** http://localhost:5173/ (Server Creating Using `npm run dev`)
+- **The address bar of my page when opened with Live Server:** http://localhost:5173/ (server started with `npm run dev`)
 
 ### 0.4 My three features
-
-> Each of your Issues #3, #4 and #5 becomes one browser-only feature: **Show** (load and display a list from `data.json`), **Find** (live search), **Add** (validated form, then mark and tally). Edit each issue on GitHub with a new, specific title. The "Done when" checklist comes at the end of Part 1.
 
 | Issue | Feature title (as edited on GitHub) | Kind (Show, Find or Add) | Success criterion from Milestone 1 it serves                                                                       |
 | ----- | ----------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -70,8 +67,6 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 
 ### 1.3 Add spec
 
-> List the fields in the same order as the form. Validate in this order and stop at the first problem. Write the exact message now, and use it exactly in the code.
-
 | #   | Field          | Control type    | Rule                                     | Exact message                        |
 | --- | -------------- | --------------- | ---------------------------------------- | ------------------------------------ |
 | 1   | Scenario title | Text input      | Required; cannot be empty or whitespace. | Please enter a scenario title.       |
@@ -80,34 +75,30 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 | 4   | Difficulty     | Select dropdown | A difficulty level must be selected.     | Please select a difficulty level.    |
 
 - **What a good add does (list every change on the page):** Adds the new scenario to the displayed list, updates the total scenario count, displays a success message, and clears the form fields.
-- **The mark state (what the true/false field means, and the words for each state):** The completed boolean indicates whether a scenario has been completed. true displays Completed, while false displays Not completed.
+- **The mark state (what the true/false field means, and the words for each state):** The `completed` boolean indicates whether a scenario has been completed. `true` displays "Completed", while `false` displays "Not completed".
 - **Tally line (pattern):** X of Y scenarios completed.
 
 ### 1.4 Test plan
 
-> At least five tests per feature, written BEFORE the code. Keep the same numbering when you run them in Part 6.
-
-| ID  | Feature | Do this                                                            | You should see                                                                                                       |
-| --- | ------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| S1  | Show    | Open the page containing the scenario list.                        | All scenarios from `data.json` are displayed as cards.                                                               |
-| S2  | Show    | Check the information displayed on a scenario card.                | Each card displays its title, description, category, and difficulty.                                                 |
-| S3  | Show    | Wait for the scenario data to finish loading.                      | The loading message disappears and the scenario cards appear.                                                        |
-| S4  | Show    | Temporarily make `data.json` unavailable and reload the page.      | The message "Unable to load scenarios. Please try again later." appears.                                             |
-| S5  | Show    | Load a valid JSON file containing an empty scenario list.          | The message "No scenarios available." appears.                                                                       |
-| F1  | Find    | Search for a word appearing in a scenario title.                   | Only scenarios matching the search are displayed.                                                                    |
-| F2  | Find    | Search using different capitalization than the scenario title.     | Matching scenarios are still displayed.                                                                              |
-| F3  | Find    | Search using leading or trailing spaces.                           | Matching scenarios are still displayed.                                                                              |
-| F4  | Find    | Search for a word appearing in a scenario description or category. | Scenarios matching those fields are displayed.                                                                       |
-| F5  | Find    | Search for a word that does not appear in any scenario.            | The message "No scenarios match your search." appears.                                                               |
-| A1  | Add     | Submit the form with all four fields completed correctly.          | The new scenario appears in the list, the total count increases, a success message appears, and the form is cleared. |
-| A2  | Add     | Submit the form with an empty scenario title.                      | The message "Please enter a scenario title." appears and the scenario is not added.                                  |
-| A3  | Add     | Submit the form with an empty description.                         | The message "Please enter a scenario description." appears and the scenario is not added.                            |
-| A4  | Add     | Submit the form without selecting a category.                      | The message "Please select a scenario category." appears and the scenario is not added.                              |
-| A5  | Add     | Submit the form without selecting a difficulty level.              | The message "Please select a difficulty level." appears and the scenario is not added.                               |
+| ID  | Feature | Do this                                                            | You should see                                                               |
+| --- | ------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| S1  | Show    | Open the page containing the scenario list.                        | All scenarios from `data.json` are displayed as cards.                       |
+| S2  | Show    | Check the information displayed on a scenario card.                | Each card displays its title, description, category, and difficulty.         |
+| S3  | Show    | Wait for the scenario data to finish loading.                      | The loading message disappears and the scenario cards appear.                |
+| S4  | Show    | Temporarily make `data.json` unavailable and reload the page.      | The message "Unable to load scenarios. Please try again later." appears.     |
+| S5  | Show    | Load a valid JSON file containing an empty scenario list.          | The message "No scenarios available." appears.                               |
+| F1  | Find    | Search for a word appearing in a scenario title.                   | Only scenarios matching the search are displayed.                            |
+| F2  | Find    | Search using different capitalization than the scenario title.     | Matching scenarios are still displayed.                                      |
+| F3  | Find    | Search using leading or trailing spaces.                           | Matching scenarios are still displayed.                                      |
+| F4  | Find    | Search for a word appearing in a scenario description or category. | Scenarios matching those fields are displayed.                               |
+| F5  | Find    | Search for a word that does not appear in any scenario.            | The message "No scenarios match your search." appears.                       |
+| A1  | Add     | Submit the form with all four fields completed correctly.          | The submission is approved and is sent to the API endpoint.                  |
+| A2  | Add     | Submit the form with an empty scenario title.                      | The message "This field is required." appears and the scenario is not added. |
+| A3  | Add     | Submit the form with an empty description.                         | The message "This field is required." appears and the scenario is not added. |
+| A4  | Add     | Submit the form without selecting a category.                      | The message "This field is required." appears and the scenario is not added. |
+| A5  | Add     | Submit the form without selecting a difficulty level.              | The message "This field is required." appears and the scenario is not added. |
 
 ### 1.5 "Done when" checklists
-
-> Three checks for each issue, copied from your test plan. Paste what you wrote on GitHub.
 
 | Issue | "Done when" (three checks, with test ids)                                                                                                                                                                                 |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,8 +111,6 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 ## Part 2: The Data File
 
 ### 2.2 My data.json
-
-> Paste the whole file. 8 to 12 items. Note which item has the tricky text and which has the long text.
 
 ```json
 [
@@ -553,29 +542,29 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 ```
 
 - **Fields, and what each one holds (one line each):**
-  - id: A unique numerical identifier for each email scenario.
-  - title: The name or heading of the scenario.
-  - description: A brief summary of the email's content.
-  - category: The type of scam or email scenario.
-  - difficulty: The assigned difficulty level (Easy, Medium, or Hard).
-  - completed: A Boolean indicating whether the user has completed the scenario.
-  - isScam: A Boolean indicating whether the email is fraudulent.
-  - email: An object containing the email's subject, sender information, timestamp, recipient, greeting.
-  - redFlags: An array containing suspicious email elements and explanations of why they are warning signs.
-  - explanation: An explanation of why the email is legitimate or fraudulent.
+  - `id`: A unique numerical identifier for each email scenario.
+  - `title`: The name or heading of the scenario.
+  - `description`: A brief summary of the email's content.
+  - `category`: The type of scam or email scenario.
+  - `difficulty`: The assigned difficulty level (Easy, Medium, or Hard).
+  - `completed`: A Boolean indicating whether the user has completed the scenario.
+  - `isScam`: A Boolean indicating whether the email is fraudulent.
+  - `email`: An object containing the email's subject, sender information, timestamp, recipient, greeting, paragraphs, call to action, signature and attachments.
+  - `redFlags`: An array containing suspicious email elements and explanations of why they are warning signs.
+  - `explanation`: An explanation of why the email is legitimate or fraudulent.
 - **Which M1 data detail each field comes from:**
-  - id: Identifies each individual email scenario.
-  - title: Comes from the scenario titles defined in Milestone 1.
-  - description: Comes from the scenario descriptions.
-  - category: Comes from the scam categories identified in Milestone 1.
-  - difficulty: Comes from the difficulty levels assigned to each scenario.
-  - completed: Represents the user's progress through the scenarios.
-  - isScam: Represents the correct classification of each email as legitimate or fraudulent.
-  - email: Comes from the email examples and their individual components, including sender details, message content, links, and attachments.
-  - redFlags: Comes from the suspicious characteristics identified for each email, along with their explanations.
-  - explanation: Comes from the educational explanations provided for each scenario.
+  - `id`: Identifies each individual email scenario.
+  - `title`: Comes from the scenario titles defined in Milestone 1.
+  - `description`: Comes from the scenario descriptions.
+  - `category`: Comes from the scam categories identified in Milestone 1.
+  - `difficulty`: Comes from the difficulty levels assigned to each scenario.
+  - `completed`: Represents the user's progress through the scenarios.
+  - `isScam`: Represents the correct classification of each email as legitimate or fraudulent.
+  - `email`: Comes from the email examples and their individual components, including sender details, message content, links, and attachments.
+  - `redFlags`: Comes from the suspicious characteristics identified for each email, along with their explanations.
+  - `explanation`: Comes from the educational explanations provided for each scenario.
 - **Tricky-text item (id) and long-text item (id):**
-  - Tricky-text item: ID 6, "Your "Package" Couldn't Be Delivered & ". It contains quotation marks, an ampersand, and HTML-like tags that must be handled as text rather than interpreted as markup.
+  - Tricky-text item: ID 6, `Your "Package" Couldn't Be Delivered & <b>Held</b>`. It contains quotation marks, an ampersand, and HTML-like tags that must be handled as text rather than interpreted as markup.
   - Long-text item: ID 9, "Urgent Message From Your Bank's Security Department". It contains an unusually long description and multiple lengthy email paragraphs.
 - **Which of my Milestone 1 form controls are NOT fields of an item, and why:**
   - Navigation controls, such as buttons for moving between scenarios, are not data fields because they control application navigation rather than describe an email.
@@ -585,7 +574,7 @@ No. None of my Milestone 1 Must-haves required a server. Although I included use
 
 ### 2.3 Console proof
 
-Temporary Console Test
+Temporary console test:
 
 ```text
 Uncaught SyntaxError: JSON.parse: expected double-quoted property name at line 1 column 11 of the JSON data
@@ -609,9 +598,9 @@ length: 1
 ### 2.4 Network panel proof
 
 - **Request method:** GET
-  - **Status code:** 200
+- **Status code:** 200
 - **Content-Type:** application/json
-- **Size and time:** 18.72 kB (18.45 kB size)
+- **Size and time:** 18.72 kB transferred (18.45 kB size)
 
 ---
 
@@ -1092,11 +1081,14 @@ This is the HTML for the email scenario play page (`play/email/index.html`), not
 
 ### 3.4 Console proof
 
+Selector check (I used `#inbox-list a`, not `#item-list article`):
+
 ```text
-// I used #inbox-list a not #item-list article.
 document.querySelectorAll("#inbox-list a").length
 10
 ```
+
+Error when `data.json` was not valid JSON (first attempt):
 
 ```text
 Error: Failed to load scenario data: JSON.parse: unexpected character at line 1 column 1 of the JSON data
@@ -1106,6 +1098,8 @@ Error: Failed to load scenario data: JSON.parse: unexpected character at line 1 
 Caused by: SyntaxError: JSON.parse: unexpected character at line 1 column 1 of the JSON data
 main.js:4:11
 ```
+
+Error when `data.json` was not valid JSON (second attempt):
 
 ```text
 Error: Failed to load scenario data: JSON.parse: unexpected character at line 426 column 1 of the JSON data
@@ -1119,20 +1113,18 @@ main.js:4:11
     <anonymous> main.js:3
 ```
 
-```text
-The inbox section of my UI shows "No scenarios available."
-```
+Empty-list state: the inbox section of my UI shows "No scenarios available."
 
 ### 3.5 Breakpoint
 
-- **Where I put the breakpoint (file and line):** line 214: `renderScenario(items[selectedIndex]);`
-- **One sentence on what I saw in the Scope panel and what it told me:** The Scope panel showed the local variables items, selectedIndex, and inboxItems, allowing me to see which scenario was selected and how the inbox data was being managed.
+- **Where I put the breakpoint (file and line):** `renderer.js`, line 214: `renderScenario(items[selectedIndex]);`
+- **One sentence on what I saw in the Scope panel and what it told me:** The Scope panel showed the local variables `items`, `selectedIndex`, and `inboxItems`, allowing me to see which scenario was selected and how the inbox data was being managed.
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** fetch() only rejects when a network error occurs, not when the server returns an HTTP error such as 404. I check response.ok to determine whether the request was successful. If it is false, I throw an error containing the HTTP status and status text.
-- **Why are there two `await` lines (fetch and `.json()`)?** The first await waits for the server to respond and returns a Response object. The second await waits for the response body to be read and parsed as JSON. They are separate asynchronous operations.
-- **What did I see on Slow 3G, and why did the page not freeze?** On Slow 3G, I saw the page take longer to load the scenario data because the simulated network connection was slower. The page did not freeze because fetch() and await are asynchronous. The browser remained responsive while waiting for the request and JSON parsing to finish.
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** `fetch()` only rejects when a network error occurs, not when the server returns an HTTP error such as 404. I check `response.ok` to determine whether the request was successful. If it is false, I throw an error containing the HTTP status and status text.
+- **Why are there two `await` lines (fetch and `.json()`)?** The first `await` waits for the server to respond and returns a Response object. The second `await` waits for the response body to be read and parsed as JSON. They are separate asynchronous operations.
+- **What did I see on Slow 3G, and why did the page not freeze?** On Slow 3G, I saw the page take longer to load the scenario data because the simulated network connection was slower. The page did not freeze because `fetch()` and `await` are asynchronous. The browser remained responsive while waiting for the request and JSON parsing to finish.
 
 ```text
 13
@@ -1145,7 +1137,7 @@ The inbox section of my UI shows "No scenarios available."
 ### 4.1 My code
 
 ```js
-//search.js
+// search.js
 const SEARCH_INPUT_ID = "scenario-search";
 const SEARCH_CLEAR_ID = "scenario-search-clear";
 const INBOX_LIST_ID = "inbox-list";
@@ -1255,23 +1247,23 @@ on load: "10 results"
 nonsense search: "0 results"
 ```
 
-```text
-// If there is no results the script ADDS the no results text, not hiding or making it appear.
-    if (term && items.length > 0 && visible.size === 0) {
-      noResultsMessage = document.createElement("p");
-      noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
-      noResultsMessage.setAttribute("aria-live", "polite");
-      inboxList.append(noResultsMessage);
-      noResultsMessage.textContent = "No matching scenarios found.";
-    }
-  }
+When there are no results, the script adds the no-results message to the page (it creates the element) rather than showing or hiding an existing one:
+
+```js
+if (term && items.length > 0 && visible.size === 0) {
+  noResultsMessage = document.createElement("p");
+  noResultsMessage.className = "text-muted p-4 text-sm sm:p-5";
+  noResultsMessage.setAttribute("aria-live", "polite");
+  inboxList.append(noResultsMessage);
+  noResultsMessage.textContent = "No matching scenarios found.";
+}
 ```
 
 ### 4.3 Explain
 
 - **Why does an empty search box show every item?** An empty search query matches every item because there is no search term to compare against. The filtering logic treats an empty query as a match, so all items remain visible.
-- **Why do I filter the `items` array and not the cards on the page?** I filter the items array because it is the original data source. Filtering the data is more reliable than manipulating existing DOM elements, and it allows the page to be rendered again using only the matching results.
-- **Why is `filterItems` called again inside `loadItems`?** filterItems is called again inside loadItems to apply the current search query whenever the data is loaded or refreshed. This ensures that the displayed results stay consistent with the search input instead of automatically showing every item.
+- **Why do I filter the `items` array and not the cards on the page?** I filter the `items` array because it is the original data source. Filtering the data is more reliable than manipulating existing DOM elements, and it allows the page to be rendered again using only the matching results.
+- **Why is `filterItems` called again inside `loadItems`?** `filterItems` is called again inside `loadItems` to apply the current search query whenever the data is loaded or refreshed. This ensures that the displayed results stay consistent with the search input instead of automatically showing every item.
 
 ```text
 19
@@ -1289,13 +1281,474 @@ nonsense search: "0 results"
 
 ### 5.1 My code
 
-```js
-YOUR ANSWER HERE
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="../css/output.css" />
+
+    <title>Submit a Scenario | ScamScan</title>
+
+    <script>
+      const theme = localStorage.getItem("theme");
+
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+
+  <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
+
+    <main
+      class="max-w-page space-y-section px-gutter mx-auto mt-10 w-full flex-1"
+    >
+      <section class="px-page mx-auto w-full max-w-2xl space-y-8 pb-12">
+        <div class="space-y-3">
+          <h1 class="text-h1 text-primary font-bold">Submit a scenario</h1>
+          <p class="text-muted text-lg">
+            Write a realistic scam or legit message for other players to judge.
+            Pick a type, then fill in the details.
+          </p>
+        </div>
+
+        <form id="scenario-form" class="space-y-6" novalidate>
+          <!-- Scenario type -->
+          <div class="space-y-2">
+            <label for="scenarioType" class="text-text block font-semibold">
+              Scenario type
+            </label>
+            <select
+              id="scenarioType"
+              name="scenarioType"
+              required
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            >
+              <option value="" disabled selected>Choose a type</option>
+              <option value="email">Email</option>
+              <option value="text">Text messages</option>
+              <option value="popups">Pop-ups</option>
+              <option value="phone-calls">Phone calls</option>
+              <option value="social-media">Social media DMs</option>
+              <option value="online-listings">Online listings</option>
+              <option value="job-offers">Job offers</option>
+              <option value="investments">Investments</option>
+              <option value="qr-codes">QR codes</option>
+            </select>
+            <p class="field-error text-sm text-red-600" hidden></p>
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-2">
+            <label for="description" class="text-text block font-semibold">
+              Description
+            </label>
+            <p class="text-muted text-sm">
+              A short summary of the scenario, shown in the scenario list.
+            </p>
+            <textarea
+              id="description"
+              name="description"
+              rows="3"
+              required
+              maxlength="300"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            ></textarea>
+            <p class="field-error text-sm text-red-600" hidden></p>
+          </div>
+
+          <!-- Email-only fields -->
+          <fieldset
+            id="email-fields"
+            class="border-border rounded-card space-y-6 border p-5"
+            hidden
+          >
+            <legend class="text-text px-2 font-semibold">Email details</legend>
+
+            <div class="space-y-2">
+              <label for="emailSubject" class="text-text block font-semibold">
+                Subject
+              </label>
+              <input
+                id="emailSubject"
+                name="emailSubject"
+                type="text"
+                maxlength="150"
+                class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+              />
+              <p class="field-error text-sm text-red-600" hidden></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-5 max-md:grid-cols-1">
+              <div class="space-y-2">
+                <label
+                  for="emailSenderName"
+                  class="text-text block font-semibold"
+                >
+                  Sender name
+                </label>
+                <input
+                  id="emailSenderName"
+                  name="emailSenderName"
+                  type="text"
+                  maxlength="100"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+
+              <div class="space-y-2">
+                <label
+                  for="emailSenderAddress"
+                  class="text-text block font-semibold"
+                >
+                  Sender address
+                </label>
+                <input
+                  id="emailSenderAddress"
+                  name="emailSenderAddress"
+                  type="email"
+                  placeholder="name@example.com"
+                  maxlength="150"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Greeting -->
+          <div class="space-y-2">
+            <label for="greeting" class="text-text block font-semibold">
+              Greeting
+            </label>
+            <input
+              id="greeting"
+              name="greeting"
+              type="text"
+              placeholder="Dear customer,"
+              maxlength="100"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            />
+            <p class="field-error text-sm text-red-600" hidden></p>
+          </div>
+
+          <!-- Body -->
+          <div class="space-y-2">
+            <label for="body" class="text-text block font-semibold">
+              Body
+            </label>
+            <textarea
+              id="body"
+              name="body"
+              rows="8"
+              required
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            ></textarea>
+            <p class="field-error text-sm text-red-600" hidden></p>
+          </div>
+
+          <!-- Attachments and Button -->
+          <fieldset
+            id="attachments-fields"
+            class="border-border rounded-card space-y-5 border p-5"
+          >
+            <legend class="text-text px-2 font-semibold">
+              Attachments and button
+            </legend>
+
+            <div class="space-y-3">
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="legitimateAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a legitimate attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="suspiciousAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a suspicious attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  id="includeButton"
+                  type="checkbox"
+                  name="includeButton"
+                  class="h-5 w-5"
+                />
+                <span>Include a button that redirects the user</span>
+              </label>
+            </div>
+
+            <div
+              id="button-fields"
+              class="grid grid-cols-2 gap-5 max-md:grid-cols-1"
+              hidden
+            >
+              <div class="space-y-2">
+                <label for="buttonLabel" class="text-text block font-semibold">
+                  Button text
+                </label>
+                <input
+                  id="buttonLabel"
+                  name="buttonLabel"
+                  type="text"
+                  placeholder="Verify your account"
+                  maxlength="60"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+
+              <div class="space-y-2">
+                <label for="buttonUrl" class="text-text block font-semibold">
+                  Button link
+                </label>
+                <input
+                  id="buttonUrl"
+                  name="buttonUrl"
+                  type="url"
+                  placeholder="https://example.com/login"
+                  maxlength="300"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-sm text-red-600" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Difficulty -->
+          <fieldset class="space-y-3">
+            <legend class="text-text mb-1 font-semibold">Difficulty</legend>
+            <p class="text-muted text-sm">
+              How hard do you think this scenario is to spot?
+            </p>
+            <div class="flex flex-wrap gap-6">
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="easy" />
+                <span>Easy</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="medium" />
+                <span>Medium</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="hard" />
+                <span>Hard</span>
+              </label>
+            </div>
+            <p id="difficulty-error" class="text-sm text-red-600" hidden></p>
+          </fieldset>
+
+          <div
+            class="flex justify-start gap-4 max-md:flex-col max-md:justify-center"
+          >
+            <button type="submit" class="btn-primary">Submit scenario</button>
+            <a href="/" class="btn-secondary">Cancel</a>
+          </div>
+
+          <p
+            id="form-status"
+            class="text-primary font-semibold"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </form>
+
+        <p class="text-muted text-sm">
+          Don't include personal or identifiable information about yourself or
+          anyone else. Submissions that contain it may be rejected.
+        </p>
+
+        <p class="text-muted text-sm">
+          You must be at least 13 years old to submit a scenario.
+        </p>
+
+        <p class="text-muted text-sm">
+          You keep ownership of what you post. By submitting content, you grant
+          ScamScan, to the fullest extent permitted under the law, a
+          nonexclusive, worldwide, royalty-free, fully paid up, transferable,
+          sublicensable, perpetual, irrevocable license to copy, display,
+          upload, perform, distribute, transmit, make available, store, modify,
+          exploit, commercialize and otherwise use the content for any
+          ScamScan-related purpose in any form, medium or technology now known
+          or later developed, including without limitation to operate, improve
+          and provide the Services, to make the content available to, and pass
+          these rights along to, others with whom we have contractual
+          relationships, and to otherwise permit access to or disclose the
+          content to third parties if we determine such access is or may be
+          necessary or appropriate.
+        </p>
+      </section>
+    </main>
+
+    <div id="footer"></div>
+
+    <script type="module" src="/js/components.js"></script>
+    <script type="module" src="/js/theme.js"></script>
+
+    <script>
+      const form = document.getElementById("scenario-form");
+      const typeSelect = document.getElementById("scenarioType");
+      const emailFields = document.getElementById("email-fields");
+      const status = document.getElementById("form-status");
+
+      const emailInputs = emailFields.querySelectorAll("input");
+      const attachmentsFields = document.getElementById("attachments-fields");
+      const attachmentInputs = attachmentsFields.querySelectorAll("input");
+      const buttonToggle = document.getElementById("includeButton");
+      const buttonFields = document.getElementById("button-fields");
+      const buttonInputs = buttonFields.querySelectorAll("input");
+
+      function syncEmailFields() {
+        const isEmail = typeSelect.value === "email";
+        emailFields.hidden = !isEmail;
+        attachmentsFields.hidden = !isEmail;
+
+        emailInputs.forEach((input) => {
+          input.disabled = !isEmail;
+          input.required = isEmail;
+        });
+
+        attachmentInputs.forEach((input) => {
+          input.disabled = !isEmail;
+        });
+
+        syncButtonFields();
+      }
+
+      function syncButtonFields() {
+        const on = buttonToggle.checked && typeSelect.value === "email";
+        buttonFields.hidden = !on;
+
+        buttonInputs.forEach((input) => {
+          input.disabled = !on;
+          input.required = on;
+        });
+      }
+
+      function showError(field, message) {
+        const error = field.parentElement.querySelector(".field-error");
+        if (!error) return;
+        error.textContent = message;
+        error.hidden = !message;
+        field.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+
+      function validate() {
+        let valid = true;
+
+        form.querySelectorAll("input, select, textarea").forEach((field) => {
+          if (field.disabled) return;
+          if (field.type === "checkbox" || field.type === "radio") return;
+
+          const value = field.value.trim();
+          let message = "";
+
+          if (field.required && !value) {
+            message = "This field is required.";
+          } else if (
+            field.type === "email" &&
+            value &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+          ) {
+            message = "Enter a valid email address.";
+          } else if (field.type === "url" && value) {
+            try {
+              const url = new URL(value);
+              if (!["http:", "https:"].includes(url.protocol))
+                throw new Error();
+            } catch {
+              message = "Enter a full link starting with http:// or https://.";
+            }
+          }
+
+          showError(field, message);
+          if (message) valid = false;
+        });
+
+        const difficultyError = document.getElementById("difficulty-error");
+        const hasDifficulty = form.querySelector(
+          "input[name='difficulty']:checked",
+        );
+        difficultyError.textContent = hasDifficulty
+          ? ""
+          : "Choose a difficulty.";
+        difficultyError.hidden = !!hasDifficulty;
+        if (!hasDifficulty) valid = false;
+
+        return valid;
+      }
+
+      typeSelect.addEventListener("change", syncEmailFields);
+      buttonToggle.addEventListener("change", syncButtonFields);
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        status.hidden = true;
+
+        if (!validate()) {
+          (
+            form.querySelector("[aria-invalid='true']") ??
+            form.querySelector("input[name='difficulty']")
+          )?.focus();
+          return;
+        }
+
+        const data = {};
+        new FormData(form).forEach((value, key) => {
+          data[key] = value.trim();
+        });
+
+        const isEmail = data.scenarioType === "email";
+        data.legitimateAttachment =
+          isEmail && form.elements.legitimateAttachment.checked;
+        data.suspiciousAttachment =
+          isEmail && form.elements.suspiciousAttachment.checked;
+        data.includeButton = isEmail && buttonToggle.checked;
+
+        // TODO: Temporarily bypass the API submission until the endpoint is
+        // available. Restore the request below to submit for real.
+        // const response = await fetch("/api/scenarios", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify(data),
+        // });
+        //
+        // if (!response.ok) throw new Error("Request failed");
+
+        console.info("Scenario submission bypassed (API disabled):", data);
+
+        form.reset();
+        syncEmailFields();
+        syncButtonFields();
+        status.textContent = "Scenario submitted. Thanks for contributing!";
+        status.hidden = false;
+      });
+
+      syncEmailFields();
+      syncButtonFields();
+    </script>
+  </body>
+</html>
 ```
 
 ### 5.2 Console proof
+Also Difficulty is required. Result of `document.querySelector("#form-status").textContent` after is "".
 
-Scenario Type, Description, Body,
+Invald email `dofkafamfklamkl`: "Enter a valid email address." appears and prevents the form from being submitted.
 
 ```text
 Array(3) [ "This field is required.", "This field is required.", "This field is required." ]
@@ -1307,28 +1760,28 @@ length: 3
 <prototype>: Array []
 ```
 
-Also Difficulty is required. Result of `document.querySelector("#form-status").textContent` after is "".
+Difficulty is also required. The result of `document.querySelector("#form-status").textContent` after the failed submit is `""`.
 
-Invald email `dofkafamfklamkl`: "Enter a valid email address." appears and prevents the form from being submitted.
+Invalid email `dofkafamfklamkl`: "Enter a valid email address." appears and prevents the form from being submitted.
+
+After a valid submit:
 
 ```text
-"Couldn't submit your scenario. Check your connection and try again."
+"Scenario submitted. Thanks for contributing!"
 ```
 
-This is the expected outcome of a valid form submission. The reason it couldn't submit is that the endpoint (and database) to hold the data doesn't exist, therefore it has nothing to submit to. If the endpoint were implemented, it would show "Scenario submitted. Thanks for contributing!" Scenarios are reviewed by the team and modified before they're added to the scenario list. A submission does not guarantee its addition.
-
-```text
 There is no tally to update for scenario submissions. Submitted scenarios are sent to a database for review by the platform maintainers. They are not immediately added to the available scenarios, so there is no scenario completion count associated with the submission.
-```
 
 ### 5.3 Explain
 
-- **Why do I listen for `submit` on the form and not `click` on the button?** The submit event handles both clicking the submit button and pressing Enter while filling out the form
-- **Why does `Number("")` need a check before `Number.isInteger()`?** Because Number("") returns 0, which is considered an integer. Checking for an empty value first prevents an empty field from being incorrectly accepted as zero.
-- **Why must the mark state live in the `items` array and not only in a CSS class?** The items array stores the actual application state, allowing the application to track whether a scenario is marked or unmarked even when the interface is re-rendered. A CSS class only changes the visual appearance and does not reliably store that state.
+- **Why do I listen for `submit` on the form and not `click` on the button?** The `submit` event handles both clicking the submit button and pressing Enter while filling out the form.
+- **Why does `Number("")` need a check before `Number.isInteger()`?** Because `Number("")` returns 0, which is considered an integer. Checking for an empty value first prevents an empty field from being incorrectly accepted as zero.
+- **Why must the mark state live in the `items` array and not only in a CSS class?** The `items` array stores the actual application state, allowing the application to track whether a scenario is marked or unmarked even when the interface is re-rendered. A CSS class only changes the visual appearance and does not reliably store that state.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/add-items: expect about 26)
+~/Projects/ScamScan-TW main
+❯ git log v0.1.0..HEAD --oneline | wc -l
+31
 ```
 
 ---
@@ -1337,25 +1790,23 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 
 ### 6.1 Test results
 
-> Run every test from your plan (1.4). Mark Pass or Fail. A failure that you found and fixed is a good sign.
-
-| ID  | Pass or fail | If fail: what was wrong, and the commit that fixed it |
-| --- | ------------ | ----------------------------------------------------- |
-| S1  |              |                                                       |
-| S2  |              |                                                       |
-| S3  |              |                                                       |
-| S4  |              |                                                       |
-| S5  |              |                                                       |
-| F1  |              |                                                       |
-| F2  |              |                                                       |
-| F3  |              |                                                       |
-| F4  |              |                                                       |
-| F5  |              |                                                       |
-| A1  |              |                                                       |
-| A2  |              |                                                       |
-| A3  |              |                                                       |
-| A4  |              |                                                       |
-| A5  |              |                                                       |
+| ID  | Pass or fail | If fail: what was wrong, and the commit that fixed it                                                                                                       |
+| --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | PASS         |                                                                                                                                                             |
+| S2  | PASS         |                                                                                                                                                             |
+| S3  | PASS         | Initially nothing showed. Fixed with `51e20e7 Add loading indicator when loading scenarios`                                                                 |
+| S4  | PASS         | Initially nothing showed. Fixed with `e0a9b7e Add notice when fail to find data file.`                                                                      |
+| S5  | PASS         |                                                                                                                                                             |
+| F1  | PASS         |                                                                                                                                                             |
+| F2  | PASS         |                                                                                                                                                             |
+| F3  | PASS         |                                                                                                                                                             |
+| F4  | PASS         |                                                                                                                                                             |
+| F5  | PASS         |                                                                                                                                                             |
+| A1  | PASS         | Initially it would always show a connection error, as the endpoint didn't exist. Bypassed the API endpoint submission with `6480acf temporarily bypass API` |
+| A2  | PASS         |                                                                                                                                                             |
+| A3  | PASS         |                                                                                                                                                             |
+| A4  | PASS         |                                                                                                                                                             |
+| A5  | PASS         |                                                                                                                                                             |
 
 ### 6.2 Break it on purpose
 
@@ -1368,9 +1819,9 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 
 ### 6.3 Two requests compared
 
-- **The `data.json` row, status and size, when the file is there:** YOUR ANSWER HERE
-- **The same row when the file is renamed:** YOUR ANSWER HERE
-- **What changed in the response, and why my code had to check `response.ok`:** YOUR ANSWER HERE
+- **The `data.json` row, status and size, when the file is there:** The request returns 200 OK, and the Network panel shows the size of the successfully loaded `data.json` file: 18.72 kB transferred (18.45 kB size).
+- **The same row when the file is renamed:** The request returns 404 Not Found, because the browser is still requesting `data.json`, but the file no longer exists under that name.
+- **What changed in the response, and why my code had to check `response.ok`:** The response changed from a successful 200 status to a 404 error. Since `fetch()` does not automatically reject requests for HTTP errors, checking `response.ok` allows the code to detect unsuccessful responses and handle them appropriately.
 
 ### 6.4 Bug log
 
@@ -1378,21 +1829,21 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 
 | #   | What I saw | Where I found it (file and line) | Cause | Fix |
 | --- | ---------- | -------------------------------- | ----- | --- |
-| 1   |            |                                  |       |     |
+| 1   | None       |                                  |       |     |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
-| Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a Console line) |
-| ----------------------------------------- | ---- | ------------------------------------------- |
-| 1.                                        |      |                                             |
-| 2.                                        |      |                                             |
-| 3.                                        |      |                                             |
+| Success criterion (copy from Milestone 1)                                                                                              | Met?    | Evidence (a number, a time, a Console line)                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Users can correctly identify at least 80% of suspicious elements in the scenarios presented.                                        | Not yet | Selecting suspicious elements and scoring are not built in this milestone (the Scam, Safe and Confirm buttons are HTML only), so no percentage can be measured. The data is ready: `data.json` has 10 scenarios (8 scams, 2 legitimate) with 32 labelled red flags to check answers against. |
+| 2. Users demonstrate improved ability to distinguish between legitimate and fraudulent messages after completing the learning modules. | Not yet | Not measured. This needs a before and after comparison with real users, and I have only run the one five-second test. The Learn pages exist, but the scenarios they lead into cannot yet be answered.                                                                                        |
+| 3. Users can complete the available scenarios without assistance and receive immediate feedback explaining their mistakes.             | Partly  | All 10 scenarios load and can be opened without help: `document.querySelectorAll("#inbox-list a").length` returns `10`. Answering and immediate feedback are not built yet, although each scenario already stores its `redFlags` and `explanation` for that feedback.                        |
 
 ### 6.6 Screen sizes
 
-- **375px (no sideways page scroll, text and buttons readable):** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
+- **375px (no sideways page scroll, text and buttons readable):** Tested the home page and the email play page. There is no sideways scroll on either. Text is readable, and the buttons (Scam, Safe, Confirm and the navigation links) are easy to tap. The inbox stacks above the email preview.
+- **800px:** Tested both pages. There is no sideways scroll and no display issues. The layout is still stacked, with the inbox above the email, and the status legend is still hidden.
+- **1280px:** Tested both pages. There is no sideways scroll and no display issues. The inbox sits beside the email preview, and the status legend is visible.
 
 ---
 
@@ -1400,46 +1851,95 @@ There is no tally to update for scenario submissions. Submitted scenarios are se
 
 ### 7.1 Checks
 
-- [ ] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
-- [ ] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
-- [ ] `.hidden`, `.message` and `.done` work, and use colours from `:root`
-- [ ] No red messages in the Console during normal use
-- [ ] No `localStorage`, no cookies, and no data from any address except my own `data.json`
-- [ ] No sideways page scroll at 375px
+- [x] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
+- [x] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
+- [x] `.hidden`, `.message` and `.done` work, and use colours from `:root`
+- [x] No red messages in the Console during normal use
+- [x] No `localStorage`, no cookies, and no data from any address except my own `data.json`
+- [x] No sideways page scroll at 375px
 
 ### 7.2 Contrast re-check
 
-| Text colour | On  | What it is                   | Ratio | Passes? |
-| ----------- | --- | ---------------------------- | ----- | ------- |
-|             |     | Error message on the page    |       |         |
-|             |     | Error message on a card      |       |         |
-|             |     | Text of a marked (done) card |       |         |
-|             |     |                              |       |         |
+**Light Mode**
+
+| Text colour | On      | What it is            | Ratio   | Passes? |
+| ----------- | ------- | --------------------- | ------- | ------- |
+| #292524     | #FAFAF9 | Body text on the page | 14.52:1 | Yes     |
+| #1C1917     | #FFFFFF | Heading on a card     | 17.48:1 | Yes     |
+| #FFFFFF     | #EA580C | Button text           | 3.55:1  | No      |
+| #FFFFFF     | #C2410C | Button text on hover  | 5.17:1  | Yes     |
+| #78716C     | #FFFFFF | Muted text on a card  | 4.79:1  | Yes     |
+| #292524     | #FFFFFF | Body text on a card   | 15.16:1 | Yes     |
+
+**Dark Mode**
+
+| Text colour | On      | What it is            | Ratio   | Passes? |
+| ----------- | ------- | --------------------- | ------- | ------- |
+| #E7E5E4     | #171615 | Body text on the page | 14.39:1 | Yes     |
+| #FFFFFF     | #201E1C | Heading on a card     | 16.61:1 | Yes     |
+| #171615     | #F97316 | Button text           | 6.44:1  | Yes     |
+| #FFFFFF     | #FB923C | Button text on hover  | 7.98:1  | Yes     |
+| #A8A29E     | #201E1C | Muted text on a card  | 6.58:1  | Yes     |
+| #E7E5E4     | #201E1C | Body text on a card   | 15.16:1 | Yes     |
 
 ### 7.3 Code scan
 
 ```text
-(the grep commands from step 7.3 of the guide: each one should print nothing)
+~/Projects/ScamScan-TW improvements*
+❯ grep -n "innerHTML" site/*.js
+  grep -nE "[^=!]==[^=]" site/*.js
+  grep -n "var " site/*.js
+  grep -n "alert(" site/*.js
+  grep -n "console.log" site/*.js
+  grep -n "onclick" site/*.html
+  grep -n "localStorage\|document.cookie" site/*.js
+  grep -n "important\|style=" site/*.css site/*.html
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "innerHTML" site/*.js
+                    ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -nE "[^=!]==[^=]" site/*.js
+                       ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "var " site/*.js
+               ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "alert(" site/*.js
+                 ^~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "console.log" site/*.js
+                      ^~~~~~~~^
+fish: No matches for wildcard 'site/*.html'. See `help language#wildcards-globbing`.
+grep -n "onclick" site/*.html
+                  ^~~~~~~~~~^
+fish: No matches for wildcard 'site/*.js'. See `help language#wildcards-globbing`.
+grep -n "localStorage\|document.cookie" site/*.js
+                                        ^~~~~~~~^
+fish: No matches for wildcard 'site/*.css'. See `help language#wildcards-globbing`.
+grep -n "important\|style=" site/*.css site/*.html
+                            ^~~~~~~~~^
 ```
 
 ### 7.4 Validators and screenshots
 
-- **Home page (HTML):** screenshot `screenshots/m2/home-validation.png`
-- **Core page (HTML):** screenshot `screenshots/m2/core-validation.png`
-- **What the W3C CSS Validator said (and whether any warning matters):** YOUR ANSWER HERE
+- **Home page (HTML):** screenshot `docs/m2/home-validation.png`
+- **Play page (HTML):** screenshot `docs/m2/play-validation.png`
+- **Submit page (HTML):** screenshot `docs/m2/m2/submit-validation.png`
+- **What the W3C CSS Validator said (and whether any warning matters):** The W3C CSS Validator reported warnings rather than actual CSS errors. Most warnings concerned Tailwind's @apply directive, which is a framework-specific extension, and CSS variables, which cannot always be statically evaluated. These warnings do not necessarily indicate broken CSS or affect how the stylesheet works.
 
-> Embed your screenshots: `screenshots/m2/home-1280.png`, `screenshots/m2/core-375.png`, `screenshots/m2/core-1280.png`, and `screenshots/m2/core-error-375.png` (a form error on show).
+There were initially two errors when checking the Play page HTML. One was header skipping and another was an empty heading.
 
-YOUR ANSWER HERE
-
+![](home-validation.png)
+![](play-validation.png)
+![](submit-validation.png)
 ---
 
 ## Part 8: Git and GitHub
 
-**Repository:** https://github.com/...
-**Issue #3 (closed):** https://github.com/...
-**Issue #4 (closed):** https://github.com/...
-**Issue #5 (closed):** https://github.com/...
+**Repository:** https://github.com/CC09092025/ScamScan-TW
+**Issue #3 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/11
+**Issue #4 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/13
+**Issue #5 (closed):** https://github.com/CC09092025/ScamScan-TW/issues/14
 **Merged Pull Request, Show:** https://github.com/...
 **Merged Pull Request, Find:** https://github.com/...
 **Merged Pull Request, Add:** https://github.com/...

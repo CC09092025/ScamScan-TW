@@ -3,7 +3,9 @@ import { setupSearch } from "./search.js";
 
 renderScenarios()
   .then((scenarios) => {
-    setupSearch(scenarios);
+    if (scenarios) {
+      setupSearch(scenarios);
+    }
   })
   .catch((error) => {
     console.error(error);

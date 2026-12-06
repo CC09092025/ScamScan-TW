@@ -1,5 +1,6 @@
 import {
   Apple,
+  ArrowRight,
   BookOpen,
   BriefcaseBusiness,
   ChartNoAxesCombined,
@@ -26,6 +27,7 @@ import {
 
 const lucideIcons = {
   Apple,
+  ArrowRight,
   BookOpen,
   BriefcaseBusiness,
   ChartNoAxesCombined,
