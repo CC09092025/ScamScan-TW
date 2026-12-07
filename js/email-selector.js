@@ -1,0 +1,237 @@
+const PART_LABELS = {
+  cta: "Call-to-action button",
+  greeting: "Greeting",
+  recipient: "Recipient",
+  senderAddress: "Sender address",
+  senderName: "Sender name",
+  signatureCompany: "Signature company",
+  signatureName: "Signature name",
+  subject: "Subject",
+  timestamp: "Timestamp",
+};
+
+function defaultLabel(id) {
+  if (PART_LABELS[id]) {
+    return PART_LABELS[id];
+  }
+
+  const paragraph = id.match(/^paragraph-(\d+)$/);
+
+  if (paragraph) {
+    return `Paragraph ${paragraph[1]}`;
+  }
+
+  const attachment = id.match(/^attachment-(\d+)$/);
+
+  if (attachment) {
+    return `Attachment ${attachment[1]}`;
+  }
+
+  return id;
+}
+
+function createElement(tagName, className, text) {
+  const element = document.createElement(tagName);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+
+  return element;
+}
+
+/**
+ * Makes the parts of an email marked with `data-email-part` selectable.
+ *
+ * @param {object} options
+ * @param {HTMLElement} [options.confirmButton] Button that confirms the selection.
+ * @param {HTMLElement} [options.controls] Element where the count and clear button are rendered.
+ * @param {object} [options.labels] Optional labels keyed by part id.
+ * @param {(parts: Array<{id: string, label: string, text: string}>) => void} [options.onSubmit]
+ * @param {HTMLElement} options.root Element containing the rendered email.
+ * @returns {object|null}
+ */
+export function createEmailPartSelector({
+  confirmButton = null,
+  controls = null,
+  labels = {},
+  onSubmit = null,
+  root,
+} = {}) {
+  if (!root) {
+    return null;
+  }
+
+  const selected = new Set();
+  let email = null;
+  let countElement = null;
+  let clearButton = null;
+
+  function getPartElements() {
+    return [...root.querySelectorAll("[data-email-part]")];
+  }
+
+  function labelFor(id) {
+    return labels[id] ?? defaultLabel(id);
+  }
+
+  function getSelectedParts() {
+    return [...selected].map((id) => {
+      const element = root.querySelector(`[data-email-part="${id}"]`);
+
+      return {
+        id,
+        label: labelFor(id),
+        text: element?.textContent.trim() ?? "",
+      };
+    });
+  }
+
+  function update() {
+    getPartElements().forEach((element) => {
+      const isSelected = selected.has(element.dataset.emailPart);
+
+      element.classList.toggle("email-part-selected", isSelected);
+      element.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    const parts = getSelectedParts();
+
+    if (countElement) {
+      countElement.textContent = `${selected.size} selected`;
+      countElement.title = parts.map((part) => part.label).join(", ");
+    }
+
+    if (clearButton) {
+      clearButton.disabled = selected.size === 0;
+    }
+
+    if (confirmButton) {
+      confirmButton.disabled = selected.size === 0;
+    }
+  }
+
+  function togglePart(element) {
+    const id = element.dataset.emailPart;
+
+    if (selected.has(id)) {
+      selected.delete(id);
+    } else {
+      selected.add(id);
+    }
+
+    update();
+  }
+
+  function handleClick(event) {
+    const element = event.target.closest("[data-email-part]");
+
+    if (!element || !root.contains(element)) {
+      return;
+    }
+
+    togglePart(element);
+  }
+
+  function handleKeydown(event) {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+
+    const element = event.target.closest("[data-email-part]");
+
+    if (!element || !root.contains(element)) {
+      return;
+    }
+
+    // Native controls already activate on Enter/Space.
+    if (element.matches("button, a, input, select, textarea")) {
+      return;
+    }
+
+    event.preventDefault();
+    togglePart(element);
+  }
+
+  function confirm() {
+    const parts = getSelectedParts();
+
+    if (parts.length === 0) {
+      return;
+    }
+
+    root.dispatchEvent(
+      new CustomEvent("email-parts-confirmed", {
+        bubbles: true,
+        detail: { email, parts },
+      }),
+    );
+
+    if (typeof onSubmit === "function") {
+      onSubmit(parts);
+    }
+  }
+
+  function setEmail(nextEmail) {
+    email = nextEmail ?? null;
+    selected.clear();
+
+    getPartElements().forEach((element) => {
+      element.classList.add("email-part");
+      element.setAttribute("role", "button");
+      element.setAttribute("tabindex", "0");
+    });
+
+    update();
+  }
+
+  function clear() {
+    selected.clear();
+    update();
+  }
+
+  function destroy() {
+    root.removeEventListener("click", handleClick);
+    root.removeEventListener("keydown", handleKeydown);
+    confirmButton?.removeEventListener("click", confirm);
+    controls?.replaceChildren();
+  }
+
+  if (controls) {
+    controls.replaceChildren();
+
+    countElement = createElement(
+      "span",
+      "text-muted text-xs whitespace-nowrap",
+    );
+    countElement.setAttribute("aria-live", "polite");
+
+    clearButton = createElement(
+      "button",
+      "text-muted hover:text-danger rounded-control flex size-8 items-center justify-center text-lg leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+      "×",
+    );
+    clearButton.type = "button";
+    clearButton.disabled = true;
+    clearButton.title = "Clear all selected suspicious parts";
+    clearButton.setAttribute(
+      "aria-label",
+      "Clear all selected suspicious parts",
+    );
+    clearButton.addEventListener("click", clear);
+
+    controls.append(countElement, clearButton);
+  }
+
+  confirmButton?.addEventListener("click", confirm);
+  root.addEventListener("click", handleClick);
+  root.addEventListener("keydown", handleKeydown);
+
+  update();
+
+  return { clear, confirm, destroy, getSelectedParts, setEmail, update };
+}

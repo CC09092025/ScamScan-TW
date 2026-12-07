@@ -147,7 +147,7 @@
         >
           <span class="text-sm font-semibold">Email Preview</span>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               id="email-scam"
               type="button"
@@ -167,10 +167,15 @@
             <button
               id="email-confirm"
               type="button"
-              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
             >
               Confirm
             </button>
+
+            <div
+              id="email-selection-controls"
+              class="flex items-center gap-1"
+            ></div>
           </div>
         </div>
 

@@ -168,6 +168,23 @@
     @apply text-play-text font-semibold;
   }
 
+  .email-part {
+    @apply rounded-control cursor-pointer transition-colors;
+  }
+
+  .email-part:not(.email-part-selected):hover {
+    @apply bg-surface-muted;
+  }
+
+  .email-part-selected {
+    @apply bg-danger-soft text-danger;
+    box-shadow: 0 0 0 2px var(--color-danger-border);
+  }
+
+  .email-part:focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+
   .category-list-learn a,
   .category-list-play a {
     @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex flex-row border-2 border-solid font-medium transition-colors;

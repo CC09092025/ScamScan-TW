@@ -1,4 +1,5 @@
 import { loadScenarioData } from "./data-loader.js";
+import { createEmailPartSelector } from "./email-selector.js";
 
 const INBOX_LIST_ID = "inbox-list";
 
@@ -14,6 +15,15 @@ function setText(id, value) {
 
   if (element) {
     element.textContent = value ?? "";
+  }
+}
+
+// Mark an element as a selectable part of the email.
+function markEmailPart(id, part) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.dataset.emailPart = part;
   }
 }
 
@@ -111,6 +121,7 @@ function renderCta(cta) {
 
   button.type = "button";
   button.id = "email-cta";
+  button.dataset.emailPart = "cta";
 
   // Preserve the CTA URL safely; it is stored as data, not used for navigation.
   const url = typeof cta.url === "string" ? cta.url.trim() : "";
@@ -141,6 +152,7 @@ function renderAttachments(attachments) {
     const listItem = createElement("li");
 
     listItem.id = `email-attachment-${index + 1}`;
+    listItem.dataset.emailPart = `attachment-${index + 1}`;
 
     const name = attachment?.name ?? "";
     listItem.append(createElement("span", undefined, name));
@@ -162,7 +174,9 @@ export function renderScenario(scenario) {
   const email = scenario?.email ?? {};
 
   setText("email-subject", email.subject);
+  markEmailPart("email-subject", "subject");
   setText("email-sender-name", email.senderName);
+  markEmailPart("email-sender-name", "senderName");
 
   // Up to two uppercase initials from the sender name; safe when missing/empty.
   const senderInitials = String(email.senderName ?? "")
@@ -175,8 +189,11 @@ export function renderScenario(scenario) {
 
   setText("email-avatar", senderInitials);
   setText("email-sender-address", email.senderAddress);
+  markEmailPart("email-sender-address", "senderAddress");
   setText("email-timestamp", email.timestamp);
+  markEmailPart("email-timestamp", "timestamp");
   setText("email-recipient", email.recipient);
+  markEmailPart("email-recipient", "recipient");
 
   // Rebuild the email body: greeting, every paragraph, optional call-to-action.
   const body = document.getElementById("email-body");
@@ -186,6 +203,7 @@ export function renderScenario(scenario) {
 
     const greeting = createElement("p", undefined, email.greeting ?? "");
     greeting.id = "email-greeting";
+    greeting.dataset.emailPart = "greeting";
     body.append(greeting);
 
     const paragraphs = Array.isArray(email.paragraphs) ? email.paragraphs : [];
@@ -193,6 +211,7 @@ export function renderScenario(scenario) {
     paragraphs.forEach((text, index) => {
       const paragraph = createElement("p", undefined, text ?? "");
       paragraph.id = `email-paragraph-${index + 1}`;
+      paragraph.dataset.emailPart = `paragraph-${index + 1}`;
       body.append(paragraph);
     });
 
@@ -204,7 +223,9 @@ export function renderScenario(scenario) {
   }
 
   setText("email-signature-name", email.signatureName);
+  markEmailPart("email-signature-name", "signatureName");
   setText("email-signature-company", email.signatureCompany);
+  markEmailPart("email-signature-company", "signatureCompany");
 
   renderAttachments(email.attachments);
 }
@@ -243,6 +264,20 @@ export async function renderScenarios() {
   setText("list-status", `${items.length} scenarios available.`);
   setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
 
+  const emailSelector = createEmailPartSelector({
+    confirmButton: document.getElementById("email-confirm"),
+    controls: document.getElementById("email-selection-controls"),
+    onSubmit: (parts) => {
+      setText(
+        "latest-status",
+        `${parts.length} suspicious ${
+          parts.length === 1 ? "part" : "parts"
+        } confirmed.`,
+      );
+    },
+    root: document.getElementById("email-content"),
+  });
+
   let selectedIndex = 0;
   const inboxItems = [];
 
@@ -260,6 +295,7 @@ export async function renderScenarios() {
     });
 
     renderScenario(items[selectedIndex]);
+    emailSelector?.setEmail(items[selectedIndex]?.email);
     setText(
       "latest-status",
       `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
