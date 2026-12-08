@@ -176,14 +176,29 @@
         </div>
 
         <!-- Status legend -->
-        <div class="border-border hidden border-t p-5 lg:block">
-          <h2
-            class="text-muted mb-3 text-xs font-semibold tracking-wide uppercase"
+        <details class="border-border border-t" open>
+          <summary
+            class="text-muted flex cursor-pointer list-none items-center justify-between p-4 text-xs font-semibold tracking-wide uppercase sm:px-5"
           >
-            Status legend
-          </h2>
+            <span>Status legend</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="legend-chevron size-4 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
 
-          <ul class="text-muted space-y-2.5 text-xs">
+          <ul class="text-muted space-y-2.5 px-4 pb-4 text-xs sm:px-5 sm:pb-5">
             <li class="flex items-center gap-2.5">
               <span
                 class="rounded-pill bg-status-unplayed size-2 shrink-0"
@@ -212,7 +227,7 @@
               Incorrect selections
             </li>
           </ul>
-        </div>
+        </details>
       </aside>
 
       <!-- Message viewer -->

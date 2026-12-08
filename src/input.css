@@ -217,6 +217,18 @@
     @apply hover:border-play-border;
   }
 
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details > summary .legend-chevron {
+    transition: transform var(--default-transition-duration);
+  }
+
+  details:not([open]) > summary .legend-chevron {
+    transform: rotate(-90deg);
+  }
+
   .steps-list li {
     @apply rounded-card border-border border-l-accent bg-surface px-card border border-l-4 py-5 [counter-increment:step];
   }
