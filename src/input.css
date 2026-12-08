@@ -164,6 +164,10 @@
     @apply rounded-control border-border bg-surface-muted text-text border px-4 py-3 text-sm;
   }
 
+  .required-pill {
+    @apply bg-danger-soft text-danger border-danger-border rounded-pill border px-2 py-0.5 align-middle text-xs font-semibold;
+  }
+
   .done {
     @apply text-play-text font-semibold;
   }
