@@ -176,6 +176,14 @@
     @apply bg-surface-muted;
   }
 
+  .email-cta {
+    @apply border-border-strong bg-surface-muted text-text rounded-control border px-3 py-2 text-sm font-medium transition-colors sm:px-4;
+  }
+
+  .email-cta:not(.email-part-selected):hover {
+    @apply bg-border-strong;
+  }
+
   .email-part-selected {
     @apply bg-danger-soft text-danger;
     box-shadow: 0 0 0 2px var(--color-danger-border);

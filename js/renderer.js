@@ -125,7 +125,7 @@ function renderCta(cta) {
 
   const button = createElement(
     "button",
-    "rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4",
+    "email-cta",
     cta.label ?? "",
   );
 
