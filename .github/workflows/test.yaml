@@ -26,8 +26,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Tailwind CSS
-        run: npm run tailwind
+      - name: Lint JavaScript
+        run: npx eslint js tests
+
+      - name: Check formatting
+        run: npx prettier --check .
+
+      - name: Run project tests
+        run: npm test
 
       - name: Build website
         run: npm run build

@@ -8,7 +8,8 @@
     "build": "npm run tailwind:build && vite build",
     "preview": "vite preview",
     "tailwind": "npx @tailwindcss/cli -i ./src/input.css -o ./css/output.css --watch",
-    "tailwind:build": "npx @tailwindcss/cli -i ./src/input.css -o ./css/output.css --minify"
+    "tailwind:build": "npx @tailwindcss/cli -i ./src/input.css -o ./css/output.css --minify",
+    "test": "node --test"
   },
   "keywords": [],
   "type": "commonjs",
