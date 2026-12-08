@@ -193,7 +193,7 @@
 
   .category-list-learn a,
   .category-list-play a {
-    @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex flex-row border-2 border-solid font-medium transition-colors;
+    @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex h-full w-full flex-row items-center border-2 border-solid font-medium transition-colors;
   }
 
   .category-list-learn a {
