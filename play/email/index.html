@@ -28,7 +28,7 @@
 
     <!-- Main layout -->
     <main
-      class="max-w-page mx-auto mt-6 flex w-full flex-1 flex-col gap-4 px-4 pb-6 sm:mt-8 sm:px-6 lg:flex-row lg:gap-6"
+      class="max-w-page mx-auto mt-6 flex w-full flex-1 flex-col gap-4 px-4 pb-6 sm:mt-8 sm:px-6 lg:flex-row lg:gap-6 lg:pb-0"
     >
       <!-- Inbox sidebar -->
       <aside
@@ -94,14 +94,29 @@
         ></div>
 
         <!-- Status legend -->
-        <div class="border-border hidden border-t p-5 lg:block">
-          <h2
-            class="text-muted mb-3 text-xs font-semibold tracking-wide uppercase"
+        <details class="border-border border-t" open>
+          <summary
+            class="text-muted flex cursor-pointer list-none items-center justify-between p-4 text-xs font-semibold tracking-wide uppercase sm:px-5"
           >
-            Status legend
-          </h2>
+            <span>Status legend</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="legend-chevron size-4 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
 
-          <ul class="text-muted space-y-2.5 text-xs">
+          <ul class="text-muted space-y-2.5 px-4 pb-4 text-xs sm:px-5 sm:pb-5">
             <li class="flex items-center gap-2.5">
               <span
                 class="rounded-pill bg-status-unplayed size-2 shrink-0"
@@ -130,13 +145,13 @@
               Incorrect selections
             </li>
           </ul>
-        </div>
+        </details>
       </aside>
 
       <!-- Email viewing area -->
       <section
         id="email-viewer"
-        class="flex min-h-125 min-w-0 flex-1 flex-col gap-4 sm:min-h-150"
+        class="flex h-[calc(100vh-8rem)] min-w-0 flex-1 flex-col gap-4"
       >
         <p id="latest-status" class="sr-only" aria-live="polite"></p>
 
@@ -147,11 +162,12 @@
         >
           <span class="text-sm font-semibold">Email Preview</span>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               id="email-scam"
               type="button"
-              class="btn-danger rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              aria-pressed="false"
+              class="btn-danger verdict-option rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
             >
               Scam
             </button>
@@ -159,7 +175,8 @@
             <button
               id="email-safe"
               type="button"
-              class="rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              aria-pressed="false"
+              class="verdict-option rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
             >
               Safe
             </button>
@@ -167,20 +184,32 @@
             <button
               id="email-confirm"
               type="button"
-              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
             >
               Confirm
             </button>
+
+            <div
+              id="email-selection-controls"
+              class="flex items-center gap-1"
+            ></div>
           </div>
         </div>
+
+        <p
+          id="email-feedback"
+          class="message shadow-card fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:max-w-sm"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <!-- Email content -->
         <div
           id="email-content"
-          class="rounded-card border-border bg-surface flex flex-1 flex-col border"
+          class="rounded-card border-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden border"
         >
           <!-- Email header -->
-          <div class="border-border sm:p-card border-b p-4">
+          <div class="border-border sm:p-card shrink-0 border-b p-4">
             <!-- Subject -->
             <h2
               id="email-subject"
@@ -221,7 +250,7 @@
           </div>
 
           <!-- Email body -->
-          <div class="sm:p-card flex-1 p-4">
+          <div class="sm:p-card min-h-0 flex-1 overflow-y-auto p-4">
             <div id="email-body" class="max-w-3xl space-y-5 text-sm leading-7">
               <p id="email-greeting"></p>
 
@@ -234,7 +263,7 @@
           <!-- Email signature -->
           <div
             id="email-signature"
-            class="border-border sm:p-card border-t p-4"
+            class="border-border sm:p-card shrink-0 border-t p-4"
           >
             <p>Best regards,</p>
 
@@ -246,7 +275,7 @@
           <!-- Attachments -->
           <div
             id="email-attachments"
-            class="border-border sm:p-card border-t p-4"
+            class="border-border sm:p-card shrink-0 border-t p-4"
           >
             <p class="text-muted mb-3 text-xs font-semibold uppercase">
               Attachments

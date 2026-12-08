@@ -168,9 +168,40 @@
     @apply text-play-text font-semibold;
   }
 
+  .email-part {
+    @apply rounded-control cursor-pointer transition-colors;
+  }
+
+  .email-part:not(.email-part-selected):hover {
+    @apply bg-surface-muted;
+  }
+
+  .email-cta {
+    @apply border-border-strong bg-surface-muted text-text rounded-control border px-3 py-2 text-sm font-medium transition-colors sm:px-4;
+  }
+
+  .email-cta:not(.email-part-selected):hover {
+    @apply bg-border-strong;
+  }
+
+  .email-part-selected {
+    @apply bg-danger-soft text-danger;
+    box-shadow: 0 0 0 2px var(--color-danger-border);
+  }
+
+  .email-part:focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+
+  .verdict-option[aria-pressed="true"] {
+    @apply font-bold;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
   .category-list-learn a,
   .category-list-play a {
-    @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex flex-row border-2 border-solid font-medium transition-colors;
+    @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex h-full w-full flex-row items-center border-2 border-solid font-medium transition-colors;
   }
 
   .category-list-learn a {
@@ -183,7 +214,7 @@
 
   .learn-modules li,
   .play-modules li {
-    @apply rounded-card border-border bg-surface p-card shadow-card hover:shadow-card-hover border transition-all hover:-translate-y-1;
+    @apply rounded-card border-border bg-surface p-card shadow-card hover:shadow-card-hover flex h-full flex-col border transition-all hover:-translate-y-1;
   }
 
   .learn-modules li {
@@ -192,6 +223,18 @@
 
   .play-modules li {
     @apply hover:border-play-border;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details > summary .legend-chevron {
+    transition: transform var(--default-transition-duration);
+  }
+
+  details:not([open]) > summary .legend-chevron {
+    transform: rotate(-90deg);
   }
 
   .steps-list li {

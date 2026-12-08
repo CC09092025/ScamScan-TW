@@ -1,4 +1,5 @@
 import { loadScenarioData } from "./data-loader.js";
+import { createEmailReview } from "./email-review.js";
 
 const INBOX_LIST_ID = "inbox-list";
 
@@ -7,6 +8,16 @@ const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
 const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
 
 const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+const STATUS_RESULT_CLASSES = {
+  complete: "bg-status-passed",
+  incorrect: "bg-status-failed",
+  missed: "bg-status-missed",
+};
+const STATUS_RESULT_TITLES = {
+  complete: "Completed successfully",
+  incorrect: "Incorrect selections",
+  missed: "Suspicious items missed",
+};
 
 // Populate a single element with plain text (never interpreted as HTML).
 function setText(id, value) {
@@ -14,6 +25,15 @@ function setText(id, value) {
 
   if (element) {
     element.textContent = value ?? "";
+  }
+}
+
+// Mark an element as a selectable part of the email.
+function markEmailPart(id, part) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.dataset.emailPart = part;
   }
 }
 
@@ -68,7 +88,7 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   // Without progress tracking we can't show an accurate result, so don't claim success.
   const status = createElement(
     "span",
-    `rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
+    `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
   );
 
   status.title = "Not completed";
@@ -105,12 +125,13 @@ function renderCta(cta) {
 
   const button = createElement(
     "button",
-    "rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4",
+    "email-cta",
     cta.label ?? "",
   );
 
   button.type = "button";
   button.id = "email-cta";
+  button.dataset.emailPart = "cta";
 
   // Preserve the CTA URL safely; it is stored as data, not used for navigation.
   const url = typeof cta.url === "string" ? cta.url.trim() : "";
@@ -141,6 +162,7 @@ function renderAttachments(attachments) {
     const listItem = createElement("li");
 
     listItem.id = `email-attachment-${index + 1}`;
+    listItem.dataset.emailPart = `attachment-${index + 1}`;
 
     const name = attachment?.name ?? "";
     listItem.append(createElement("span", undefined, name));
@@ -162,7 +184,9 @@ export function renderScenario(scenario) {
   const email = scenario?.email ?? {};
 
   setText("email-subject", email.subject);
+  markEmailPart("email-subject", "subject");
   setText("email-sender-name", email.senderName);
+  markEmailPart("email-sender-name", "senderName");
 
   // Up to two uppercase initials from the sender name; safe when missing/empty.
   const senderInitials = String(email.senderName ?? "")
@@ -175,8 +199,11 @@ export function renderScenario(scenario) {
 
   setText("email-avatar", senderInitials);
   setText("email-sender-address", email.senderAddress);
+  markEmailPart("email-sender-address", "senderAddress");
   setText("email-timestamp", email.timestamp);
+  markEmailPart("email-timestamp", "timestamp");
   setText("email-recipient", email.recipient);
+  markEmailPart("email-recipient", "recipient");
 
   // Rebuild the email body: greeting, every paragraph, optional call-to-action.
   const body = document.getElementById("email-body");
@@ -186,6 +213,7 @@ export function renderScenario(scenario) {
 
     const greeting = createElement("p", undefined, email.greeting ?? "");
     greeting.id = "email-greeting";
+    greeting.dataset.emailPart = "greeting";
     body.append(greeting);
 
     const paragraphs = Array.isArray(email.paragraphs) ? email.paragraphs : [];
@@ -193,6 +221,7 @@ export function renderScenario(scenario) {
     paragraphs.forEach((text, index) => {
       const paragraph = createElement("p", undefined, text ?? "");
       paragraph.id = `email-paragraph-${index + 1}`;
+      paragraph.dataset.emailPart = `paragraph-${index + 1}`;
       body.append(paragraph);
     });
 
@@ -204,7 +233,9 @@ export function renderScenario(scenario) {
   }
 
   setText("email-signature-name", email.signatureName);
+  markEmailPart("email-signature-name", "signatureName");
   setText("email-signature-company", email.signatureCompany);
+  markEmailPart("email-signature-company", "signatureCompany");
 
   renderAttachments(email.attachments);
 }
@@ -238,13 +269,59 @@ export async function renderScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const completedCount = items.filter((scenario) => scenario?.completed).length;
+  const completedIds = new Set(
+    items
+      .filter((scenario) => scenario?.completed)
+      .map((scenario) => scenario.id),
+  );
 
   setText("list-status", `${items.length} scenarios available.`);
-  setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
 
   let selectedIndex = 0;
   const inboxItems = [];
+  const results = new Map();
+
+  function updateTally() {
+    const completedCount = items.filter(
+      (scenario) =>
+        completedIds.has(scenario.id) ||
+        results.get(scenario.id) === "complete",
+    ).length;
+
+    setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function handleResult(result) {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.set(scenario.id, result.outcome);
+
+    const item = inboxItems[selectedIndex];
+
+    if (item?.statusElement) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
+      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
+    }
+
+    updateTally();
+    setText("latest-status", result.message);
+  }
+
+  const emailReview = createEmailReview({
+    confirmButton: document.getElementById("email-confirm"),
+    feedback: document.getElementById("email-feedback"),
+    onResult: handleResult,
+    root: document.getElementById("email-content"),
+    safeButton: document.getElementById("email-safe"),
+    scamButton: document.getElementById("email-scam"),
+    selectionControls: document.getElementById("email-selection-controls"),
+  });
+
+  updateTally();
 
   function select(index) {
     selectedIndex = index;
@@ -260,6 +337,7 @@ export async function renderScenarios() {
     });
 
     renderScenario(items[selectedIndex]);
+    emailReview?.setScenario(items[selectedIndex]);
     setText(
       "latest-status",
       `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
@@ -275,10 +353,11 @@ export async function renderScenarios() {
       index === selectedIndex,
       select,
     );
+    const status = link.querySelector(".inbox-status");
     const title = link.querySelector("h2");
 
     inboxList.append(link);
-    inboxItems.push({ link, titleElement: title });
+    inboxItems.push({ link, statusElement: status, titleElement: title });
   });
 
   if (items.length > 0) {
