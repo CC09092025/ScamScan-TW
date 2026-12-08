@@ -151,7 +151,7 @@
       <!-- Email viewing area -->
       <section
         id="email-viewer"
-        class="flex min-h-125 min-w-0 flex-1 flex-col gap-4 sm:min-h-150"
+        class="flex h-[calc(100vh-8rem)] min-w-0 flex-1 flex-col gap-4"
       >
         <p id="latest-status" class="sr-only" aria-live="polite"></p>
 
@@ -206,10 +206,10 @@
         <!-- Email content -->
         <div
           id="email-content"
-          class="rounded-card border-border bg-surface flex flex-1 flex-col border"
+          class="rounded-card border-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden border"
         >
           <!-- Email header -->
-          <div class="border-border sm:p-card border-b p-4">
+          <div class="border-border sm:p-card shrink-0 border-b p-4">
             <!-- Subject -->
             <h2
               id="email-subject"
@@ -250,7 +250,7 @@
           </div>
 
           <!-- Email body -->
-          <div class="sm:p-card flex-1 p-4">
+          <div class="sm:p-card min-h-0 flex-1 overflow-y-auto p-4">
             <div id="email-body" class="max-w-3xl space-y-5 text-sm leading-7">
               <p id="email-greeting"></p>
 
@@ -263,7 +263,7 @@
           <!-- Email signature -->
           <div
             id="email-signature"
-            class="border-border sm:p-card border-t p-4"
+            class="border-border sm:p-card shrink-0 border-t p-4"
           >
             <p>Best regards,</p>
 
@@ -275,7 +275,7 @@
           <!-- Attachments -->
           <div
             id="email-attachments"
-            class="border-border sm:p-card border-t p-4"
+            class="border-border sm:p-card shrink-0 border-t p-4"
           >
             <p class="text-muted mb-3 text-xs font-semibold uppercase">
               Attachments
