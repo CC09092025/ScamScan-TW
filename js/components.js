@@ -1,11 +1,11 @@
 import {
   Apple,
-  ArrowRight,
   BookOpen,
   BriefcaseBusiness,
   ChartNoAxesCombined,
   CircleExclamationPoint,
   createIcons,
+  Construction,
   Gamepad2,
   Grid2x2,
   Info,
@@ -27,11 +27,11 @@ import {
 
 const lucideIcons = {
   Apple,
-  ArrowRight,
   BookOpen,
   BriefcaseBusiness,
   ChartNoAxesCombined,
   CircleExclamationPoint,
+  Construction,
   Gamepad2,
   Grid2x2,
   Info,
