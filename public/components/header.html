@@ -20,8 +20,21 @@
         <a href="/about/" class="hover:text-accent transition-colors">About</a>
       </li>
       <li>
-        <button id="theme-toggle" class="hover:text-accent transition-colors">
-          Theme
+        <a href="/submit/" class="hover:text-accent transition-colors"
+          >Submit Scenario</a
+        >
+      </li>
+      <li class="flex items-center">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+          title="Switch to dark mode"
+          class="hover:text-accent flex items-center justify-center leading-none transition-colors"
+        >
+          <i data-lucide="Sun" class="block h-5 w-5 dark:hidden"></i>
+          <i data-lucide="Moon" class="hidden h-5 w-5 dark:block"></i>
+          <span class="sr-only">Toggle theme</span>
         </button>
       </li>
     </ul>
