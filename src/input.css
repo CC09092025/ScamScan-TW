@@ -206,7 +206,7 @@
 
   .learn-modules li,
   .play-modules li {
-    @apply rounded-card border-border bg-surface p-card shadow-card hover:shadow-card-hover border transition-all hover:-translate-y-1;
+    @apply rounded-card border-border bg-surface p-card shadow-card hover:shadow-card-hover flex h-full flex-col border transition-all hover:-translate-y-1;
   }
 
   .learn-modules li {
