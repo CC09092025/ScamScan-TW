@@ -31,171 +31,100 @@
         </div>
 
         <form id="scenario-form" class="space-y-6" novalidate>
-          <!-- Scenario basics -->
+          <!-- Scenario type -->
+          <div class="space-y-2">
+            <label for="scenarioType" class="text-text block font-semibold">
+              Scenario type
+            </label>
+            <select
+              id="scenarioType"
+              name="scenarioType"
+              required
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            >
+              <option value="" disabled selected>Choose a type</option>
+              <option value="email">Email</option>
+              <option value="text">Text messages</option>
+              <option value="websites">Websites</option>
+              <option value="phone-calls">Phone calls</option>
+              <option value="social-media">Social media DMs</option>
+              <option value="online-listings">Online listings</option>
+              <option value="job-offers">Job offers</option>
+              <option value="investments">Investments</option>
+              <option value="qr-codes">QR codes</option>
+            </select>
+            <p class="field-error text-danger text-sm" hidden></p>
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-2">
+            <label for="description" class="text-text block font-semibold">
+              Description
+            </label>
+            <p class="text-muted text-sm">
+              A short summary of the scenario, shown in the scenario list.
+            </p>
+            <textarea
+              id="description"
+              name="description"
+              rows="3"
+              required
+              maxlength="300"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            ></textarea>
+            <p class="field-error text-danger text-sm" hidden></p>
+          </div>
+
+          <!-- Email-only fields -->
           <fieldset
-            id="scenario-basics"
+            id="email-fields"
             class="border-border rounded-card space-y-6 border p-5"
+            hidden
           >
-            <legend class="text-text px-2 font-semibold">
-              Scenario basics
-            </legend>
+            <legend class="text-text px-2 font-semibold">Email details</legend>
 
             <div class="space-y-2">
-              <label for="scenarioName" class="text-text block font-semibold">
-                Name of scenario
-                <span class="required-pill">Required</span>
+              <label for="emailSubject" class="text-text block font-semibold">
+                Subject
               </label>
               <input
-                id="scenarioName"
-                name="scenarioName"
+                id="emailSubject"
+                name="emailSubject"
                 type="text"
-                placeholder="e.g. Suspicious bank alert"
-                required
-                maxlength="100"
+                maxlength="150"
                 class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
               />
               <p class="field-error text-danger text-sm" hidden></p>
             </div>
 
-            <!-- Scenario type -->
-            <div class="space-y-2">
-              <label for="scenarioType" class="text-text block font-semibold">
-                Type of scenario
-                <span class="required-pill">Required</span>
-              </label>
-              <select
-                id="scenarioType"
-                name="scenarioType"
-                required
-                class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-              >
-                <option value="" disabled selected>Choose a type</option>
-                <option value="email">Email</option>
-                <option value="text">Text messages</option>
-                <option value="popups">Pop-ups</option>
-                <option value="phone-calls">Phone calls</option>
-                <option value="social-media">Social media DMs</option>
-                <option value="online-listings">Online listings</option>
-                <option value="job-offers">Job offers</option>
-                <option value="investments">Investments</option>
-                <option value="qr-codes">QR codes</option>
-              </select>
-              <p class="field-error text-danger text-sm" hidden></p>
-            </div>
-
-            <!-- Description -->
-            <div class="space-y-2">
-              <label for="description" class="text-text block font-semibold">
-                Description of scenario
-                <span class="required-pill">Required</span>
-              </label>
-              <p class="text-muted text-sm">
-                A short summary of the scenario, shown in the scenario list.
-              </p>
-              <textarea
-                id="description"
-                name="description"
-                rows="3"
-                required
-                maxlength="300"
-                class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-              ></textarea>
-              <p class="field-error text-danger text-sm" hidden></p>
-            </div>
-
-            <!-- Body of the scenario (common to every type) -->
-            <div class="space-y-2">
-              <label for="body" class="text-text block font-semibold">
-                Body of scenario
-                <span class="required-pill">Required</span>
-              </label>
-              <p class="text-muted text-sm">
-                The main content of the scenario, shown to players.
-              </p>
-              <textarea
-                id="body"
-                name="body"
-                rows="8"
-                required
-                class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-              ></textarea>
-              <p class="field-error text-danger text-sm" hidden></p>
-            </div>
-          </fieldset>
-
-          <!-- Type-specific details -->
-          <fieldset
-            id="type-details"
-            class="border-border rounded-card space-y-6 border p-5"
-            hidden
-          >
-            <legend class="text-text px-2 font-semibold">
-              Scenario details
-            </legend>
-
-            <!-- Email-only fields -->
-            <fieldset
-              id="email-fields"
-              class="border-border rounded-card space-y-6 border p-5"
-              hidden
-            >
-              <legend class="text-text px-2 font-semibold">Email</legend>
-
-              <div class="grid grid-cols-2 gap-5 max-md:grid-cols-1">
-                <div class="space-y-2">
-                  <label
-                    for="emailSenderName"
-                    class="text-text block font-semibold"
-                  >
-                    Sender name
-                    <span class="required-pill">Required</span>
-                  </label>
-                  <input
-                    id="emailSenderName"
-                    name="emailSenderName"
-                    type="text"
-                    data-required
-                    maxlength="100"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-danger text-sm" hidden></p>
-                </div>
-
-                <div class="space-y-2">
-                  <label
-                    for="emailSenderAddress"
-                    class="text-text block font-semibold"
-                  >
-                    Sender address
-                    <span class="required-pill">Required</span>
-                  </label>
-                  <input
-                    id="emailSenderAddress"
-                    name="emailSenderAddress"
-                    type="email"
-                    data-required
-                    placeholder="name@example.com"
-                    maxlength="150"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-danger text-sm" hidden></p>
-                </div>
+            <div class="grid grid-cols-2 gap-5 max-md:grid-cols-1">
+              <div class="space-y-2">
+                <label
+                  for="emailSenderName"
+                  class="text-text block font-semibold"
+                >
+                  Sender name
+                </label>
+                <input
+                  id="emailSenderName"
+                  name="emailSenderName"
+                  type="text"
+                  maxlength="100"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-danger text-sm" hidden></p>
               </div>
 
               <div class="space-y-2">
                 <label
-                  for="emailReplyToAddress"
+                  for="emailSenderAddress"
                   class="text-text block font-semibold"
                 >
-                  Sender Reply-To address
+                  Sender address
                 </label>
-                <p class="text-muted text-sm">
-                  Optional — only if replies go to a different address than the
-                  sender.
-                </p>
                 <input
-                  id="emailReplyToAddress"
-                  name="emailReplyToAddress"
+                  id="emailSenderAddress"
+                  name="emailSenderAddress"
                   type="email"
                   placeholder="name@example.com"
                   maxlength="150"
@@ -203,190 +132,137 @@
                 />
                 <p class="field-error text-danger text-sm" hidden></p>
               </div>
-            </fieldset>
-
-            <!-- Attachments and Button -->
-            <fieldset
-              id="attachments-fields"
-              class="border-border rounded-card space-y-5 border p-5"
-            >
-              <legend class="text-text px-2 font-semibold">
-                Attachments and button
-              </legend>
-
-              <div class="space-y-3">
-                <p class="font-semibold">Attachments</p>
-                <p class="text-muted text-sm">
-                  Optional — add one file name per attachment, e.g.
-                  <span class="font-medium">attachment.png</span> or
-                  <span class="font-medium">attachment.png.exe</span>.
-                </p>
-
-                <div id="attachment-list" class="space-y-3">
-                  <div class="attachment-row flex items-start gap-3">
-                    <div class="flex-1 space-y-2">
-                      <input
-                        type="text"
-                        name="attachmentName[]"
-                        class="attachment-name border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                        placeholder="e.g. attachment.png"
-                        aria-label="Attachment 1 name"
-                        maxlength="150"
-                      />
-                      <p class="field-error text-danger text-sm" hidden></p>
-                    </div>
-                    <button
-                      type="button"
-                      data-remove-attachment
-                      class="btn-secondary px-4 py-2 text-sm"
-                      aria-label="Remove attachment 1"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  id="add-attachment"
-                  class="btn-secondary px-4 py-2 text-sm"
-                >
-                  Add attachment
-                </button>
-              </div>
-
-              <div class="space-y-3">
-                <p class="font-semibold">Button</p>
-                <p class="text-muted text-sm">
-                  Optional — if you add a button, fill in both its name and URL.
-                </p>
-              </div>
-
-              <div
-                id="button-fields"
-                class="grid grid-cols-2 gap-5 max-md:grid-cols-1"
-              >
-                <div class="space-y-2">
-                  <label
-                    for="buttonLabel"
-                    class="text-text block font-semibold"
-                  >
-                    Button name
-                  </label>
-                  <input
-                    id="buttonLabel"
-                    name="buttonLabel"
-                    type="text"
-                    placeholder="Verify your account"
-                    maxlength="60"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-danger text-sm" hidden></p>
-                </div>
-
-                <div class="space-y-2">
-                  <label for="buttonUrl" class="text-text block font-semibold">
-                    Button URL
-                  </label>
-                  <input
-                    id="buttonUrl"
-                    name="buttonUrl"
-                    type="url"
-                    placeholder="https://example.com/login"
-                    maxlength="300"
-                    class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
-                  />
-                  <p class="field-error text-danger text-sm" hidden></p>
-                </div>
-              </div>
-            </fieldset>
+            </div>
           </fieldset>
 
-          <!-- Prediction -->
-          <fieldset class="space-y-3">
-            <legend class="text-text mb-1 font-semibold">
-              Predicted difficulty
-              <span class="required-pill">Required</span>
+          <!-- Greeting -->
+          <div class="space-y-2">
+            <label for="greeting" class="text-text block font-semibold">
+              Greeting
+            </label>
+            <input
+              id="greeting"
+              name="greeting"
+              type="text"
+              placeholder="Dear customer,"
+              maxlength="100"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            />
+            <p class="field-error text-danger text-sm" hidden></p>
+          </div>
+
+          <!-- Body -->
+          <div class="space-y-2">
+            <label for="body" class="text-text block font-semibold">
+              Body
+            </label>
+            <textarea
+              id="body"
+              name="body"
+              rows="8"
+              required
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            ></textarea>
+            <p class="field-error text-danger text-sm" hidden></p>
+          </div>
+
+          <!-- Attachments and Button -->
+          <fieldset
+            id="attachments-fields"
+            class="border-border rounded-card space-y-5 border p-5"
+          >
+            <legend class="text-text px-2 font-semibold">
+              Attachments and button
             </legend>
+
+            <div class="space-y-3">
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="legitimateAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a legitimate attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="suspiciousAttachment"
+                  class="h-5 w-5"
+                />
+                <span>Include a suspicious attachment</span>
+              </label>
+
+              <label class="flex items-center gap-3">
+                <input
+                  id="includeButton"
+                  type="checkbox"
+                  name="includeButton"
+                  class="h-5 w-5"
+                />
+                <span>Include a button that redirects the user</span>
+              </label>
+            </div>
+
+            <div
+              id="button-fields"
+              class="grid grid-cols-2 gap-5 max-md:grid-cols-1"
+              hidden
+            >
+              <div class="space-y-2">
+                <label for="buttonLabel" class="text-text block font-semibold">
+                  Button text
+                </label>
+                <input
+                  id="buttonLabel"
+                  name="buttonLabel"
+                  type="text"
+                  placeholder="Verify your account"
+                  maxlength="60"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-danger text-sm" hidden></p>
+              </div>
+
+              <div class="space-y-2">
+                <label for="buttonUrl" class="text-text block font-semibold">
+                  Button link
+                </label>
+                <input
+                  id="buttonUrl"
+                  name="buttonUrl"
+                  type="url"
+                  placeholder="https://example.com/login"
+                  maxlength="300"
+                  class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+                />
+                <p class="field-error text-danger text-sm" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Difficulty -->
+          <fieldset class="space-y-3">
+            <legend class="text-text mb-1 font-semibold">Difficulty</legend>
             <p class="text-muted text-sm">
               How hard do you think this scenario is to spot?
             </p>
-            <div class="flex flex-wrap gap-3">
-              <label class="inline-flex cursor-pointer">
-                <input
-                  type="radio"
-                  name="difficulty"
-                  value="easy"
-                  class="peer sr-only"
-                />
-                <span
-                  class="border-border-strong bg-surface text-text hover:border-accent rounded-pill peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-accent border px-4 py-2 text-sm font-medium transition-colors peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
-                  >Easy</span
-                >
+            <div class="flex flex-wrap gap-6">
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="easy" />
+                <span>Easy</span>
               </label>
-              <label class="inline-flex cursor-pointer">
-                <input
-                  type="radio"
-                  name="difficulty"
-                  value="medium"
-                  class="peer sr-only"
-                />
-                <span
-                  class="border-border-strong bg-surface text-text hover:border-accent rounded-pill peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-accent border px-4 py-2 text-sm font-medium transition-colors peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
-                  >Medium</span
-                >
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="medium" />
+                <span>Medium</span>
               </label>
-              <label class="inline-flex cursor-pointer">
-                <input
-                  type="radio"
-                  name="difficulty"
-                  value="hard"
-                  class="peer sr-only"
-                />
-                <span
-                  class="border-border-strong bg-surface text-text hover:border-accent rounded-pill peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-accent border px-4 py-2 text-sm font-medium transition-colors peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
-                  >Hard</span
-                >
+              <label class="flex items-center gap-2">
+                <input type="radio" name="difficulty" value="hard" />
+                <span>Hard</span>
               </label>
             </div>
             <p id="difficulty-error" class="text-danger text-sm" hidden></p>
-          </fieldset>
-
-          <fieldset class="space-y-3">
-            <legend class="text-text mb-1 font-semibold">
-              Scam / Legitimate
-              <span class="required-pill">Required</span>
-            </legend>
-            <p class="text-muted text-sm">
-              Is this scenario a scam, or legitimate?
-            </p>
-            <div class="flex flex-wrap gap-3">
-              <label class="inline-flex cursor-pointer">
-                <input
-                  type="radio"
-                  name="verdict"
-                  value="scam"
-                  class="peer sr-only"
-                />
-                <span
-                  class="border-border-strong bg-surface text-text hover:border-danger-border rounded-pill peer-checked:border-danger-border peer-checked:bg-danger-soft peer-checked:text-danger peer-focus-visible:outline-accent border px-4 py-2 text-sm font-medium transition-colors peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
-                  >Scam</span
-                >
-              </label>
-              <label class="inline-flex cursor-pointer">
-                <input
-                  type="radio"
-                  name="verdict"
-                  value="legitimate"
-                  class="peer sr-only"
-                />
-                <span
-                  class="border-border-strong bg-surface text-text hover:border-play-border rounded-pill peer-checked:border-play-border peer-checked:bg-play-soft peer-checked:text-play-text peer-focus-visible:outline-accent border px-4 py-2 text-sm font-medium transition-colors peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
-                  >Legitimate</span
-                >
-              </label>
-            </div>
-            <p id="verdict-error" class="text-danger text-sm" hidden></p>
           </fieldset>
 
           <div
@@ -412,39 +288,30 @@
           ></p>
         </form>
 
-        <footer
-          class="border-border text-muted space-y-2 border-t pt-4 text-xs leading-5"
-        >
-          <p>
-            Don't include personal or identifiable information about yourself or
-            anyone else. Submissions that contain it may be rejected.
-          </p>
+        <p class="text-muted text-sm">
+          Don't include personal or identifiable information about yourself or
+          anyone else. Submissions that contain it may be rejected.
+        </p>
 
-          <p>You must be at least 13 years old to submit a scenario.</p>
+        <p class="text-muted text-sm">
+          You must be at least 13 years old to submit a scenario.
+        </p>
 
-          <p>
-            Please don't use submissions to advertise or promote any product,
-            service, brand, website, app, tool, or social media account,
-            including through affiliate or referral links. Promotional content
-            may be removed, and submissions that contain it may be rejected.
-          </p>
-
-          <p>
-            You keep ownership of what you post. By submitting content, you
-            grant ScamScan, to the fullest extent permitted under the law, a
-            nonexclusive, worldwide, royalty-free, fully paid up, transferable,
-            sublicensable, perpetual, irrevocable license to copy, display,
-            upload, perform, distribute, transmit, make available, store,
-            modify, exploit, commercialize and otherwise use the content for any
-            ScamScan-related purpose in any form, medium or technology now known
-            or later developed, including without limitation to operate, improve
-            and provide the Services, to make the content available to, and pass
-            these rights along to, others with whom we have contractual
-            relationships, and to otherwise permit access to or disclose the
-            content to third parties if we determine such access is or may be
-            necessary or appropriate.
-          </p>
-        </footer>
+        <p class="text-muted text-sm">
+          You keep ownership of what you post. By submitting content, you grant
+          ScamScan, to the fullest extent permitted under the law, a
+          nonexclusive, worldwide, royalty-free, fully paid up, transferable,
+          sublicensable, perpetual, irrevocable license to copy, display,
+          upload, perform, distribute, transmit, make available, store, modify,
+          exploit, commercialize and otherwise use the content for any
+          ScamScan-related purpose in any form, medium or technology now known
+          or later developed, including without limitation to operate, improve
+          and provide the Services, to make the content available to, and pass
+          these rights along to, others with whom we have contractual
+          relationships, and to otherwise permit access to or disclose the
+          content to third parties if we determine such access is or may be
+          necessary or appropriate.
+        </p>
       </section>
     </main>
 
@@ -456,90 +323,43 @@
     <script>
       const form = document.getElementById("scenario-form");
       const typeSelect = document.getElementById("scenarioType");
-      const typeDetails = document.getElementById("type-details");
       const emailFields = document.getElementById("email-fields");
-      const attachmentsFields = document.getElementById("attachments-fields");
       const status = document.getElementById("form-status");
       const formMessage = document.getElementById("form-message");
-      const attachmentList = document.getElementById("attachment-list");
-      const addAttachmentButton = document.getElementById("add-attachment");
-      const buttonLabel = document.getElementById("buttonLabel");
-      const buttonUrl = document.getElementById("buttonUrl");
 
-      // Show the details section for the chosen type. Fields in inactive
-      // sections are disabled (so FormData/validation ignore them), and
-      // fields marked data-required are only required while active.
-      function syncTypeFields() {
-        const type = typeSelect.value;
-        const isEmail = type === "email";
+      const emailInputs = emailFields.querySelectorAll("input");
+      const attachmentsFields = document.getElementById("attachments-fields");
+      const attachmentInputs = attachmentsFields.querySelectorAll("input");
+      const buttonToggle = document.getElementById("includeButton");
+      const buttonFields = document.getElementById("button-fields");
+      const buttonInputs = buttonFields.querySelectorAll("input");
 
-        typeDetails.hidden = !isEmail;
+      function syncEmailFields() {
+        const isEmail = typeSelect.value === "email";
         emailFields.hidden = !isEmail;
         attachmentsFields.hidden = !isEmail;
 
-        typeDetails
-          .querySelectorAll("input, textarea, select")
-          .forEach((field) => {
-            // Every field in the details section belongs to the email
-            // category (other categories can add their own sub-sections).
-            field.disabled = !isEmail;
-            if (field.hasAttribute("data-required")) {
-              field.required = isEmail;
-            }
-          });
-      }
-
-      function syncAttachmentRows() {
-        const rows = [...attachmentList.querySelectorAll(".attachment-row")];
-
-        rows.forEach((row, index) => {
-          row
-            .querySelector(".attachment-name")
-            .setAttribute("aria-label", `Attachment ${index + 1} name`);
-
-          const removeButton = row.querySelector("[data-remove-attachment]");
-          removeButton.setAttribute(
-            "aria-label",
-            `Remove attachment ${index + 1}`,
-          );
-          removeButton.hidden = rows.length <= 1;
-        });
-      }
-
-      function resetAttachments() {
-        const rows = attachmentList.querySelectorAll(".attachment-row");
-        rows.forEach((row, index) => {
-          if (index > 0) row.remove();
+        emailInputs.forEach((input) => {
+          input.disabled = !isEmail;
+          input.required = isEmail;
         });
 
-        const firstInput = attachmentList.querySelector(".attachment-name");
-        if (firstInput) {
-          firstInput.value = "";
-          showError(firstInput, "");
-        }
-        syncAttachmentRows();
+        attachmentInputs.forEach((input) => {
+          input.disabled = !isEmail;
+        });
+
+        syncButtonFields();
       }
 
-      addAttachmentButton.addEventListener("click", () => {
-        const firstRow = attachmentList.querySelector(".attachment-row");
-        if (!firstRow) return;
+      function syncButtonFields() {
+        const on = buttonToggle.checked && typeSelect.value === "email";
+        buttonFields.hidden = !on;
 
-        const newRow = firstRow.cloneNode(true);
-        const input = newRow.querySelector(".attachment-name");
-        input.value = "";
-        showError(input, "");
-        attachmentList.append(newRow);
-        syncAttachmentRows();
-        input.focus();
-      });
-
-      attachmentList.addEventListener("click", (event) => {
-        const removeButton = event.target.closest("[data-remove-attachment]");
-        if (!removeButton || removeButton.hidden) return;
-
-        removeButton.closest(".attachment-row")?.remove();
-        syncAttachmentRows();
-      });
+        buttonInputs.forEach((input) => {
+          input.disabled = !on;
+          input.required = on;
+        });
+      }
 
       function showError(field, message) {
         const error = field.parentElement.querySelector(".field-error");
@@ -547,16 +367,6 @@
         error.textContent = message;
         error.hidden = !message;
         field.setAttribute("aria-invalid", message ? "true" : "false");
-      }
-
-      function validateRadioGroup(name, errorId, message) {
-        const hasValue = Boolean(
-          form.querySelector(`input[name="${name}"]:checked`),
-        );
-        const error = document.getElementById(errorId);
-        error.textContent = hasValue ? "" : message;
-        error.hidden = hasValue;
-        return hasValue;
       }
 
       function validate() {
@@ -571,12 +381,6 @@
 
           if (field.required && !value) {
             message = "This field is required.";
-          } else if (
-            field.classList.contains("attachment-name") &&
-            value &&
-            /[\s/\\]/.test(value)
-          ) {
-            message = "Enter a file name only, e.g. attachment.png.";
           } else if (
             field.type === "email" &&
             value &&
@@ -597,42 +401,21 @@
           if (message) valid = false;
         });
 
-        // The button is optional, but name and URL must be given together.
-        if (!buttonLabel.disabled) {
-          const hasButtonName = Boolean(buttonLabel.value.trim());
-          const hasButtonUrl = Boolean(buttonUrl.value.trim());
-
-          if (hasButtonName !== hasButtonUrl) {
-            if (hasButtonName) {
-              showError(buttonUrl, "Enter the URL for this button.");
-            } else {
-              showError(buttonLabel, "Enter a name for this button.");
-            }
-            valid = false;
-          }
-        }
-
-        if (
-          !validateRadioGroup(
-            "difficulty",
-            "difficulty-error",
-            "Choose a predicted difficulty.",
-          )
-        )
-          valid = false;
-        if (
-          !validateRadioGroup(
-            "verdict",
-            "verdict-error",
-            "Choose Scam or Legitimate.",
-          )
-        )
-          valid = false;
+        const difficultyError = document.getElementById("difficulty-error");
+        const hasDifficulty = form.querySelector(
+          "input[name='difficulty']:checked",
+        );
+        difficultyError.textContent = hasDifficulty
+          ? ""
+          : "Choose a difficulty.";
+        difficultyError.hidden = !!hasDifficulty;
+        if (!hasDifficulty) valid = false;
 
         return valid;
       }
 
-      typeSelect.addEventListener("change", syncTypeFields);
+      typeSelect.addEventListener("change", syncEmailFields);
+      buttonToggle.addEventListener("change", syncButtonFields);
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -657,23 +440,11 @@
         });
 
         const isEmail = data.scenarioType === "email";
-
-        data.attachments = isEmail
-          ? [...attachmentList.querySelectorAll(".attachment-name")]
-              .map((input) => input.value.trim())
-              .filter(Boolean)
-          : [];
-        delete data["attachmentName[]"];
-
-        data.button =
-          isEmail && (buttonLabel.value.trim() || buttonUrl.value.trim())
-            ? {
-                label: buttonLabel.value.trim(),
-                url: buttonUrl.value.trim(),
-              }
-            : null;
-        delete data.buttonLabel;
-        delete data.buttonUrl;
+        data.legitimateAttachment =
+          isEmail && form.elements.legitimateAttachment.checked;
+        data.suspiciousAttachment =
+          isEmail && form.elements.suspiciousAttachment.checked;
+        data.includeButton = isEmail && buttonToggle.checked;
 
         // TODO: Temporarily bypass the API submission until the endpoint is
         // available. Restore the request below to submit for real.
@@ -688,14 +459,14 @@
         console.info("Scenario submission bypassed (API disabled):", data);
 
         form.reset();
-        syncTypeFields();
-        resetAttachments();
+        syncEmailFields();
+        syncButtonFields();
         status.textContent = "Scenario submitted. Thanks for contributing!";
         status.hidden = false;
       });
 
-      syncTypeFields();
-      syncAttachmentRows();
+      syncEmailFields();
+      syncButtonFields();
     </script>
   </body>
 </html>
