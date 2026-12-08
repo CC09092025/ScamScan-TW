@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link rel="stylesheet" href="/css/output.css" />
+    <script type="module" src="/js/message-main.js"></script>
 
     <title>ScamScan | Text Messages</title>
 
@@ -91,89 +92,7 @@
         <div
           id="inbox-list"
           class="divide-border min-h-0 flex-1 divide-y overflow-y-auto"
-        >
-          <!-- Scenario 1 -->
-          <a
-            href="#scenario-1"
-            id="scenario-1"
-            class="bg-surface-muted flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-unplayed size-2.5 shrink-0"
-              title="Not completed"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-semibold">
-                Fake Delivery Notice
-              </h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                A courier requests a small fee to deliver your package.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 2 -->
-          <a
-            href="#scenario-2"
-            id="scenario-2"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-passed size-2.5 shrink-0"
-              title="Completed successfully"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">
-                Suspicious Bank Alert
-              </h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                A message claims your bank account has been locked.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 3 -->
-          <a
-            href="#scenario-3"
-            id="scenario-3"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-missed size-2.5 shrink-0"
-              title="Suspicious items missed"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">Unexpected Prize</h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                You have supposedly won a prize you never entered for.
-              </p>
-            </div>
-          </a>
-
-          <!-- Scenario 4 -->
-          <a
-            href="#scenario-4"
-            id="scenario-4"
-            class="hover:bg-bg flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 sm:py-4"
-          >
-            <span
-              class="rounded-pill bg-status-failed size-2.5 shrink-0"
-              title="Incorrect selections"
-            ></span>
-
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate text-sm font-medium">
-                Safe Verification Code
-              </h2>
-              <p class="text-muted mt-1 truncate text-xs">
-                A legitimate one-time verification message.
-              </p>
-            </div>
-          </a>
-        </div>
+        ></div>
 
         <!-- Status legend -->
         <details class="border-border border-t" open>
@@ -273,8 +192,20 @@
             >
               Confirm
             </button>
+
+            <div
+              id="message-selection-controls"
+              class="flex items-center gap-1"
+            ></div>
           </div>
         </div>
+
+        <p
+          id="message-feedback"
+          class="message shadow-card fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:max-w-sm"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <!-- Message content -->
         <div
@@ -335,6 +266,29 @@
                 >
                   10:42 AM
                 </span>
+              </div>
+            </div>
+
+            <!-- Bonus responses (shown at the end of the thread when offered) -->
+            <div id="message-bonus" class="space-y-3" hidden>
+              <p
+                id="message-bonus-prompt"
+                class="text-center font-semibold"
+              ></p>
+              <p class="text-muted text-center text-xs">
+                Bonus round — choose a response and send it. This doesn't affect
+                your scam/safe result above.
+              </p>
+              <div id="message-bonus-options" class="flex flex-col gap-2"></div>
+              <div class="flex justify-end">
+                <button
+                  id="message-bonus-send"
+                  type="button"
+                  disabled
+                  class="btn-inverse rounded-control px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Send response
+                </button>
               </div>
             </div>
           </div>
