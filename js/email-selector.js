@@ -4,6 +4,7 @@ const PART_LABELS = {
   recipient: "Recipient",
   senderAddress: "Sender address",
   senderName: "Sender name",
+  senderNumber: "Sender number",
   signatureCompany: "Signature company",
   signatureName: "Signature name",
   subject: "Subject",
@@ -25,6 +26,12 @@ function defaultLabel(id) {
 
   if (attachment) {
     return `Attachment ${attachment[1]}`;
+  }
+
+  const sentence = id.match(/^m(\d+)-s(\d+)$/);
+
+  if (sentence) {
+    return `Message ${sentence[1]}, sentence ${sentence[2]}`;
   }
 
   return id;

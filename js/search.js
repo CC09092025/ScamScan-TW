@@ -8,6 +8,7 @@ const LIST_STATUS_ID = "list-status";
 // Flatten the searchable fields of a scenario into one lowercase string.
 function searchableText(scenario) {
   const email = scenario?.email ?? {};
+  const conversation = scenario?.conversation ?? {};
   const values = [
     scenario?.title,
     scenario?.description,
@@ -23,6 +24,14 @@ function searchableText(scenario) {
     email.signatureCompany,
     ...(Array.isArray(email.attachments)
       ? email.attachments.map((attachment) => attachment?.name)
+      : []),
+    conversation.senderName,
+    conversation.senderNumber,
+    conversation.dateLabel,
+    ...(Array.isArray(conversation.messages)
+      ? conversation.messages.flatMap((message) =>
+          Array.isArray(message?.sentences) ? message.sentences : [],
+        )
       : []),
   ];
 
