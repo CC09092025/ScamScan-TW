@@ -48,17 +48,21 @@ function createElement(tagName, className, text) {
  * Makes the parts of an email marked with `data-email-part` selectable.
  *
  * @param {object} options
+ * @param {() => boolean} [options.canConfirm] Extra condition for enabling confirmation.
  * @param {HTMLElement} [options.confirmButton] Button that confirms the selection.
  * @param {HTMLElement} [options.controls] Element where the count and clear button are rendered.
  * @param {object} [options.labels] Optional labels keyed by part id.
+ * @param {(parts: Array<{id: string, label: string, text: string}>) => void} [options.onChange]
  * @param {(parts: Array<{id: string, label: string, text: string}>) => void} [options.onSubmit]
  * @param {HTMLElement} options.root Element containing the rendered email.
  * @returns {object|null}
  */
 export function createEmailPartSelector({
+  canConfirm = null,
   confirmButton = null,
   controls = null,
   labels = {},
+  onChange = null,
   onSubmit = null,
   root,
 } = {}) {
@@ -111,7 +115,8 @@ export function createEmailPartSelector({
     }
 
     if (confirmButton) {
-      confirmButton.disabled = selected.size === 0;
+      confirmButton.disabled =
+        typeof canConfirm === "function" ? !canConfirm() : selected.size === 0;
     }
   }
 
@@ -125,6 +130,7 @@ export function createEmailPartSelector({
     }
 
     update();
+    onChange?.(getSelectedParts());
   }
 
   function handleClick(event) {
@@ -159,8 +165,10 @@ export function createEmailPartSelector({
 
   function confirm() {
     const parts = getSelectedParts();
+    const allowed =
+      typeof canConfirm === "function" ? canConfirm() : parts.length > 0;
 
-    if (parts.length === 0) {
+    if (!allowed) {
       return;
     }
 
@@ -192,6 +200,7 @@ export function createEmailPartSelector({
   function clear() {
     selected.clear();
     update();
+    onChange?.([]);
   }
 
   function destroy() {

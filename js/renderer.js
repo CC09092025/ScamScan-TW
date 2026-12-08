@@ -1,5 +1,5 @@
 import { loadScenarioData } from "./data-loader.js";
-import { createEmailPartSelector } from "./email-selector.js";
+import { createEmailReview } from "./email-review.js";
 
 const INBOX_LIST_ID = "inbox-list";
 
@@ -8,6 +8,16 @@ const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
 const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
 
 const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+const STATUS_RESULT_CLASSES = {
+  complete: "bg-status-passed",
+  incorrect: "bg-status-failed",
+  missed: "bg-status-missed",
+};
+const STATUS_RESULT_TITLES = {
+  complete: "Completed successfully",
+  incorrect: "Incorrect selections",
+  missed: "Suspicious items missed",
+};
 
 // Populate a single element with plain text (never interpreted as HTML).
 function setText(id, value) {
@@ -78,7 +88,7 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   // Without progress tracking we can't show an accurate result, so don't claim success.
   const status = createElement(
     "span",
-    `rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
+    `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
   );
 
   status.title = "Not completed";
@@ -259,27 +269,59 @@ export async function renderScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const completedCount = items.filter((scenario) => scenario?.completed).length;
+  const completedIds = new Set(
+    items
+      .filter((scenario) => scenario?.completed)
+      .map((scenario) => scenario.id),
+  );
 
   setText("list-status", `${items.length} scenarios available.`);
-  setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
-
-  const emailSelector = createEmailPartSelector({
-    confirmButton: document.getElementById("email-confirm"),
-    controls: document.getElementById("email-selection-controls"),
-    onSubmit: (parts) => {
-      setText(
-        "latest-status",
-        `${parts.length} suspicious ${
-          parts.length === 1 ? "part" : "parts"
-        } confirmed.`,
-      );
-    },
-    root: document.getElementById("email-content"),
-  });
 
   let selectedIndex = 0;
   const inboxItems = [];
+  const results = new Map();
+
+  function updateTally() {
+    const completedCount = items.filter(
+      (scenario) =>
+        completedIds.has(scenario.id) ||
+        results.get(scenario.id) === "complete",
+    ).length;
+
+    setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function handleResult(result) {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.set(scenario.id, result.outcome);
+
+    const item = inboxItems[selectedIndex];
+
+    if (item?.statusElement) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
+      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
+    }
+
+    updateTally();
+    setText("latest-status", result.message);
+  }
+
+  const emailReview = createEmailReview({
+    confirmButton: document.getElementById("email-confirm"),
+    feedback: document.getElementById("email-feedback"),
+    onResult: handleResult,
+    root: document.getElementById("email-content"),
+    safeButton: document.getElementById("email-safe"),
+    scamButton: document.getElementById("email-scam"),
+    selectionControls: document.getElementById("email-selection-controls"),
+  });
+
+  updateTally();
 
   function select(index) {
     selectedIndex = index;
@@ -295,7 +337,7 @@ export async function renderScenarios() {
     });
 
     renderScenario(items[selectedIndex]);
-    emailSelector?.setEmail(items[selectedIndex]?.email);
+    emailReview?.setScenario(items[selectedIndex]);
     setText(
       "latest-status",
       `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
@@ -311,10 +353,11 @@ export async function renderScenarios() {
       index === selectedIndex,
       select,
     );
+    const status = link.querySelector(".inbox-status");
     const title = link.querySelector("h2");
 
     inboxList.append(link);
-    inboxItems.push({ link, titleElement: title });
+    inboxItems.push({ link, statusElement: status, titleElement: title });
   });
 
   if (items.length > 0) {

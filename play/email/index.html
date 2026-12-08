@@ -151,7 +151,8 @@
             <button
               id="email-scam"
               type="button"
-              class="btn-danger rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              aria-pressed="false"
+              class="btn-danger verdict-option rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
             >
               Scam
             </button>
@@ -159,7 +160,8 @@
             <button
               id="email-safe"
               type="button"
-              class="rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              aria-pressed="false"
+              class="verdict-option rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
             >
               Safe
             </button>
@@ -178,6 +180,13 @@
             ></div>
           </div>
         </div>
+
+        <p
+          id="email-feedback"
+          class="message shadow-card fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:max-w-sm"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <!-- Email content -->
         <div

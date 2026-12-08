@@ -185,6 +185,12 @@
     @apply outline-accent outline-2 outline-offset-2;
   }
 
+  .verdict-option[aria-pressed="true"] {
+    @apply font-bold;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
   .category-list-learn a,
   .category-list-play a {
     @apply rounded-pill border-border-strong bg-surface px-chip-x py-chip-y text-text flex flex-row border-2 border-solid font-medium transition-colors;
