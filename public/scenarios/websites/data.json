@@ -1,0 +1,1111 @@
+[
+  {
+    "id": 1,
+    "title": "The Million-th Visitor",
+    "description": "A flashy page claims you are the one millionth visitor and must pay a small shipping fee to claim a gift card.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://giftcard-winner-prize.example/claim",
+      "title": "Prize Claim Center",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Congratulations! You've Been Selected"
+        },
+        {
+          "type": "alert",
+          "sentences": [
+            "You are today's 1,000,000th visitor!",
+            "Claim your $500 gift card in the next 4 minutes or it will expire."
+          ]
+        },
+        {
+          "type": "image",
+          "src": "",
+          "alt": "Gift card prize illustration",
+          "caption": "Limited-time prize"
+        },
+        {
+          "type": "form",
+          "title": "Where should we send your prize?",
+          "fields": [
+            {
+              "label": "Full name",
+              "placeholder": "Jane Smith",
+              "inputType": "text"
+            },
+            {
+              "label": "Email address",
+              "placeholder": "jane@example.com",
+              "inputType": "email"
+            },
+            {
+              "label": "Mobile number",
+              "placeholder": "705-555-0100",
+              "inputType": "tel"
+            },
+            {
+              "label": "Credit card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Pay $1.99 Shipping & Claim"
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The domain is a generic prize site and does not belong to any known retailer that would be giving away a gift card."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "Random 'visitor number' prizes are a classic bait tactic. Nobody is tracking visitors to give away money."
+      },
+      {
+        "field": "block-2-s2",
+        "reason": "The countdown creates artificial pressure so you act before thinking."
+      },
+      {
+        "field": "block-4",
+        "reason": "A free prize should never require a credit card number, even for 'shipping' on what is supposedly a digital gift card."
+      }
+    ],
+    "explanation": "This is a prize scam. The page promises a valuable reward, adds a countdown to rush you, and then asks for a small payment so it can capture your credit card details and personal information. Real giveaways have named organizers, published rules, and never charge you to receive a prize. Close the page without entering anything."
+  },
+  {
+    "id": 2,
+    "title": "Streaming Account Locked",
+    "description": "A page claims a streaming account is locked and asks for a password and full card details to restore it.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://streamflix-billing-update.example/login",
+      "title": "Streamflix Billing Update",
+      "blocks": [
+        {
+          "type": "alert",
+          "sentences": [
+            "Your account has been locked due to a payment failure.",
+            "Update your billing details within 24 hours to avoid permanent cancellation."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Update payment information",
+          "fields": [
+            {
+              "label": "Email",
+              "placeholder": "you@example.com",
+              "inputType": "email"
+            },
+            {
+              "label": "Password",
+              "placeholder": "Your password",
+              "inputType": "password"
+            },
+            {
+              "label": "Card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            },
+            {
+              "label": "Expiry date",
+              "placeholder": "MM/YY",
+              "inputType": "text"
+            },
+            {
+              "label": "Security code (CVV)",
+              "placeholder": "123",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Restore Account"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "We're sorry for the inconvenience.",
+            "Thank you for being a valued member."
+          ]
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The address is a hyphenated look-alike that adds extra words to the brand name instead of using the service's real domain."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "The 24-hour deadline and threat of permanent cancellation push you to act without checking your real account."
+      },
+      {
+        "field": "block-2",
+        "reason": "The form collects your password together with full card details, which a real billing page would never ask for in one step."
+      }
+    ],
+    "explanation": "This is a credential and card phishing page. It copies the look of a streaming service, claims there is a billing problem, and collects your password and payment details at once. If you are worried about your account, open the official app or type the service's real address yourself rather than using a link you were sent."
+  },
+  {
+    "id": 3,
+    "title": "Library Hours Page",
+    "description": "A public library website lists branch hours, holiday closures, and a link to the online catalog.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.citylibrary.example/hours",
+      "title": "Hours and Locations",
+      "blocks": [
+        { "type": "heading", "level": 3, "text": "Main Branch" },
+        {
+          "type": "text",
+          "sentences": [
+            "The Main Branch is open Monday to Friday from 9 AM to 8 PM.",
+            "Saturday hours are 10 AM to 5 PM, and we are closed on Sundays."
+          ]
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "The library will be closed on December 25 and 26.",
+            "Reduced hours apply on December 24 and December 31."
+          ]
+        },
+        {
+          "type": "link",
+          "label": "Browse the online catalog",
+          "url": "https://www.citylibrary.example/catalog"
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a normal informational page. The address is a clean, consistent domain, the content is specific and easy to check, and nothing asks for money, passwords, or personal details. Not every website is a trap, and being able to recognize a safe page is just as important as spotting a scam."
+  },
+  {
+    "id": 4,
+    "title": "The Virus Warning Pop-Up",
+    "description": "A page shows a loud alert claiming your device is infected and tells you to call a support number.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://pc-security-alert.example/scan",
+      "title": "WARNING: Your Computer Is Infected",
+      "blocks": [
+        {
+          "type": "modal",
+          "title": "Critical Security Alert",
+          "sentences": [
+            "3 viruses were found on your device.",
+            "Call Technical Support now at 1-800-555-0166 to avoid data loss."
+          ],
+          "buttonLabel": "Call Now"
+        },
+        {
+          "type": "text",
+          "sentences": ["Do not close this window or restart your computer."]
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The address is an unfamiliar security-sounding domain, not your operating system, browser, or antivirus provider."
+      },
+      {
+        "field": "title",
+        "reason": "The all-caps warning is designed to frighten you. Websites cannot actually scan your device for viruses."
+      },
+      {
+        "field": "block-1",
+        "reason": "Official security tools do not announce themselves with a generic 'Critical Security Alert' inside a web page."
+      },
+      {
+        "field": "block-1-s1",
+        "reason": "A website has no ability to detect viruses on your device, so this claim is invented."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "Calling the number connects you with a scammer who will try to get payment or remote access to your computer."
+      },
+      {
+        "field": "block-1-button",
+        "reason": "The button pushes you toward the phone number the scammers want you to call."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "Telling you not to close the window or restart is meant to trap you into following the instructions."
+      }
+    ],
+    "explanation": "This is a tech support scam. Fake virus alerts use scary language and a phone number to reach victims, who are then charged for useless services or tricked into installing remote access software. Close the tab or the browser. If it will not close, restart your device and do not call the number."
+  },
+  {
+    "id": 5,
+    "title": "Pizza Shop Online Ordering",
+    "description": "A local pizzeria's ordering page asks for a name, phone number, and delivery address.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.cornerslicepizza.example/order",
+      "title": "Order Online",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "Choose pickup or delivery at checkout.",
+            "Payment is accepted by card or cash on pickup."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Your order details",
+          "fields": [
+            {
+              "label": "Name",
+              "placeholder": "Your name",
+              "inputType": "text"
+            },
+            {
+              "label": "Phone number",
+              "placeholder": "705-555-0100",
+              "inputType": "tel"
+            },
+            {
+              "label": "Delivery address",
+              "placeholder": "Street address",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Review Order"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "You will review your order before paying.",
+            "Card details are entered on our payment provider's secure page."
+          ]
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a legitimate ordering page. The information requested, a name, phone number, and delivery address, is exactly what a restaurant needs to deliver food. Nothing asks for a password or a card number up front, there is no countdown or threat, and the business explains how payment works. Asking for personal details is not automatically a red flag. What matters is whether the request makes sense for the task."
+  },
+  {
+    "id": 6,
+    "title": "90% Off Designer Shoes",
+    "description": "An online store sells luxury shoes at an impossible price and only accepts unusual payment methods.",
+    "category": "Websites",
+    "difficulty": "Easy",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://designer-outlet-clearance.example/shop",
+      "title": "Huge Clearance: 90% Off Designer Shoes",
+      "blocks": [
+        {
+          "type": "alert",
+          "sentences": [
+            "Only 3 pairs left at this price!",
+            "Sale ends in 10 minutes."
+          ]
+        },
+        {
+          "type": "image",
+          "src": "",
+          "alt": "Designer sneakers product photo",
+          "caption": "Limited edition sneakers"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Original price $350. Now only $29.",
+            "We only accept payment by gift card or wire transfer."
+          ]
+        },
+        { "type": "button", "label": "Buy Now", "tone": "danger" }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "A generic 'outlet clearance' domain does not identify the brand or an authorized retailer."
+      },
+      {
+        "field": "title",
+        "reason": "A 90% discount on a designer product is far too good to be true."
+      },
+      {
+        "field": "block-1-s1",
+        "reason": "Fake scarcity is used to make you buy before you can think."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "The short deadline is another pressure tactic."
+      },
+      {
+        "field": "block-3-s1",
+        "reason": "A $29 price on a $350 item suggests the product is counterfeit or does not exist."
+      },
+      {
+        "field": "block-3-s2",
+        "reason": "Gift cards and wire transfers cannot be reversed. Legitimate stores accept credit cards or trusted payment services that offer buyer protection."
+      }
+    ],
+    "explanation": "This is a fake online store. These sites advertise famous products at unrealistic prices, push urgency, and insist on payment methods that cannot be refunded. Victims either receive nothing or a cheap knock-off. Before buying from an unfamiliar store, check the address, look for independent reviews, and be suspicious of prices that seem impossible."
+  },
+  {
+    "id": 7,
+    "title": "The Updated Bank Sign-In",
+    "description": "A bank-looking sign-in page announces a new security process and asks for extra credentials.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://maplebank-secure-login.example/signin",
+      "title": "Maple Bank Online Banking",
+      "blocks": [
+        { "type": "heading", "level": 2, "text": "Sign in to your account" },
+        {
+          "type": "text",
+          "sentences": [
+            "For your security, we have updated our sign-in process.",
+            "Please enter your card number, PIN, and password to continue."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Secure sign-in",
+          "fields": [
+            {
+              "label": "Card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            },
+            {
+              "label": "PIN",
+              "placeholder": "4-digit PIN",
+              "inputType": "password"
+            },
+            {
+              "label": "Password",
+              "placeholder": "Online banking password",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Sign In"
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The domain adds 'secure-login' to the bank's name rather than using the bank's official address."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "A sudden 'updated process' is a common excuse to justify collecting more information than usual."
+      },
+      {
+        "field": "block-2-s2",
+        "reason": "Banks do not ask for your card PIN together with your online banking password."
+      },
+      {
+        "field": "block-3",
+        "reason": "The form is designed to collect your card number, PIN, and password so criminals can access your account and your money."
+      }
+    ],
+    "explanation": "This is a bank phishing page. It looks like a normal sign-in, but the domain is not the bank's and the form asks for a PIN, which a real online banking sign-in never requires. Always go to your bank by typing its address yourself or using its official app, and treat any change to the sign-in process as suspicious until you confirm it with the bank."
+  },
+  {
+    "id": 8,
+    "title": "Real Bank Sign-In Page",
+    "description": "A bank sign-in page asks only for a username and password and warns customers about common scams.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.maplebank.example/signin",
+      "title": "Maple Bank Online Banking",
+      "blocks": [
+        { "type": "heading", "level": 2, "text": "Sign in to your account" },
+        {
+          "type": "text",
+          "sentences": [
+            "Sign in with your username and password.",
+            "Maple Bank will never ask for your PIN or a one-time code by phone, text, or email."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Sign in",
+          "fields": [
+            {
+              "label": "Username",
+              "placeholder": "Username",
+              "inputType": "text"
+            },
+            {
+              "label": "Password",
+              "placeholder": "Password",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Sign In"
+        },
+        {
+          "type": "link",
+          "label": "Forgot your password?",
+          "url": "https://www.maplebank.example/reset"
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is the real sign-in page. The domain is the bank's own address, the form asks only for a username and password, and the page reminds customers never to share a PIN or one-time code. Compare it with the fake version: the two pages look similar, but the address and the information requested are what give the fake away. Always check both."
+  },
+  {
+    "id": 9,
+    "title": "The Redelivery Fee",
+    "description": "A tracking page says a delivery failed and asks for card details to pay a redelivery fee.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://northstar-redelivery.example/track/7314",
+      "title": "Reschedule Your Delivery",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "We were unable to deliver your package today.",
+            "A redelivery fee of $1.95 is required to schedule a new attempt."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Redelivery payment",
+          "fields": [
+            {
+              "label": "Name on card",
+              "placeholder": "Full name",
+              "inputType": "text"
+            },
+            {
+              "label": "Card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            },
+            {
+              "label": "Expiry date",
+              "placeholder": "MM/YY",
+              "inputType": "text"
+            },
+            {
+              "label": "Security code (CVV)",
+              "placeholder": "123",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Pay $1.95"
+        },
+        {
+          "type": "alert",
+          "sentences": [
+            "Your package will be returned to the sender within 12 hours."
+          ]
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The page uses a separate 'redelivery' domain instead of the carrier's official website."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "A tiny fee for redelivery is a common way to get card details without raising alarms."
+      },
+      {
+        "field": "block-2",
+        "reason": "The page collects full card details for a trivial amount, which is what the scammers actually want."
+      },
+      {
+        "field": "block-3-s1",
+        "reason": "The 12-hour return threat is meant to rush you into paying."
+      }
+    ],
+    "explanation": "This is a fake delivery fee page. Scammers use small amounts so victims do not hesitate, then use the stolen card details for larger charges. If you are expecting a package, check its status on the carrier's official website or app by typing the address yourself."
+  },
+  {
+    "id": 10,
+    "title": "College Course Registration",
+    "description": "A college registration page asks students to sign in with a student number to view available course sections.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.northernlakescollege.example/register",
+      "title": "Course Registration",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "Registration for the winter term closes on January 8.",
+            "Sign in with your student account to view available sections."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Student sign-in",
+          "fields": [
+            {
+              "label": "Student number",
+              "placeholder": "e.g. A00123456",
+              "inputType": "text"
+            },
+            {
+              "label": "Password",
+              "placeholder": "Password",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Sign In"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Need help? Contact the Registrar's Office through the Contact page."
+          ]
+        },
+        {
+          "type": "link",
+          "label": "Contact the Registrar",
+          "url": "https://www.northernlakescollege.example/contact"
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a legitimate registration page. It asks for a student number and password, which is normal for a student portal on the college's own domain. The deadline is a real calendar date rather than a countdown, and the page points you to an official contact page for help. A deadline on its own is not suspicious. The tactic is a problem when it is used to rush you into giving up information."
+  },
+  {
+    "id": 11,
+    "title": "Work-From-Home Application",
+    "description": "A job posting promises high pay for no experience but asks for a fee and a Social Insurance Number up front.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://careers-northbridge-hiring.example/apply",
+      "title": "Remote Data Entry Specialist",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "Earn $45 per hour working from home with no experience required.",
+            "Positions are limited and filling quickly."
+          ]
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Applicants must pay a $75 background check fee before an interview can be scheduled.",
+            "Payment is accepted by gift card only."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Application form",
+          "fields": [
+            {
+              "label": "Full name",
+              "placeholder": "Full name",
+              "inputType": "text"
+            },
+            {
+              "label": "Email address",
+              "placeholder": "you@example.com",
+              "inputType": "email"
+            },
+            {
+              "label": "Social Insurance Number",
+              "placeholder": "000 000 000",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Submit Application"
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "block-1-s1",
+        "reason": "High pay with no experience or qualifications is far above what a real data entry job would offer."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "Pressure about limited positions pushes applicants to skip research."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "Legitimate employers do not charge applicants a fee to be interviewed."
+      },
+      {
+        "field": "block-2-s2",
+        "reason": "Gift cards are untraceable and are never a normal way to pay a hiring fee."
+      },
+      {
+        "field": "block-3",
+        "reason": "Asking for a Social Insurance Number at the application stage is an identity theft risk. Real employers only need it after a job offer."
+      }
+    ],
+    "explanation": "This is a job scam. It lures people with high pay, then collects fees and sensitive identity information. Real employers never charge applicants, and they ask for a SIN only after hiring. Confirm any employer through its official website and be cautious when a posting is vague about the company itself."
+  },
+  {
+    "id": 12,
+    "title": "Password Reset Page",
+    "description": "A streaming service's own page lets a user choose a new password after requesting a reset.",
+    "category": "Websites",
+    "difficulty": "Medium",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.streamflix.example/account/reset-password",
+      "title": "Reset Your Password",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "We received a request to reset the password for your account.",
+            "If you did not make this request, you can ignore this page and your password will stay the same."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Choose a new password",
+          "fields": [
+            {
+              "label": "New password",
+              "placeholder": "At least 12 characters",
+              "inputType": "password"
+            },
+            {
+              "label": "Confirm new password",
+              "placeholder": "Repeat your password",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Save Password"
+        },
+        {
+          "type": "link",
+          "label": "Back to sign in",
+          "url": "https://www.streamflix.example/login"
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a genuine password reset page. It is on the service's official domain, only asks for a new password, and does not request a card number, an old password, or any payment. It also makes clear you can ignore the page if you did not ask for the reset. If you reach a page like this because of an email you did not expect, go to the service by typing its address yourself and check your account instead."
+  },
+  {
+    "id": 13,
+    "title": "The Benefit Verification Portal",
+    "description": "An official-looking portal says you qualify for a government credit and asks you to verify your identity and banking login.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://www.canada-benefits-portal.example/verify",
+      "title": "Benefit and Tax Credit Verification",
+      "blocks": [
+        { "type": "heading", "level": 2, "text": "Verify Your Eligibility" },
+        {
+          "type": "text",
+          "sentences": [
+            "Our records show you may be eligible for a one-time credit of $412.00.",
+            "Verify your identity to have the payment deposited within 2 business days."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Identity and deposit verification",
+          "fields": [
+            {
+              "label": "Social Insurance Number",
+              "placeholder": "000 000 000",
+              "inputType": "text"
+            },
+            {
+              "label": "Date of birth",
+              "placeholder": "",
+              "inputType": "date"
+            },
+            {
+              "label": "Online banking user ID",
+              "placeholder": "User ID",
+              "inputType": "text"
+            },
+            {
+              "label": "Online banking password",
+              "placeholder": "Password",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Verify and Receive Payment"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "This secure portal is protected with 256-bit encryption."
+          ]
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The address is a third-party domain styled to look official. Government services use their own official domains, not a generic 'benefits portal' address."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "An unexpected credit with no identified program, tax year, or notice is a lure."
+      },
+      {
+        "field": "block-2-s2",
+        "reason": "The promise of a quick deposit encourages you to hand over sensitive information."
+      },
+      {
+        "field": "block-3",
+        "reason": "No government payment process needs your online banking user ID and password. This would let criminals log in to your bank."
+      },
+      {
+        "field": "block-4-s1",
+        "reason": "Mentioning encryption is meant to create a false sense of safety. Any fake site can claim this, and it says nothing about who runs the page."
+      }
+    ],
+    "explanation": "This is a government impersonation phishing page. It combines a professional design, a small but believable payment, and security language to seem credible. The giveaway is what it asks for: your SIN, date of birth, and banking login all at once. Government agencies never ask for banking passwords. Check for real benefits by signing in to your official government account, reached by typing the address yourself."
+  },
+  {
+    "id": 14,
+    "title": "Winter Food Drive Donation Page",
+    "description": "A food bank's donation page shares a campaign deadline and sends donors to a payment processor to pay.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.northernfoodbank.example/donate",
+      "title": "Donate to the Northern Food Bank",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Help Your Neighbours This Winter"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Every $25 donation provides groceries for a family for one week.",
+            "Our winter campaign runs until December 31."
+          ]
+        },
+        {
+          "type": "image",
+          "src": "",
+          "alt": "Volunteers sorting donated food",
+          "caption": "Volunteers sorting donations at our Main Street warehouse"
+        },
+        {
+          "type": "form",
+          "title": "Donation details",
+          "fields": [
+            {
+              "label": "Name",
+              "placeholder": "Your name",
+              "inputType": "text"
+            },
+            {
+              "label": "Email for receipt",
+              "placeholder": "you@example.com",
+              "inputType": "email"
+            },
+            {
+              "label": "Donation amount ($)",
+              "placeholder": "25",
+              "inputType": "number"
+            }
+          ],
+          "submitLabel": "Continue to Payment"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Tax receipts are issued for donations of $20 or more.",
+            "Registered charity number 12345 6789 RR0001. You will enter card details on our payment processor's secure page."
+          ]
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a legitimate charity page. It could look suspicious because it asks for money, mentions a deadline, and uses an emotional appeal. However, the domain is the organization's own, the form asks only for a name, email, and amount, card details are handled on a separate payment processor, and the page lists a charity registration number you can look up with the national charity registry. Giving to a charity is safest when you go to the organization's website yourself rather than responding to an unexpected message."
+  },
+  {
+    "id": 15,
+    "title": "The Free Token Airdrop",
+    "description": "A cryptocurrency page offers free tokens and asks you to prove ownership by entering your wallet recovery phrase.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://mapleswap-airdrop.example/claim",
+      "title": "Claim Your Token Airdrop",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "Connect your wallet to claim 250 free tokens.",
+            "Over 12,000 users have already claimed their airdrop."
+          ]
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "To verify wallet ownership, enter your 12-word recovery phrase below.",
+            "The airdrop closes tonight at midnight."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Wallet verification",
+          "fields": [
+            {
+              "label": "Recovery phrase",
+              "placeholder": "Enter your 12 words",
+              "inputType": "password"
+            }
+          ],
+          "submitLabel": "Verify Wallet"
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The 'airdrop' site is a standalone domain that imitates an exchange name and has no verifiable connection to a real project."
+      },
+      {
+        "field": "block-1-s1",
+        "reason": "Unrequested free tokens are bait. Real airdrops do not require trusting a random site."
+      },
+      {
+        "field": "block-1-s2",
+        "reason": "The user count is unverifiable social proof meant to make you feel safe following the crowd."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "A recovery phrase gives full control of a wallet. No legitimate service will ever ask for it."
+      },
+      {
+        "field": "block-2-s2",
+        "reason": "The midnight deadline pushes you to act before you can research the site."
+      },
+      {
+        "field": "block-3",
+        "reason": "Submitting the recovery phrase lets the site's owners empty your wallet immediately."
+      }
+    ],
+    "explanation": "This is a crypto wallet drainer. The page offers free tokens and uses a fake verification step to collect your recovery phrase, which gives whoever has it full control over your funds, with no way to reverse transfers. Never enter a recovery phrase on a website, and treat any unrequested airdrop with suspicion."
+  },
+  {
+    "id": 16,
+    "title": "New Device Sign-In Alert",
+    "description": "A streaming service's own security page warns about a sign-in from a new device and explains how to respond.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.streamflix.example/account/security",
+      "title": "Security Check",
+      "blocks": [
+        {
+          "type": "alert",
+          "sentences": [
+            "We detected a sign-in from a new device in Toronto, Ontario."
+          ]
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "If this was you, no action is needed.",
+            "If it was not you, go to Account Settings and change your password."
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Review Recent Activity",
+          "tone": "primary",
+          "url": "https://www.streamflix.example/account/activity"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "We will never ask for your card number or password by email, text, or phone."
+          ]
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a legitimate security page. The red warning banner can feel alarming, but the page is on the service's own domain, it does not demand payment or credentials, it clearly says no action is needed if the sign-in was yours, and it directs you to your own account settings. Urgent-looking design is not a scam signal on its own. What matters is whether the page pressures you to give up information."
+  },
+  {
+    "id": 17,
+    "title": "The Buyer Protection Checkout",
+    "description": "A seller on an online marketplace sends a link to a 'secure checkout' page with a confusing address.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": true,
+    "page": {
+      "url": "https://www.marketp1ace-checkout.example/order/88213",
+      "title": "Secure Checkout",
+      "blocks": [
+        { "type": "heading", "level": 2, "text": "Order Summary" },
+        {
+          "type": "text",
+          "sentences": [
+            "Your seller has requested payment through our Buyer Protection service.",
+            "Funds are held safely until you confirm delivery."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Payment details",
+          "fields": [
+            {
+              "label": "Name on card",
+              "placeholder": "Full name",
+              "inputType": "text"
+            },
+            {
+              "label": "Card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            },
+            {
+              "label": "Expiry date",
+              "placeholder": "MM/YY",
+              "inputType": "text"
+            },
+            {
+              "label": "Security code (CVV)",
+              "placeholder": "123",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Pay $450.00"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "For your protection, do not discuss payment with the seller outside this page."
+          ]
+        }
+      ]
+    },
+    "redFlags": [
+      {
+        "field": "url",
+        "reason": "The domain swaps the letter 'l' for the digit '1' in 'marketplace', a classic look-alike trick."
+      },
+      {
+        "field": "block-2-s1",
+        "reason": "A seller sending you to an outside payment page is a known scam pattern. Real marketplaces handle payments within their own platform."
+      },
+      {
+        "field": "block-3",
+        "reason": "The form captures your full card details for a payment the real marketplace would never route through this page."
+      },
+      {
+        "field": "block-4-s1",
+        "reason": "Telling you not to discuss payment with the seller prevents you from noticing anything is wrong."
+      }
+    ],
+    "explanation": "This is a marketplace buyer-protection scam. A fake seller sends a link to a copycat checkout page that looks professional, uses the language of safety, and collects card details. The tiny domain mistake is the main clue, and the instruction to stay quiet is another. Always keep payments inside the marketplace's own app or site, and check the address character by character before entering payment information."
+  },
+  {
+    "id": 18,
+    "title": "Pay Your Hydro Bill",
+    "description": "A utility company's bill payment page asks for an account number and card details on its official domain.",
+    "category": "Websites",
+    "difficulty": "Hard",
+    "completed": false,
+    "isScam": false,
+    "page": {
+      "url": "https://www.northernhydro.example/pay-bill",
+      "title": "Pay Your Bill",
+      "blocks": [
+        {
+          "type": "text",
+          "sentences": [
+            "Enter your account number and the amount shown on your most recent bill.",
+            "Payments made after 8 PM will be posted the next business day."
+          ]
+        },
+        {
+          "type": "form",
+          "title": "Bill payment",
+          "fields": [
+            {
+              "label": "Account number",
+              "placeholder": "Found on your bill",
+              "inputType": "text"
+            },
+            {
+              "label": "Amount ($)",
+              "placeholder": "0.00",
+              "inputType": "number"
+            },
+            {
+              "label": "Card number",
+              "placeholder": "0000 0000 0000 0000",
+              "inputType": "text"
+            },
+            {
+              "label": "Expiry date",
+              "placeholder": "MM/YY",
+              "inputType": "text"
+            }
+          ],
+          "submitLabel": "Submit Payment"
+        },
+        {
+          "type": "text",
+          "sentences": [
+            "Not sure about a balance? Call the number printed on your last statement."
+          ]
+        }
+      ]
+    },
+    "redFlags": [],
+    "explanation": "This is a legitimate payment page. It does ask for card details, which makes it easy to over-flag, but that is expected on a bill payment page. The address is the utility's own domain, the page is something you would reach by going to the company yourself, there is no threat or countdown, and it directs you to the number on your own statement if you have a question. Asking for payment information is only suspicious when the site, the sender, or the pressure around it does not add up."
+  }
+]
