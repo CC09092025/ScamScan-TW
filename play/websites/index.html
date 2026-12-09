@@ -6,7 +6,7 @@
 
     <link rel="stylesheet" href="/css/output.css" />
 
-    <title>Scenario Not Developed | ScamScan</title>
+    <title>ScamScan | Websites</title>
 
     <script>
       if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -18,38 +18,292 @@
   <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
     <noscript>
       <p class="message m-4">
-        ScamScan needs JavaScript for navigation. Please enable JavaScript and
-        reload the page.
+        ScamScan needs JavaScript for navigation and interactive scenarios.
+        Please enable JavaScript and reload the page.
       </p>
     </noscript>
 
+    <!-- Header -->
     <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
 
+    <!-- Main layout -->
     <main
-      class="max-w-page px-gutter mx-auto flex w-full flex-1 items-center justify-center"
+      class="max-w-page mx-auto mt-6 flex w-full flex-1 flex-col gap-4 px-4 pb-6 sm:mt-8 sm:px-6 lg:flex-row lg:gap-6 lg:pb-0"
     >
-      <section class="px-page py-16 text-center">
-        <div
-          class="border-border bg-surface mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border"
-        >
-          <i data-lucide="construction" class="text-muted h-10 w-10"></i>
+      <!-- Scenario sidebar -->
+      <aside
+        id="inbox"
+        class="rounded-card border-border bg-surface flex h-[calc(100vh-8rem)] w-full shrink-0 flex-col overflow-hidden border lg:w-1/3 lg:max-w-sm"
+      >
+        <!-- Inbox heading -->
+        <div class="border-border border-b p-4 sm:p-5">
+          <h1 class="text-lg font-semibold">Websites</h1>
+          <p
+            id="list-status"
+            class="text-muted mt-1 text-sm"
+            aria-live="polite"
+          >
+            Your available scenarios
+          </p>
+          <p id="tally" class="text-muted mt-1 text-xs" aria-live="polite"></p>
         </div>
 
-        <h1 class="text-h1 text-primary mb-4 font-bold">
-          This Scenario Has Not Been Developed Yet
-        </h1>
+        <!-- Scenario search -->
+        <div class="border-border border-b p-3 sm:px-5 sm:py-3">
+          <div class="relative">
+            <i
+              data-lucide="Search"
+              class="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            ></i>
 
-        <p class="text-muted mx-auto mb-8 max-w-lg text-lg">
-          We're still working on this scenario. Check back later for an
-          opportunity to test your scam detection skills.
-        </p>
+            <input
+              id="scenario-search"
+              type="search"
+              aria-label="Search scenarios"
+              placeholder="Search scenarios..."
+              class="rounded-control border-border bg-bg focus:border-play-border placeholder:text-muted w-full border py-2 pr-9 pl-9 text-sm outline-none"
+            />
 
-        <a href="/" class="btn-primary"> Return to Home </a>
+            <button
+              id="scenario-search-clear"
+              type="button"
+              aria-label="Clear search"
+              aria-controls="scenario-search"
+              title="Clear search"
+              class="text-muted hover:text-text focus-visible:ring-play-border rounded-control absolute top-1/2 right-2 flex hidden size-8 -translate-y-1/2 items-center justify-center text-lg leading-none focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <p
+            id="result-count"
+            class="text-muted mt-2 text-xs"
+            aria-live="polite"
+          ></p>
+
+          <p id="no-results" class="message mt-3" aria-live="polite" hidden>
+            No matching scenarios found.
+          </p>
+        </div>
+
+        <!-- Scenario list -->
+        <div
+          id="inbox-list"
+          class="divide-border min-h-0 flex-1 divide-y overflow-y-auto"
+        ></div>
+
+        <!-- Status legend -->
+        <details class="border-border border-t" open>
+          <summary
+            class="text-muted flex cursor-pointer list-none items-center justify-between p-4 text-xs font-semibold tracking-wide uppercase sm:px-5"
+          >
+            <span>Status legend</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="legend-chevron size-4 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+
+          <ul class="text-muted space-y-2.5 px-4 pb-4 text-xs sm:px-5 sm:pb-5">
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-unplayed size-2 shrink-0"
+              ></span>
+              Not completed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-passed size-2 shrink-0"
+              ></span>
+              Completed successfully
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-missed size-2 shrink-0"
+              ></span>
+              Suspicious items missed
+            </li>
+
+            <li class="flex items-center gap-2.5">
+              <span
+                class="rounded-pill bg-status-failed size-2 shrink-0"
+              ></span>
+              Incorrect selections
+            </li>
+          </ul>
+        </details>
+      </aside>
+
+      <!-- Website viewer -->
+      <section
+        id="website-viewer"
+        class="flex h-[calc(100vh-8rem)] min-w-0 flex-1 flex-col gap-4"
+      >
+        <p id="latest-status" class="sr-only" aria-live="polite"></p>
+
+        <!-- Website toolbar -->
+        <div
+          id="website-toolbar"
+          class="rounded-card border-border bg-surface flex min-h-16 flex-wrap items-center justify-between gap-3 border px-4 py-3 sm:px-5"
+        >
+          <span class="text-sm font-semibold">Website Preview</span>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="website-scam"
+              type="button"
+              aria-pressed="false"
+              class="verdict-option btn-danger rounded-control px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Scam
+            </button>
+
+            <button
+              id="website-safe"
+              type="button"
+              aria-pressed="false"
+              class="verdict-option rounded-control border-play-border bg-play-soft text-play-text hover:bg-play-tint border px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+            >
+              Safe
+            </button>
+
+            <button
+              id="website-confirm"
+              type="button"
+              aria-controls="website-content"
+              aria-disabled="true"
+              disabled
+              class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+            >
+              Confirm
+            </button>
+
+            <div
+              id="website-selection-controls"
+              class="flex items-center gap-1"
+            ></div>
+          </div>
+        </div>
+
+        <p
+          id="website-feedback"
+          class="message shadow-card fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:max-w-sm"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <!-- Browser window -->
+        <div
+          id="website-content"
+          class="rounded-card border-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden border"
+        >
+          <!-- Browser chrome -->
+          <div
+            class="border-border bg-surface-muted flex shrink-0 items-center gap-3 border-b px-4 py-3 sm:px-5"
+          >
+            <div
+              class="text-muted flex shrink-0 items-center gap-1"
+              aria-hidden="true"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-4 opacity-50"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-4 opacity-50"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-4 opacity-50"
+              >
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+            </div>
+
+            <!-- Address bar -->
+            <div
+              class="border-border bg-bg rounded-pill flex min-w-0 flex-1 items-center gap-2 border px-4 py-2"
+            >
+              <i
+                data-lucide="ShieldCheck"
+                class="text-muted size-4 shrink-0"
+                aria-hidden="true"
+              ></i>
+              <span id="website-url" class="truncate text-sm"
+                >https://example.com</span
+              >
+            </div>
+          </div>
+
+          <!-- Web page viewport -->
+          <div
+            id="website-page"
+            class="bg-surface sm:p-card min-h-0 flex-1 overflow-y-auto p-4"
+          >
+            <div
+              id="website-blocks"
+              class="mx-auto max-w-3xl space-y-5 text-sm leading-7"
+            >
+              <h2
+                id="website-page-title"
+                class="text-lg font-semibold sm:text-xl"
+              >
+                Website preview
+              </h2>
+              <p class="text-muted">
+                Scenario web page content will appear here.
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
-    <div id="footer"></div>
-
+    <!-- Scripts -->
     <script type="module" src="/js/components.js"></script>
     <script type="module" src="/js/theme.js"></script>
   </body>
