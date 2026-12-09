@@ -33,6 +33,28 @@ function searchableText(scenario) {
           Array.isArray(message?.sentences) ? message.sentences : [],
         )
       : []),
+    scenario?.page?.url,
+    scenario?.page?.title,
+    ...(Array.isArray(scenario?.page?.blocks)
+      ? scenario.page.blocks.flatMap((block) => [
+          block?.text,
+          block?.title,
+          block?.label,
+          block?.url,
+          block?.phone,
+          block?.alt,
+          block?.caption,
+          block?.buttonLabel,
+          block?.submitLabel,
+          ...(Array.isArray(block?.sentences) ? block.sentences : []),
+          ...(Array.isArray(block?.fields)
+            ? block.fields.flatMap((field) => [
+                field?.label,
+                field?.placeholder,
+              ])
+            : []),
+        ])
+      : []),
   ];
 
   return values

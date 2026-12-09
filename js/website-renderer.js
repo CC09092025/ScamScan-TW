@@ -1,11 +1,24 @@
 import { loadScenarioData } from "./data-loader.js";
 import { renderWebsitePage } from "./website-blocks.js";
+import { createWebsiteReview } from "./website-review.js";
 
 const INBOX_LIST_ID = "inbox-list";
 
 const BASE_ITEM_CLASSES = "flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-4";
 const SELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} bg-surface-muted`;
 const UNSELECTED_ITEM_CLASSES = `${BASE_ITEM_CLASSES} hover:bg-bg transition-colors`;
+
+const STATUS_UNCOMPLETED_CLASSES = "bg-status-unplayed";
+const STATUS_RESULT_CLASSES = {
+  complete: "bg-status-passed",
+  incorrect: "bg-status-failed",
+  missed: "bg-status-missed",
+};
+const STATUS_RESULT_TITLES = {
+  complete: "Completed successfully",
+  incorrect: "Incorrect selections",
+  missed: "Suspicious items missed",
+};
 
 function setText(id, value) {
   const element = document.getElementById(id);
@@ -29,6 +42,29 @@ function createElement(tagName, className, text) {
   return element;
 }
 
+function createLoadingIndicator() {
+  const wrapper = createElement(
+    "div",
+    "text-muted flex items-center gap-3 p-4 text-sm sm:p-5",
+  );
+
+  wrapper.setAttribute("role", "status");
+  wrapper.setAttribute("aria-live", "polite");
+
+  const spinner = createElement(
+    "span",
+    "border-border border-t-accent size-4 shrink-0 animate-spin rounded-full border-2",
+  );
+
+  spinner.setAttribute("aria-hidden", "true");
+  wrapper.append(
+    spinner,
+    createElement("span", undefined, "Loading scenarios..."),
+  );
+
+  return wrapper;
+}
+
 function createInboxItem(scenario, index, isSelected, onSelect) {
   const itemNumber = scenario.id ?? index + 1;
   const link = createElement(
@@ -39,15 +75,19 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   link.href = `#scenario-${itemNumber}`;
   link.id = `scenario-${itemNumber}`;
 
+  // `completed` does not tell us whether the scenario was passed, missed, or
+  // failed. Without progress tracking we can't show an accurate result.
   const status = createElement(
     "span",
-    "inbox-status rounded-pill bg-status-unplayed size-2.5 shrink-0",
+    `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
   );
   status.title = "Not completed";
 
   const title = createElement(
     "h2",
-    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}`,
+    `truncate text-sm ${isSelected ? "font-semibold" : "font-medium"}${
+      scenario.completed ? " done" : ""
+    }`,
     scenario.title ?? "",
   );
   const description = createElement(
@@ -67,15 +107,16 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   return link;
 }
 
-// Preview renderer: loads scenario data and renders the selected scenario's
-// page (URL, title, blocks) into the mock browser. Gameplay wiring
-// (selection, verdict, review) plugs into these same parts later.
+// Populate the mock-browser page from a scenario's `page` object and wire
+// up verdict selection, suspicious-part detection, and review feedback.
 export async function renderWebsiteScenarios() {
   const inboxList = document.getElementById(INBOX_LIST_ID);
 
   if (!inboxList) {
     return;
   }
+
+  inboxList.replaceChildren(createLoadingIndicator());
 
   let scenarios;
 
@@ -96,14 +137,65 @@ export async function renderWebsiteScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const inboxItems = [];
+  const completedIds = new Set(
+    items
+      .filter((scenario) => scenario?.completed)
+      .map((scenario) => scenario.id),
+  );
 
   setText("list-status", `${items.length} scenarios available.`);
-  setText("tally", `${items.length} scenarios, 0 completed.`);
+
+  let selectedIndex = 0;
+  const inboxItems = [];
+  const results = new Map();
+
+  function updateTally() {
+    const completedCount = items.filter(
+      (scenario) =>
+        completedIds.has(scenario.id) ||
+        results.get(scenario.id) === "complete",
+    ).length;
+
+    setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function handleResult(result) {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.set(scenario.id, result.outcome);
+
+    const item = inboxItems[selectedIndex];
+
+    if (item?.statusElement) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
+      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
+    }
+
+    updateTally();
+    setText("latest-status", result.message);
+  }
+
+  const websiteReview = createWebsiteReview({
+    confirmButton: document.getElementById("website-confirm"),
+    feedback: document.getElementById("website-feedback"),
+    onResult: handleResult,
+    root: document.getElementById("website-content"),
+    safeButton: document.getElementById("website-safe"),
+    scamButton: document.getElementById("website-scam"),
+    selectionControls: document.getElementById("website-selection-controls"),
+  });
+
+  updateTally();
 
   function select(index) {
+    selectedIndex = index;
+
     inboxItems.forEach((item, itemIndex) => {
-      const isSelected = itemIndex === index;
+      const isSelected = itemIndex === selectedIndex;
 
       item.link.className = isSelected
         ? SELECTED_ITEM_CLASSES
@@ -112,20 +204,28 @@ export async function renderWebsiteScenarios() {
       item.titleElement.classList.toggle("font-medium", !isSelected);
     });
 
-    renderWebsitePage(items[index]?.page);
-    setText("latest-status", `Now viewing: ${items[index]?.title ?? ""}`);
+    renderWebsitePage(items[selectedIndex]?.page);
+    websiteReview?.setScenario(items[selectedIndex]);
+    setText(
+      "latest-status",
+      `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
+    );
   }
 
   inboxList.replaceChildren();
 
   items.forEach((scenario, index) => {
-    const link = createInboxItem(scenario, index, index === 0, select);
+    const link = createInboxItem(
+      scenario,
+      index,
+      index === selectedIndex,
+      select,
+    );
+    const status = link.querySelector(".inbox-status");
+    const title = link.querySelector("h2");
 
     inboxList.append(link);
-    inboxItems.push({
-      link,
-      titleElement: link.querySelector("h2"),
-    });
+    inboxItems.push({ link, statusElement: status, titleElement: title });
   });
 
   if (items.length > 0) {
@@ -134,6 +234,7 @@ export async function renderWebsiteScenarios() {
     inboxList.append(
       createElement("p", "text-muted text-sm", "No scenarios available."),
     );
+    renderWebsitePage(null);
   }
 
   return items;
