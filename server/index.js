@@ -223,6 +223,43 @@ function publicAccount(row) {
   return account;
 }
 
+// Resolve the signed-in account from the session. Returns null (after
+// sending the response) when there is no usable account, so callers can
+// simply return. The account id always comes from the session; clients
+// never supply it. The account row is loaded here so every account-scoped
+// route shares one definition of "signed in" — including the case where a
+// cookie outlives the account it points at.
+async function requireAccount(req, res) {
+  const accountId = req.session?.userId;
+
+  if (!accountId) {
+    const message = "Not authenticated.";
+    res.status(401).json({ error: message, message });
+    return null;
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, username, email, can_submit, created_at, last_login
+       FROM accounts WHERE id = $1`,
+      [accountId],
+    );
+
+    if (rows.length === 0) {
+      const message = "Not authenticated.";
+      res.status(401).json({ error: message, message });
+      return null;
+    }
+
+    return rows[0];
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to load account.";
+    res.status(500).json({ error: message, message });
+    return null;
+  }
+}
+
 app.post("/api/accounts", async (req, res) => {
   const body = req.body || {};
   const username =
@@ -370,27 +407,112 @@ app.post("/api/auth/logout", (req, res) => {
 });
 
 app.get("/api/auth/me", async (req, res) => {
-  if (!req.session?.userId) {
-    const message = "Not authenticated.";
-    return res.status(401).json({ error: message, message });
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  return res.status(200).json(publicAccount(account));
+});
+
+// Scenario results for the signed-in account. Both routes scope every
+// query by the session's account id, so a result can only be written
+// to or read from the caller's own account.
+app.get("/api/scenario-results", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  // Optional filter for a single scenario.
+  const rawScenarioId = req.query.scenarioId;
+  let scenarioId = null;
+
+  if (rawScenarioId !== undefined) {
+    scenarioId = Number(rawScenarioId);
+
+    if (!Number.isInteger(scenarioId) || scenarioId <= 0) {
+      const message = "Invalid scenario id.";
+      return res.status(400).json({ error: message, message });
+    }
   }
 
   try {
     const { rows } = await pool.query(
-      `SELECT id, username, email, can_submit, created_at, last_login
-       FROM accounts WHERE id = $1`,
-      [req.session.userId],
+      `SELECT scenario_id AS "scenarioId", outcome,
+              completed_at AS "completedAt"
+       FROM account_scenario_results
+       WHERE account_id = $1
+         AND ($2::integer IS NULL OR scenario_id = $2)
+       ORDER BY completed_at DESC, id DESC`,
+      [account.id, scenarioId],
     );
 
-    if (rows.length === 0) {
-      const message = "Not authenticated.";
-      return res.status(401).json({ error: message, message });
-    }
-
-    return res.status(200).json(publicAccount(rows[0]));
+    return res.status(200).json(rows);
   } catch (error) {
     console.error(error);
-    const message = "Failed to load account.";
+    const message = "Failed to load scenario results.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+app.post("/api/scenario-results", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  const body = req.body || {};
+  const rawScenarioId = body.scenarioId;
+  const scenarioId =
+    typeof rawScenarioId === "number" || typeof rawScenarioId === "string"
+      ? Number(rawScenarioId)
+      : NaN;
+  const outcome = body.outcome;
+  const allowedOutcomes = new Set(["complete", "incorrect", "missed"]);
+
+  if (!Number.isInteger(scenarioId) || scenarioId <= 0) {
+    const message = "Invalid scenario id.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (typeof outcome !== "string" || !allowedOutcomes.has(outcome)) {
+    const message = "Outcome must be complete, incorrect, or missed.";
+    return res.status(400).json({ error: message, message });
+  }
+
+  try {
+    // One row per account/scenario: replaying a scenario replaces the
+    // previous result instead of failing on the UNIQUE constraint.
+    const { rows } = await pool.query(
+      `INSERT INTO account_scenario_results (account_id, scenario_id, outcome)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (account_id, scenario_id)
+       DO UPDATE SET outcome = EXCLUDED.outcome,
+                     completed_at = CURRENT_TIMESTAMP
+       RETURNING scenario_id AS "scenarioId", outcome,
+                 completed_at AS "completedAt"`,
+      [account.id, scenarioId, outcome],
+    );
+
+    return res.status(201).json(rows[0]);
+  } catch (error) {
+    if (error.code === "23503") {
+      // requireAccount already ruled this out, but the account can be
+      // deleted between that check and this insert.
+      if (error.constraint === "account_scenario_results_account_id_fkey") {
+        const message = "Not authenticated.";
+        return res.status(401).json({ error: message, message });
+      }
+
+      const message = "Scenario not found.";
+      return res.status(404).json({ error: message, message });
+    }
+
+    console.error(error);
+    const message = "Failed to save scenario result.";
     return res.status(500).json({ error: message, message });
   }
 });

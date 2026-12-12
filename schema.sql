@@ -1,6 +1,6 @@
 
 -- Shared scenario information
-CREATE TABLE scenarios (
+CREATE TABLE IF NOT EXISTS scenarios (
     id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
@@ -12,7 +12,7 @@ CREATE TABLE scenarios (
 );
 
 -- Email-specific information
-CREATE TABLE email_scenarios (
+CREATE TABLE IF NOT EXISTS email_scenarios (
     scenario_id INTEGER PRIMARY KEY
         REFERENCES scenarios(id) ON DELETE CASCADE,
     subject TEXT NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE email_scenarios (
 );
 
 -- Text-message information
-CREATE TABLE text_scenarios (
+CREATE TABLE IF NOT EXISTS text_scenarios (
     scenario_id INTEGER PRIMARY KEY
         REFERENCES scenarios(id) ON DELETE CASCADE,
     sender_name VARCHAR(255) NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE text_scenarios (
     date_label VARCHAR(100)
 );
 
-CREATE TABLE text_messages (
+CREATE TABLE IF NOT EXISTS text_messages (
     id SERIAL PRIMARY KEY,
     scenario_id INTEGER NOT NULL
         REFERENCES text_scenarios(scenario_id) ON DELETE CASCADE,
@@ -47,7 +47,7 @@ CREATE TABLE text_messages (
     UNIQUE (scenario_id, message_key)
 );
 
-CREATE TABLE text_message_sentences (
+CREATE TABLE IF NOT EXISTS text_message_sentences (
     id SERIAL PRIMARY KEY,
     message_id INTEGER NOT NULL
         REFERENCES text_messages(id) ON DELETE CASCADE,
@@ -57,7 +57,7 @@ CREATE TABLE text_message_sentences (
 );
 
 -- Scenario feedback and explanations
-CREATE TABLE scenario_red_flags (
+CREATE TABLE IF NOT EXISTS scenario_red_flags (
     id SERIAL PRIMARY KEY,
     scenario_id INTEGER NOT NULL
         REFERENCES scenarios(id) ON DELETE CASCADE,
@@ -65,14 +65,14 @@ CREATE TABLE scenario_red_flags (
     reason TEXT NOT NULL
 );
 
-CREATE TABLE bonus_responses (
+CREATE TABLE IF NOT EXISTS bonus_responses (
     id SERIAL PRIMARY KEY,
     scenario_id INTEGER NOT NULL
         REFERENCES scenarios(id) ON DELETE CASCADE,
     prompt TEXT NOT NULL
 );
 
-CREATE TABLE bonus_response_options (
+CREATE TABLE IF NOT EXISTS bonus_response_options (
     id SERIAL PRIMARY KEY,
     bonus_response_id INTEGER NOT NULL
         REFERENCES bonus_responses(id) ON DELETE CASCADE,
@@ -84,14 +84,14 @@ CREATE TABLE bonus_response_options (
 
 
 -- Website-specific information
-CREATE TABLE website_scenarios (
+CREATE TABLE IF NOT EXISTS website_scenarios (
     scenario_id INTEGER PRIMARY KEY
         REFERENCES scenarios(id) ON DELETE CASCADE,
     url TEXT NOT NULL,
     page_title VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE website_blocks (
+CREATE TABLE IF NOT EXISTS website_blocks (
     id SERIAL PRIMARY KEY,
     scenario_id INTEGER NOT NULL
         REFERENCES website_scenarios(scenario_id) ON DELETE CASCADE,
@@ -102,7 +102,7 @@ CREATE TABLE website_blocks (
 );
 
 -- User-submitted scenarios awaiting review.
-CREATE TABLE submissions (
+CREATE TABLE IF NOT EXISTS submissions (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     type VARCHAR(100) NOT NULL,
@@ -116,7 +116,7 @@ CREATE TABLE submissions (
 );
 
 -- Accounts
-CREATE TABLE accounts (
+CREATE TABLE IF NOT EXISTS accounts (
     id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
@@ -124,4 +124,18 @@ CREATE TABLE accounts (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login TIMESTAMP,
     can_submit BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Scenario results saved for a signed-in account. The account is the
+-- owner of the row; there is no way to store a result without one.
+CREATE TABLE account_scenario_results (
+    id SERIAL PRIMARY KEY,
+    account_id INTEGER NOT NULL
+        REFERENCES accounts(id) ON DELETE CASCADE,
+    scenario_id INTEGER NOT NULL
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    outcome VARCHAR(20) NOT NULL,
+    completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (account_id, scenario_id),
+    CHECK (outcome IN ('complete', 'incorrect', 'missed'))
 );

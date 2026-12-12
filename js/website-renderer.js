@@ -1,4 +1,8 @@
 import { loadScenarioData } from "./data-loader.js";
+import {
+  loadSavedScenarioResults,
+  saveScenarioResult,
+} from "./scenario-results.js";
 import { renderWebsitePage } from "./website-blocks.js";
 import { createWebsiteReview } from "./website-review.js";
 
@@ -137,11 +141,6 @@ export async function renderWebsiteScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const completedIds = new Set(
-    items
-      .filter((scenario) => scenario?.completed)
-      .map((scenario) => scenario.id),
-  );
 
   setText("list-status", `${items.length} scenarios available.`);
 
@@ -151,12 +150,21 @@ export async function renderWebsiteScenarios() {
 
   function updateTally() {
     const completedCount = items.filter(
-      (scenario) =>
-        completedIds.has(scenario.id) ||
-        results.get(scenario.id) === "complete",
+      (scenario) => results.get(scenario.id) === "complete",
     ).length;
 
     setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function applyResultToInboxItem(index, outcome) {
+    const item = inboxItems[index];
+
+    if (!item?.statusElement || !STATUS_RESULT_CLASSES[outcome]) {
+      return;
+    }
+
+    item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[outcome]}`;
+    item.statusElement.title = STATUS_RESULT_TITLES[outcome];
   }
 
   function handleResult(result) {
@@ -168,13 +176,11 @@ export async function renderWebsiteScenarios() {
 
     results.set(scenario.id, result.outcome);
 
-    const item = inboxItems[selectedIndex];
+    // Best-effort persistence: signed-in accounts store the result,
+    // anonymous play carries on unchanged if it fails.
+    saveScenarioResult(scenario.id, result.outcome);
 
-    if (item?.statusElement) {
-      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
-      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
-    }
-
+    applyResultToInboxItem(selectedIndex, result.outcome);
     updateTally();
     setText("latest-status", result.message);
   }
@@ -227,6 +233,22 @@ export async function renderWebsiteScenarios() {
     inboxList.append(link);
     inboxItems.push({ link, statusElement: status, titleElement: title });
   });
+
+  // Restore any results the signed-in account saved earlier.
+  const savedResults = await loadSavedScenarioResults();
+
+  items.forEach((scenario, index) => {
+    const outcome = savedResults.get(scenario.id);
+
+    if (!outcome) {
+      return;
+    }
+
+    results.set(scenario.id, outcome);
+    applyResultToInboxItem(index, outcome);
+  });
+
+  updateTally();
 
   if (items.length > 0) {
     select(0);

@@ -40,6 +40,36 @@
           </p>
         </div>
 
+        <section
+          id="signed-in-panel"
+          class="border-border bg-surface rounded-card space-y-4 border p-6"
+          hidden
+        >
+          <h2 class="text-h2 text-primary font-bold">You’re signed in</h2>
+          <p class="text-muted">
+            Signed in as <span id="signed-in-username" class="text-text font-semibold"></span>.
+            Your scenario results will be saved to this account.
+          </p>
+          <p
+            id="signed-in-message"
+            class="message text-danger mt-2"
+            role="alert"
+            hidden
+          ></p>
+          <div class="flex gap-3">
+            <a id="signed-in-continue" href="/" class="btn-primary flex-1 text-center">
+              Continue
+            </a>
+            <button
+              id="signed-in-logout"
+              type="button"
+              class="btn-secondary flex-1"
+            >
+              Log out
+            </button>
+          </div>
+        </section>
+
         <form
           id="login-form"
           class="border-border bg-surface rounded-card space-y-6 border p-6"
@@ -198,6 +228,11 @@
       const formMessage = document.getElementById("login-message");
       const switchPrompt = document.getElementById("switch-prompt");
       const switchModeButton = document.getElementById("switch-mode");
+      const signedInPanel = document.getElementById("signed-in-panel");
+      const signedInUsername = document.getElementById("signed-in-username");
+      const signedInContinue = document.getElementById("signed-in-continue");
+      const signedInLogout = document.getElementById("signed-in-logout");
+      const signedInMessage = document.getElementById("signed-in-message");
 
       function showError(field, message) {
         const container = field.closest(".space-y-2") ?? field.parentElement;
@@ -206,6 +241,35 @@
         error.textContent = message;
         error.hidden = !message;
         field.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+
+      function safeNext() {
+        const next = new URLSearchParams(window.location.search).get("next");
+        return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      }
+
+      function showSignedIn(account) {
+        form.hidden = true;
+        formTitle.textContent = "Account";
+        formSubtitle.textContent = "You are already logged in.";
+        signedInUsername.textContent = account?.username ?? "your account";
+        signedInContinue.href = safeNext();
+        signedInPanel.hidden = false;
+      }
+
+      function showAuthForm() {
+        signedInPanel.hidden = true;
+        form.hidden = false;
+      }
+
+      async function loadCurrentAccount() {
+        try {
+          const response = await fetch("/api/auth/me");
+          if (!response.ok) return null;
+          return await response.json();
+        } catch {
+          return null;
+        }
       }
 
       // The same page serves both login and signup; "mode" selects
@@ -276,6 +340,49 @@
           ? "signup"
           : "login",
       );
+
+      signedInLogout.addEventListener("click", async () => {
+        signedInMessage.hidden = true;
+        signedInMessage.textContent = "";
+        signedInLogout.disabled = true;
+        signedInLogout.textContent = "Logging out…";
+
+        try {
+          const response = await fetch("/api/auth/logout", { method: "POST" });
+          if (!response.ok) {
+            throw new Error("logout failed");
+          }
+
+          // Keep the header in sync with the signed-out session.
+          const authNav = document.getElementById("auth-nav");
+          if (authNav) {
+            const link = document.createElement("a");
+            link.href = "/login/";
+            link.className = "btn-primary";
+            link.textContent = "Log in";
+            authNav.replaceChildren(link);
+          }
+
+          showAuthForm();
+          setMode("login");
+          status.textContent = "You have been logged out.";
+          status.hidden = false;
+        } catch {
+          signedInMessage.textContent = "Could not log out. Please try again.";
+          signedInMessage.hidden = false;
+        } finally {
+          signedInLogout.disabled = false;
+          signedInLogout.textContent = "Log out";
+        }
+      });
+
+      // If the visitor is already signed in, show that state instead of
+      // asking them to log in again.
+      loadCurrentAccount().then((account) => {
+        if (account) {
+          showSignedIn(account);
+        }
+      });
 
       togglePasswordButton.addEventListener("click", () => {
         const showingPassword = passwordInput.type === "text";

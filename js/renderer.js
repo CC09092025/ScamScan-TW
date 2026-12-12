@@ -1,5 +1,9 @@
 import { loadScenarioData } from "./data-loader.js";
 import { createEmailReview } from "./email-review.js";
+import {
+  loadSavedScenarioResults,
+  saveScenarioResult,
+} from "./scenario-results.js";
 
 const INBOX_LIST_ID = "inbox-list";
 
@@ -84,8 +88,8 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
   link.href = `#scenario-${itemNumber}`;
   link.id = `scenario-${itemNumber}`;
 
-  // `completed` does not tell us whether the scenario was passed, missed, or failed.
-  // Without progress tracking we can't show an accurate result, so don't claim success.
+  // The dot reflects the signed-in account's saved result when one
+  // exists; otherwise the scenario has not been completed yet.
   const status = createElement(
     "span",
     `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`,
@@ -269,11 +273,6 @@ export async function renderScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const completedIds = new Set(
-    items
-      .filter((scenario) => scenario?.completed)
-      .map((scenario) => scenario.id),
-  );
 
   setText("list-status", `${items.length} scenarios available.`);
 
@@ -283,12 +282,21 @@ export async function renderScenarios() {
 
   function updateTally() {
     const completedCount = items.filter(
-      (scenario) =>
-        completedIds.has(scenario.id) ||
-        results.get(scenario.id) === "complete",
+      (scenario) => results.get(scenario.id) === "complete",
     ).length;
 
     setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function applyResultToInboxItem(index, outcome) {
+    const item = inboxItems[index];
+
+    if (!item?.statusElement || !STATUS_RESULT_CLASSES[outcome]) {
+      return;
+    }
+
+    item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[outcome]}`;
+    item.statusElement.title = STATUS_RESULT_TITLES[outcome];
   }
 
   function handleResult(result) {
@@ -300,13 +308,11 @@ export async function renderScenarios() {
 
     results.set(scenario.id, result.outcome);
 
-    const item = inboxItems[selectedIndex];
+    // Best-effort persistence: signed-in accounts store the result,
+    // anonymous play carries on unchanged if it fails.
+    saveScenarioResult(scenario.id, result.outcome);
 
-    if (item?.statusElement) {
-      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
-      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
-    }
-
+    applyResultToInboxItem(selectedIndex, result.outcome);
     updateTally();
     setText("latest-status", result.message);
   }
@@ -359,6 +365,22 @@ export async function renderScenarios() {
     inboxList.append(link);
     inboxItems.push({ link, statusElement: status, titleElement: title });
   });
+
+  // Restore any results the signed-in account saved earlier.
+  const savedResults = await loadSavedScenarioResults();
+
+  items.forEach((scenario, index) => {
+    const outcome = savedResults.get(scenario.id);
+
+    if (!outcome) {
+      return;
+    }
+
+    results.set(scenario.id, outcome);
+    applyResultToInboxItem(index, outcome);
+  });
+
+  updateTally();
 
   if (items.length > 0) {
     select(0);
