@@ -285,15 +285,57 @@ npm had already been installed so I could demonstrate it before 2.3
 ### 2.3 package.json and npm
 
 ```text
-(cat package.json)
+~/Projects/ScamScan-TW feature/server-api* ≡
+❯ cat package.json
+{
+  "name": "scamscantw",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.js",
+    "server:dev": "nodemon server/index.js",
+    "build": "npm run tailwind:build && vite build",
+    "preview": "vite preview",
+    "tailwind": "npx @tailwindcss/cli -i ./src/input.css -o ./css/output.css --watch",
+    "tailwind:build": "npx @tailwindcss/cli -i ./src/input.css -o ./css/output.css --minify"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.4",
+    "express": "^5.3.0",
+    "lucide": "^1.68.0",
+    "tailwindcss": "^4.3.4"
+  },
+  "allowScripts": {
+    "tailwindcss@4.3.4": true,
+    "@parcel/watcher@2.6.0": true
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "eslint-plugin-perfectionist": "^5.13.0",
+    "nodemon": "^3.1.11",
+    "prettier": "^3.9.10",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "vite": "^8.3.5"
+  }
+}
 ```
 
 ```text
-(ls node_modules | wc -l   and   ls package-lock.json)
+~/Projects/ScamScan-TW feature/server-api* ≡
+❯ ls node_modules | wc -l
+184
+
+~/Projects/ScamScan-TW feature/server-api* ≡
+❯ ls package-lock.json
+.rw-r--r-- 135k tou 11 Dec 22:02  package-lock.json
 ```
 
-- **What `package-lock.json` is for:** YOUR ANSWER HERE
-- **What `npm start` runs, and why it is better than everyone typing the file name:** YOUR ANSWER HERE
+- **What `package-lock.json` is for:** While `package.json` specifies dependencies and the acceptable version ranges for them, `package-lock.json` records the exact versions installed, including their dependencies. This ensures that developers install consistent versions of packages, preventing unexpected differences between development environments.
+- **What `npm start` runs, and why it is better than everyone typing the file name:** `npm start` runs the command defined under the `start` script in `package.json`. This makes starting the application more consistent and convenient because developers do not need to remember the entry-point filename or the exact command required to run it.
 
 ### 2.4 My first module
 
