@@ -1,12 +1,102 @@
-CREATE TABLE submissions (
+
+-- Shared scenario information
+CREATE TABLE scenarios (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    type VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
-    body TEXT NOT NULL,
-    predicted_difficulty VARCHAR(50) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    difficulty VARCHAR(50) NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
     is_scam BOOLEAN NOT NULL,
-    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(20) NOT NULL DEFAULT 'pending',
-    specific_data JSONB DEFAULT '{}'::jsonb
+    explanation TEXT NOT NULL
+);
+
+-- Email-specific information
+CREATE TABLE email_scenarios (
+    scenario_id INTEGER PRIMARY KEY
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL,
+    sender_name VARCHAR(255) NOT NULL,
+    sender_address VARCHAR(255) NOT NULL,
+    timestamp TEXT,
+    recipient VARCHAR(255),
+    greeting TEXT,
+    paragraphs JSONB NOT NULL DEFAULT '[]'::jsonb,
+    cta JSONB,
+    signature_name VARCHAR(255),
+    signature_company VARCHAR(255),
+    attachments JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+-- Text-message information
+CREATE TABLE text_scenarios (
+    scenario_id INTEGER PRIMARY KEY
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    sender_name VARCHAR(255) NOT NULL,
+    sender_number VARCHAR(50),
+    date_label VARCHAR(100)
+);
+
+CREATE TABLE text_messages (
+    id SERIAL PRIMARY KEY,
+    scenario_id INTEGER NOT NULL
+        REFERENCES text_scenarios(scenario_id) ON DELETE CASCADE,
+    message_key VARCHAR(50) NOT NULL,
+    direction VARCHAR(20) NOT NULL,
+    timestamp VARCHAR(50),
+    UNIQUE (scenario_id, message_key)
+);
+
+CREATE TABLE text_message_sentences (
+    id SERIAL PRIMARY KEY,
+    message_id INTEGER NOT NULL
+        REFERENCES text_messages(id) ON DELETE CASCADE,
+    sentence_order INTEGER NOT NULL,
+    sentence TEXT NOT NULL,
+    UNIQUE (message_id, sentence_order)
+);
+
+-- Scenario feedback and explanations
+CREATE TABLE scenario_red_flags (
+    id SERIAL PRIMARY KEY,
+    scenario_id INTEGER NOT NULL
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    field VARCHAR(255) NOT NULL,
+    reason TEXT NOT NULL
+);
+
+CREATE TABLE bonus_responses (
+    id SERIAL PRIMARY KEY,
+    scenario_id INTEGER NOT NULL
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    prompt TEXT NOT NULL
+);
+
+CREATE TABLE bonus_response_options (
+    id SERIAL PRIMARY KEY,
+    bonus_response_id INTEGER NOT NULL
+        REFERENCES bonus_responses(id) ON DELETE CASCADE,
+    tier VARCHAR(50) NOT NULL,
+    response_text TEXT NOT NULL,
+    explanation TEXT NOT NULL
+);
+
+
+
+-- Website-specific information
+CREATE TABLE website_scenarios (
+    scenario_id INTEGER PRIMARY KEY
+        REFERENCES scenarios(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    page_title VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE website_blocks (
+    id SERIAL PRIMARY KEY,
+    scenario_id INTEGER NOT NULL
+        REFERENCES website_scenarios(scenario_id) ON DELETE CASCADE,
+    block_order INTEGER NOT NULL,
+    block_type VARCHAR(50) NOT NULL,
+    content JSONB NOT NULL DEFAULT '{}'::jsonb,
+    UNIQUE (scenario_id, block_order)
 );
