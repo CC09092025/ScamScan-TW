@@ -9,8 +9,19 @@
     <title>ScamScan | Email (Learn)</title>
 
     <script>
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.classList.add("dark");
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
       }
     </script>
   </head>
@@ -105,7 +116,9 @@
                 >
                   Suspicious
                 </span>
-                <code class="block text-sm break-all">google-support@gmail.com</code>
+                <code class="block text-sm break-all"
+                  >google-support@gmail.com</code
+                >
               </div>
 
               <p class="text-muted text-xs">
@@ -122,7 +135,9 @@
                 >
                   Suspicious
                 </span>
-                <code class="block text-sm break-all">support@google.security-check.com</code>
+                <code class="block text-sm break-all"
+                  >support@google.security-check.com</code
+                >
               </div>
 
               <p class="text-muted text-xs">
@@ -209,7 +224,9 @@
                 >
                   Suspicious
                 </span>
-                <code class="block text-sm break-all">Invoice_93821.pdf.exe</code>
+                <code class="block text-sm break-all"
+                  >Invoice_93821.pdf.exe</code
+                >
               </div>
 
               <p class="text-muted text-xs">
@@ -242,7 +259,9 @@
                 >
                   Suspicious
                 </span>
-                <code class="block text-sm break-all">Package_Tracking.zip</code>
+                <code class="block text-sm break-all"
+                  >Package_Tracking.zip</code
+                >
               </div>
 
               <p class="text-muted text-xs">
@@ -258,7 +277,9 @@
                 >
                   Suspicious
                 </span>
-                <code class="block text-sm break-all">Payment_Receipt.html</code>
+                <code class="block text-sm break-all"
+                  >Payment_Receipt.html</code
+                >
               </div>
 
               <p class="text-muted text-xs">
@@ -957,28 +978,36 @@
               <div class="border-border border-t"></div>
 
               <div class="space-y-1">
-                <span class="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span
+                  class="text-xs font-medium text-amber-600 dark:text-amber-400"
+                >
                   Suspicious
                 </span>
                 <span class="text-muted block text-xs"> Sender </span>
                 <code class="block text-sm break-all">support@google.com</code>
 
                 <span class="text-muted block text-xs"> Reply-To </span>
-                <code class="block text-sm break-all">support@google-support.com</code>
+                <code class="block text-sm break-all"
+                  >support@google-support.com</code
+                >
                 <p class="text-muted text-xs">Different domains.</p>
               </div>
 
               <div class="border-border border-t"></div>
 
               <div class="space-y-1">
-                <span class="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span
+                  class="text-xs font-medium text-amber-600 dark:text-amber-400"
+                >
                   Suspicious
                 </span>
                 <span class="text-muted block text-xs"> Sender </span>
                 <code class="block text-sm break-all">support@google.com</code>
 
                 <span class="text-muted block text-xs"> Reply-To </span>
-                <code class="block text-sm break-all">support.google@gmail.com</code>
+                <code class="block text-sm break-all"
+                  >support.google@gmail.com</code
+                >
                 <p class="text-muted text-xs">
                   Uses a personal email provider.
                 </p>
@@ -987,14 +1016,18 @@
               <div class="border-border border-t"></div>
 
               <div class="space-y-1">
-                <span class="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span
+                  class="text-xs font-medium text-amber-600 dark:text-amber-400"
+                >
                   Suspicious
                 </span>
                 <span class="text-muted block text-xs"> Sender </span>
                 <code class="block text-sm break-all">support@google.com</code>
 
                 <span class="text-muted block text-xs"> Reply-To </span>
-                <code class="block text-sm break-all">johndoe123@outlook.com</code>
+                <code class="block text-sm break-all"
+                  >johndoe123@outlook.com</code
+                >
                 <p class="text-muted text-xs">Unrelated email address.</p>
               </div>
             </div>

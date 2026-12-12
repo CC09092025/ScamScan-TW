@@ -9,8 +9,19 @@
     <title>Scenario Not Developed | ScamScan</title>
 
     <script>
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.classList.add("dark");
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
       }
     </script>
   </head>

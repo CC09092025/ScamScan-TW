@@ -136,7 +136,7 @@
     @apply rounded-control px-control-x py-control-y inline-flex items-center justify-center font-semibold transition-colors;
   }
 
-  header a.active {
+  header a.active:not(.btn-primary) {
     @apply text-accent;
   }
 
