@@ -1,9 +1,15 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+
+const validateItem = require("../js/validateItem");
 const app = express();
 
 const scenariosDir = path.join(__dirname, "..", "public", "scenarios");
+
+// Temporary in-memory storage for submitted scenarios, until PostgreSQL
+const submittedScenarios = [];
+let nextId = 1;
 
 // The text scenarios live in the "text-messages" folder; accept the
 // shorter "text" name as an alias for it.
@@ -37,6 +43,16 @@ app.use((req, res, next) => {
 
 app.use(express.static("."));
 app.use(express.json());
+
+// Return a JSON 400 (rather than Express's default HTML error page)
+// when the request body is not valid JSON.
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.parse.failed") {
+    const message = "Invalid JSON in request body.";
+    return res.status(400).json({ error: message, message });
+  }
+  return next(err);
+});
 
 app.get("/api/scenarios", (req, res) => {
   const type = req.query.type;
@@ -73,6 +89,21 @@ app.get("/api/scenarios", (req, res) => {
     const message = "Failed to load scenarios.";
     return res.status(500).json({ error: message, message });
   }
+});
+
+app.post("/api/scenarios", (req, res) => {
+  const validationError = validateItem(req.body);
+
+  if (validationError) {
+    return res
+      .status(400)
+      .json({ error: validationError, message: validationError });
+  }
+
+  const scenario = { ...req.body, id: nextId++ };
+  submittedScenarios.push(scenario);
+
+  return res.status(200).json(scenario);
 });
 
 app.get("/", (req, res) => {
