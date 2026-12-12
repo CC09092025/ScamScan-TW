@@ -37,7 +37,9 @@ function loadScenarios(category) {
 }
 
 app.use((req, res, next) => {
-  console.log(req.method + " " + req.path);
+  res.on("finish", () => {
+    console.log(`${req.method} ${req.originalUrl} ${res.statusCode}`);
+  });
   next();
 });
 
