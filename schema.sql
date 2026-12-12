@@ -99,21 +99,7 @@ CREATE TABLE IF NOT EXISTS website_blocks (
     block_type VARCHAR(50) NOT NULL,
     content JSONB NOT NULL DEFAULT '{}'::jsonb,
     UNIQUE (scenario_id, block_order)
-);
-
--- User-submitted scenarios awaiting review.
-CREATE TABLE IF NOT EXISTS submissions (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    type VARCHAR(100) NOT NULL,
-    description TEXT NOT NULL,
-    body TEXT NOT NULL,
-    predicted_difficulty VARCHAR(50) NOT NULL,
-    is_scam BOOLEAN NOT NULL,
-    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(20) DEFAULT 'pending',
-    specific_data JSONB DEFAULT '{}'::jsonb
-);
+ );
 
 -- Accounts
 CREATE TABLE IF NOT EXISTS accounts (
@@ -124,6 +110,21 @@ CREATE TABLE IF NOT EXISTS accounts (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login TIMESTAMP,
     can_submit BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- User-submitted scenarios awaiting review.
+CREATE TABLE IF NOT EXISTS submissions (
+    id SERIAL PRIMARY KEY,
+    account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    body TEXT NOT NULL,
+    predicted_difficulty VARCHAR(50) NOT NULL,
+    is_scam BOOLEAN NOT NULL,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'pending',
+    specific_data JSONB DEFAULT '{}'::jsonb
 );
 
 -- Scenario results saved for a signed-in account. The account is the

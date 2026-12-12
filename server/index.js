@@ -660,6 +660,17 @@ function trimmed(value) {
 }
 
 app.post("/api/scenarios", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  if (account.can_submit !== true) {
+    const message = "This account is not allowed to submit scenarios.";
+    return res.status(403).json({ error: message, message });
+  }
+
   const validationError = validateItem(req.body);
 
   if (validationError) {
@@ -732,11 +743,12 @@ app.post("/api/scenarios", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `INSERT INTO submissions
-         (name, type, description, body, predicted_difficulty, is_scam, specific_data)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id, name, type, description, body, predicted_difficulty,
+         (account_id, name, type, description, body, predicted_difficulty, is_scam, specific_data)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING id, account_id, name, type, description, body, predicted_difficulty,
          is_scam, submitted_at, status, specific_data`,
       [
+        account.id,
         trimmed(body.scenarioName),
         scenarioType,
         trimmed(body.description),
