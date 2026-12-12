@@ -5,7 +5,8 @@ const path = require("path");
 const validateItem = require("../js/validateItem");
 const app = express();
 
-const scenariosDir = path.join(__dirname, "..", "public", "scenarios");
+const projectRoot = path.join(__dirname, "..");
+const scenariosDir = path.join(projectRoot, "public", "scenarios");
 
 // Temporary in-memory storage for submitted scenarios, until PostgreSQL
 const submittedScenarios = [];
@@ -43,7 +44,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static("."));
+// Serve the Vite build output.
+app.use(express.static(path.join(projectRoot, "dist")));
 app.use(express.json());
 
 // Return a JSON 400 (rather than Express's default HTML error page)
