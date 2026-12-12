@@ -659,6 +659,31 @@ function trimmed(value) {
   return typeof value === "string" ? value.trim() : value;
 }
 
+app.get("/api/submissions", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, name, type, description, predicted_difficulty AS "predictedDifficulty",
+              is_scam AS "isScam", submitted_at AS "submittedAt", status, specific_data AS "specificData"
+       FROM submissions
+       WHERE account_id = $1
+       ORDER BY submitted_at DESC, id DESC`,
+      [account.id],
+    );
+
+    return res.status(200).json(rows);
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to load submissions.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
 app.post("/api/scenarios", async (req, res) => {
   const account = await requireAccount(req, res);
 

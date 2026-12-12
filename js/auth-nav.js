@@ -67,8 +67,9 @@ function logInLink() {
 function showAccount(nav, account) {
   nav.classList.add("flex", "items-center", "gap-3");
 
-  const username = document.createElement("span");
-  username.className = "text-text font-medium";
+  const username = document.createElement("a");
+  username.href = "/account/";
+  username.className = "text-text hover:text-accent font-medium transition-colors";
   username.textContent = account.username;
   username.title = `Signed in as ${account.username}`;
 
