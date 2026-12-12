@@ -1332,7 +1332,7 @@ if (term && items.length > 0 && visible.size === 0) {
               <option value="" disabled selected>Choose a type</option>
               <option value="email">Email</option>
               <option value="text">Text messages</option>
-              <option value="websites">Websites</option>
+              <option value="popups">Pop-ups</option>
               <option value="phone-calls">Phone calls</option>
               <option value="social-media">Social media DMs</option>
               <option value="online-listings">Online listings</option>
