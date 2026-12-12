@@ -91,10 +91,49 @@ app.get("/api/scenarios", (req, res) => {
   }
 });
 
+// Required fields in validation order, with human-readable labels.
+// Used to name the specific field behind validateItem's generic
+// "This field is required." message in API responses. The email
+// sender fields are only required for email scenarios.
+const requiredFields = [
+  { label: "Scenario name", name: "scenarioName" },
+  { label: "Scenario type", name: "scenarioType" },
+  { label: "Description", name: "description" },
+  { label: "Scenario body", name: "body" },
+];
+const emailRequiredFields = [
+  { label: "Sender name", name: "emailSenderName" },
+  { label: "Sender address", name: "emailSenderAddress" },
+];
+
+function firstMissingField(body) {
+  const isEmail =
+    typeof body?.scenarioType === "string" &&
+    body.scenarioType.trim() === "email";
+  const fields = isEmail
+    ? [...requiredFields, ...emailRequiredFields]
+    : requiredFields;
+
+  return fields.find(
+    (field) =>
+      typeof body?.[field.name] !== "string" || !body[field.name].trim(),
+  );
+}
+
 app.post("/api/scenarios", (req, res) => {
   const validationError = validateItem(req.body);
 
   if (validationError) {
+    if (validationError === "This field is required.") {
+      const missing = firstMissingField(req.body);
+      if (missing) {
+        const message = `${missing.label} (${missing.name}): This field is required.`;
+        return res
+          .status(400)
+          .json({ error: message, field: missing.name, message });
+      }
+    }
+
     return res
       .status(400)
       .json({ error: validationError, message: validationError });
