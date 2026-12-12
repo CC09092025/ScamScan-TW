@@ -1275,7 +1275,17 @@ Keep-Alive: timeout=5
 ### 4.8 Port and Pull Request
 
 ```text
-(PORT=4000 npm start   or the Windows form: the line that proves the port comes from the environment)
+~/Projects/ScamScan-TW feature/database* ≡
+❯ PORT=4000 npm run server:dev
+npm notice run scamscantw@1.0.0 server:dev
+npm notice run nodemon server/index.js
+[nodemon] 3.1.11
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server/index.js`
+Server listening on port 4000
+[nodemon] clean exit - waiting for changes before restart
 ```
 
 - **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE

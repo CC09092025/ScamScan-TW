@@ -449,6 +449,8 @@ app.use((req, res) => {
   return res.status(404).json({ error: message, message });
 });
 
-app.listen(5000, () => {
-  console.log("Server listening on port 5000");
+const port = process.env.PORT || 3000;
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
 });
