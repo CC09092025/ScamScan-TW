@@ -501,9 +501,83 @@
       const authGate = document.getElementById("auth-gate");
       const authGateLoading = document.getElementById("auth-gate-loading");
       const authGateLogin = document.getElementById("auth-gate-login");
+      const submitButton = form.querySelector('button[type="submit"]');
+      const pageTitle = document.querySelector("main h1");
+      const pageSubtitle = document.querySelector("main h1 + p");
+      const editId = new URLSearchParams(window.location.search).get("edit");
+
+      function setRadio(name, value) {
+        const input = form.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (input) input.checked = true;
+      }
+
+      function prefillSubmission(submission) {
+        form.elements.scenarioName.value = submission.name ?? "";
+        form.elements.scenarioType.value = submission.type ?? "";
+        form.elements.description.value = submission.description ?? "";
+        form.elements.body.value = submission.body ?? "";
+        setRadio("difficulty", submission.predictedDifficulty ?? "");
+        setRadio("verdict", submission.isScam ? "scam" : "legitimate");
+
+        syncTypeFields();
+
+        const data = submission.specificData || {};
+        if ((submission.type ?? "") === "email") {
+          const senderName = document.getElementById("emailSenderName");
+          const senderAddress = document.getElementById("emailSenderAddress");
+          const replyTo = document.getElementById("emailReplyToAddress");
+          if (senderName) senderName.value = data.senderName ?? "";
+          if (senderAddress) senderAddress.value = data.senderAddress ?? "";
+          if (replyTo) replyTo.value = data.replyToAddress ?? "";
+
+          resetAttachments();
+          const names = Array.isArray(data.attachments) ? data.attachments : [];
+          if (names.length > 0) {
+            const first = attachmentList.querySelector(".attachment-name");
+            if (first) first.value = names[0] ?? "";
+            for (let i = 1; i < names.length; i++) {
+              addAttachmentButton.click();
+              const rows = attachmentList.querySelectorAll(".attachment-name");
+              const input = rows[rows.length - 1];
+              if (input) input.value = names[i] ?? "";
+            }
+            syncAttachmentRows();
+          }
+
+          const button = data.button || {};
+          buttonLabel.value = button.label ?? "";
+          buttonUrl.value = button.url ?? "";
+        }
+
+        if (pageTitle) pageTitle.textContent = "Edit scenario";
+        if (pageSubtitle) pageSubtitle.textContent = "Update your pending submission.";
+        if (submitButton) submitButton.textContent = "Save changes";
+      }
+
+      async function loadSubmissionForEdit() {
+        if (!editId) return true;
+        const cancel = form.querySelector('a.btn-secondary[href="/"]');
+        if (cancel) cancel.href = "/account/";
+
+        try {
+          const response = await fetch(`/api/submissions/${encodeURIComponent(editId)}`);
+          const contentType = response.headers.get("content-type") ?? "";
+          if (!response.ok || !contentType.includes("application/json")) {
+            throw new Error("load failed");
+          }
+          const submission = await response.json();
+          prefillSubmission(submission);
+          return true;
+        } catch {
+          formMessage.textContent = "Could not load this submission for editing.";
+          formMessage.hidden = false;
+          form.hidden = true;
+          return false;
+        }
+      }
 
       async function checkSubmitAuth() {
-        authGateLogin.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+        authGateLogin.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 
         try {
           const response = await fetch("/api/auth/me");
@@ -511,6 +585,7 @@
             authGate.hidden = true;
             authGateLoading.hidden = true;
             form.hidden = false;
+            await loadSubmissionForEdit();
             return;
           }
         } catch {
@@ -733,9 +808,15 @@
         delete data.buttonLabel;
         delete data.buttonUrl;
 
+        const isEditing = Boolean(editId);
+        const url = isEditing
+          ? `/api/submissions/${encodeURIComponent(editId)}`
+          : "/api/scenarios";
+        const method = isEditing ? "PUT" : "POST";
+
         try {
-          const response = await fetch("/api/scenarios", {
-            method: "POST",
+          const response = await fetch(url, {
+            method,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),
           });
@@ -759,14 +840,24 @@
             formMessage.textContent =
               errorData?.error ||
               errorData?.message ||
-              "Could not submit your scenario. Please try again.";
+              (isEditing
+                ? "Could not save your changes. Please try again."
+                : "Could not submit your scenario. Please try again.");
             formMessage.hidden = false;
             return;
           }
         } catch {
-          formMessage.textContent =
-            "Could not submit your scenario. Please check your connection and try again.";
+          formMessage.textContent = isEditing
+            ? "Could not save your changes. Please check your connection and try again."
+            : "Could not submit your scenario. Please check your connection and try again.";
           formMessage.hidden = false;
+          return;
+        }
+
+        if (isEditing) {
+          status.textContent = "Changes saved. Redirecting to your account…";
+          status.hidden = false;
+          window.location.href = "/account/";
           return;
         }
 

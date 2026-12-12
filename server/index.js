@@ -668,7 +668,7 @@ app.get("/api/submissions", async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      `SELECT id, name, type, description, predicted_difficulty AS "predictedDifficulty",
+      `SELECT id, name, type, description, body, predicted_difficulty AS "predictedDifficulty",
               is_scam AS "isScam", submitted_at AS "submittedAt", status, specific_data AS "specificData"
        FROM submissions
        WHERE account_id = $1
@@ -684,7 +684,42 @@ app.get("/api/submissions", async (req, res) => {
   }
 });
 
-app.post("/api/scenarios", async (req, res) => {
+app.get("/api/submissions/:id", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    const message = "Submission not found.";
+    return res.status(404).json({ error: message, message });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, name, type, description, body, predicted_difficulty AS "predictedDifficulty",
+              is_scam AS "isScam", submitted_at AS "submittedAt", status, specific_data AS "specificData"
+       FROM submissions
+       WHERE id = $1 AND account_id = $2`,
+      [id, account.id],
+    );
+
+    if (rows.length === 0) {
+      const message = "Submission not found.";
+      return res.status(404).json({ error: message, message });
+    }
+
+    return res.status(200).json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to load submission.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+app.put("/api/submissions/:id", async (req, res) => {
   const account = await requireAccount(req, res);
 
   if (!account) {
@@ -696,25 +731,102 @@ app.post("/api/scenarios", async (req, res) => {
     return res.status(403).json({ error: message, message });
   }
 
-  const validationError = validateItem(req.body);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    const message = "Submission not found.";
+    return res.status(404).json({ error: message, message });
+  }
+
+  const normalized = normalizeSubmission(req.body);
+  if (normalized.error) {
+    return res.status(normalized.status).json(normalized.error);
+  }
+
+  const data = normalized.data;
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE submissions
+       SET name = $1, type = $2, description = $3, body = $4,
+           predicted_difficulty = $5, is_scam = $6, specific_data = $7
+       WHERE id = $8 AND account_id = $9 AND status = 'pending'
+       RETURNING id, account_id, name, type, description, body, predicted_difficulty,
+         is_scam, submitted_at, status, specific_data`,
+      [
+        data.name,
+        data.type,
+        data.description,
+        data.body,
+        data.difficulty,
+        data.isScam,
+        JSON.stringify(data.specificData),
+        id,
+        account.id,
+      ],
+    );
+
+    if (rows.length === 0) {
+      const message = "Submission not found or can no longer be edited.";
+      return res.status(404).json({ error: message, message });
+    }
+
+    return res.status(200).json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to update submission.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+app.delete("/api/submissions/:id", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    const message = "Submission not found.";
+    return res.status(404).json({ error: message, message });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `DELETE FROM submissions
+       WHERE id = $1 AND account_id = $2
+       RETURNING id`,
+      [id, account.id],
+    );
+
+    if (rows.length === 0) {
+      const message = "Submission not found.";
+      return res.status(404).json({ error: message, message });
+    }
+
+    return res.status(200).json({ id, message: "Submission deleted." });
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to delete submission.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+function normalizeSubmission(body) {
+  const validationError = validateItem(body);
 
   if (validationError) {
     if (validationError === "This field is required.") {
-      const missing = firstMissingField(req.body);
+      const missing = firstMissingField(body);
       if (missing) {
         const message = `${missing.label} (${missing.name}): This field is required.`;
-        return res
-          .status(400)
-          .json({ error: message, field: missing.name, message });
+        return { error: { error: message, field: missing.name, message }, status: 400 };
       }
     }
 
-    return res
-      .status(400)
-      .json({ error: validationError, message: validationError });
+    return { error: { error: validationError, message: validationError }, status: 400 };
   }
 
-  const body = req.body;
   const scenarioType = body.scenarioType.trim();
   const scenarioBody = body.body.trim();
 
@@ -762,6 +874,38 @@ app.post("/api/scenarios", async (req, res) => {
     specificData.button = cta;
   }
 
+  return {
+    data: {
+      body: scenarioBody,
+      description: trimmed(body.description),
+      difficulty: trimmed(body.difficulty),
+      isScam: body.verdict === "scam",
+      name: trimmed(body.scenarioName),
+      specificData,
+      type: scenarioType,
+    },
+  };
+}
+
+app.post("/api/scenarios", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  if (account.can_submit !== true) {
+    const message = "This account is not allowed to submit scenarios.";
+    return res.status(403).json({ error: message, message });
+  }
+
+  const normalized = normalizeSubmission(req.body);
+  if (normalized.error) {
+    return res.status(normalized.status).json(normalized.error);
+  }
+
+  const data = normalized.data;
+
   // Submissions are stored separately from the published scenarios
   // until they are approved, so this inserts only into submissions.
   // A single statement is atomic: no partially inserted records.
@@ -774,13 +918,13 @@ app.post("/api/scenarios", async (req, res) => {
          is_scam, submitted_at, status, specific_data`,
       [
         account.id,
-        trimmed(body.scenarioName),
-        scenarioType,
-        trimmed(body.description),
-        scenarioBody,
-        trimmed(body.difficulty),
-        body.verdict === "scam",
-        JSON.stringify(specificData),
+        data.name,
+        data.type,
+        data.description,
+        data.body,
+        data.difficulty,
+        data.isScam,
+        JSON.stringify(data.specificData),
       ],
     );
 

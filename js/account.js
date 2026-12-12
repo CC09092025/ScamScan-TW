@@ -105,7 +105,7 @@ function submissionTypeLabel(type) {
   return labels[type] ?? type ?? "—";
 }
 
-function renderSubmissions(submissions) {
+function renderSubmissions(submissions, { onDelete } = {}) {
   const body = byId("submissions-body");
   const table = byId("submissions-table");
   const empty = byId("submissions-empty");
@@ -124,13 +124,38 @@ function renderSubmissions(submissions) {
 
   items.forEach((submission) => {
     const row = createElement("tr");
+    const actions = createElement("td", "py-3");
+    const actionsWrap = createElement("div", "flex flex-wrap gap-2");
+
+    if (submission.status === "pending") {
+      const edit = createElement(
+        "a",
+        "btn-secondary inline-flex items-center justify-center rounded-control border-2 px-3 py-1.5 text-xs font-semibold transition-colors",
+        "Edit",
+      );
+      edit.href = `/submit/?edit=${encodeURIComponent(submission.id)}`;
+      actionsWrap.append(edit);
+    }
+
+    const del = createElement(
+      "button",
+      "btn-danger inline-flex items-center justify-center rounded-control border-2 border-danger-border px-3 py-1.5 text-xs font-semibold transition-colors",
+      "Delete",
+    );
+    del.type = "button";
+    del.addEventListener("click", () => {
+      if (typeof onDelete === "function") onDelete(submission, del);
+    });
+    actionsWrap.append(del);
+    actions.append(actionsWrap);
 
     row.append(
       createElement("td", "py-3 pr-4 font-medium text-text", submission.name ?? "—"),
       createElement("td", "py-3 pr-4 text-muted", submissionTypeLabel(submission.type)),
       createElement("td", "py-3 pr-4 text-muted", submission.isScam ? "Scam" : "Legitimate"),
       createElement("td", "py-3 pr-4 text-muted capitalize", submission.status ?? "pending"),
-      createElement("td", "py-3 text-muted", formatDate(submission.submittedAt)),
+      createElement("td", "py-3 pr-4 text-muted", formatDate(submission.submittedAt)),
+      actions,
     );
 
     body.append(row);
@@ -325,9 +350,40 @@ async function loadAccountPage() {
     }
   });
 
+  async function deleteSubmission(submission, button) {
+    if (!submission?.id) return;
+    const ok = window.confirm(`Delete "${submission.name ?? "this submission"}"? This cannot be undone.`);
+    if (!ok) return;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Deleting…";
+    }
+
+    try {
+      const response = await fetch(`/api/submissions/${encodeURIComponent(submission.id)}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("delete failed");
+      }
+
+      const refreshed = await fetchJson("/api/submissions");
+      renderSubmissions(refreshed.ok ? refreshed.data : [], { onDelete: deleteSubmission });
+    } catch (error) {
+      console.error(error);
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Delete";
+      }
+      window.alert("Could not delete the submission. Please try again.");
+    }
+  }
+
   setText("account-username", me.data.username ?? "—");
   setText("account-email", me.data.email ?? "—");
-  renderSubmissions(submissionsResult.ok ? submissionsResult.data : []);
+  renderSubmissions(submissionsResult.ok ? submissionsResult.data : [], { onDelete: deleteSubmission });
   renderProgress(scenarios, results);
 
   show("account-loading", false);
