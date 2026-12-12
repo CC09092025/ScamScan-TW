@@ -1,6 +1,7 @@
 import { loadScenarioData } from "./data-loader.js";
 import { createEmailReview } from "./email-review.js";
 import {
+  clearScenarioResult,
   loadSavedScenarioResults,
   saveScenarioResult,
 } from "./scenario-results.js";
@@ -282,7 +283,7 @@ export async function renderScenarios() {
 
   function updateTally() {
     const completedCount = items.filter(
-      (scenario) => results.get(scenario.id) === "complete",
+      (scenario) => results.get(scenario.id)?.outcome === "complete",
     ).length;
 
     setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
@@ -291,7 +292,13 @@ export async function renderScenarios() {
   function applyResultToInboxItem(index, outcome) {
     const item = inboxItems[index];
 
-    if (!item?.statusElement || !STATUS_RESULT_CLASSES[outcome]) {
+    if (!item?.statusElement) {
+      return;
+    }
+
+    if (!STATUS_RESULT_CLASSES[outcome]) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`;
+      item.statusElement.title = "Not completed";
       return;
     }
 
@@ -306,21 +313,42 @@ export async function renderScenarios() {
       return;
     }
 
-    results.set(scenario.id, result.outcome);
+    const details = {
+      selectedPartIds: (result.parts ?? []).map((part) => part.id),
+      verdict: result.verdict,
+    };
+
+    results.set(scenario.id, { details, outcome: result.outcome });
 
     // Best-effort persistence: signed-in accounts store the result,
     // anonymous play carries on unchanged if it fails.
-    saveScenarioResult(scenario.id, result.outcome);
+    saveScenarioResult(scenario.id, result.outcome, details);
 
     applyResultToInboxItem(selectedIndex, result.outcome);
     updateTally();
     setText("latest-status", result.message);
   }
 
+  function handleRestart() {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.delete(scenario.id);
+    clearScenarioResult(scenario.id);
+    applyResultToInboxItem(selectedIndex, null);
+    updateTally();
+    setText("latest-status", `Restarted: ${scenario.title ?? ""}`);
+  }
+
   const emailReview = createEmailReview({
     confirmButton: document.getElementById("email-confirm"),
     feedback: document.getElementById("email-feedback"),
+    onRestart: handleRestart,
     onResult: handleResult,
+    restartButton: document.getElementById("email-restart"),
     root: document.getElementById("email-content"),
     safeButton: document.getElementById("email-safe"),
     scamButton: document.getElementById("email-scam"),
@@ -342,11 +370,16 @@ export async function renderScenarios() {
       item.titleElement.classList.toggle("font-medium", !isSelected);
     });
 
-    renderScenario(items[selectedIndex]);
-    emailReview?.setScenario(items[selectedIndex]);
+    const scenario = items[selectedIndex];
+    renderScenario(scenario);
+    emailReview?.setScenario(scenario);
+
+    const saved = results.get(scenario?.id);
+    const restored = saved ? emailReview?.restore(saved.details) : null;
+
     setText(
       "latest-status",
-      `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
+      restored?.message ?? `Now viewing: ${scenario?.title ?? ""}`,
     );
   }
 
@@ -370,14 +403,14 @@ export async function renderScenarios() {
   const savedResults = await loadSavedScenarioResults();
 
   items.forEach((scenario, index) => {
-    const outcome = savedResults.get(scenario.id);
+    const saved = savedResults.get(scenario.id);
 
-    if (!outcome) {
+    if (!saved) {
       return;
     }
 
-    results.set(scenario.id, outcome);
-    applyResultToInboxItem(index, outcome);
+    results.set(scenario.id, saved);
+    applyResultToInboxItem(index, saved.outcome);
   });
 
   updateTally();

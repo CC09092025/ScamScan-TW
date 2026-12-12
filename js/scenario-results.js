@@ -2,14 +2,47 @@ import { REVIEW_OUTCOMES } from "./email-review.js";
 
 const OUTCOMES = new Set(Object.values(REVIEW_OUTCOMES));
 
+function normalizeDetails(value) {
+  const source =
+    value && typeof value === "object" && !Array.isArray(value) ? value : {};
+
+  const verdict =
+    source.verdict === "scam" || source.verdict === "safe"
+      ? source.verdict
+      : null;
+  const selectedPartIds = Array.isArray(source.selectedPartIds)
+    ? source.selectedPartIds.filter((id) => typeof id === "string" && id)
+    : [];
+  const bonusResponseTier =
+    typeof source.bonusResponseTier === "string" && source.bonusResponseTier
+      ? source.bonusResponseTier
+      : null;
+
+  return { bonusResponseTier, selectedPartIds, verdict };
+}
+
 // Persist a finished scenario for the signed-in account. The account
-// is taken from the session on the server, so only the scenario id and
-// the outcome are sent.
+// is taken from the session on the server, so only the scenario id,
+// outcome, and the user's selections are sent.
 //
 // Saving is best-effort: anonymous visitors simply get a 401 (their
 // result is not stored) and any other failure is swallowed so play is
 // never interrupted.
-export async function saveScenarioResult(scenarioId, outcome) {
+export async function clearScenarioResult(scenarioId) {
+  if (!Number.isInteger(scenarioId)) {
+    return;
+  }
+
+  try {
+    await fetch(`/api/scenario-results?scenarioId=${encodeURIComponent(scenarioId)}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    console.debug("Scenario result was not cleared:", error);
+  }
+}
+
+export async function saveScenarioResult(scenarioId, outcome, details = {}) {
   if (!Number.isInteger(scenarioId) || !OUTCOMES.has(outcome)) {
     return;
   }
@@ -17,6 +50,7 @@ export async function saveScenarioResult(scenarioId, outcome) {
   try {
     await fetch("/api/scenario-results", {
       body: JSON.stringify({
+        details: normalizeDetails(details),
         outcome,
         scenarioId,
       }),
@@ -50,7 +84,10 @@ export async function loadSavedScenarioResults() {
         continue;
       }
 
-      results.set(scenarioId, outcome);
+      results.set(scenarioId, {
+        details: normalizeDetails(row.details),
+        outcome,
+      });
     }
 
     return results;

@@ -135,6 +135,7 @@ CREATE TABLE account_scenario_results (
     scenario_id INTEGER NOT NULL
         REFERENCES scenarios(id) ON DELETE CASCADE,
     outcome VARCHAR(20) NOT NULL,
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
     completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (account_id, scenario_id),
     CHECK (outcome IN ('complete', 'incorrect', 'missed'))

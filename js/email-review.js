@@ -86,7 +86,9 @@ function buildReviewMessage(result, verdict) {
 export function createEmailReview({
   confirmButton = null,
   feedback = null,
+  onRestart = null,
   onResult = null,
+  restartButton = null,
   root,
   safeButton = null,
   scamButton = null,
@@ -94,6 +96,7 @@ export function createEmailReview({
 } = {}) {
   let scenario = null;
   let verdict = null;
+  let locked = false;
 
   function hideFeedback() {
     if (feedback) {
@@ -105,29 +108,54 @@ export function createEmailReview({
   function updateVerdictButtons() {
     scamButton?.setAttribute("aria-pressed", String(verdict === "scam"));
     safeButton?.setAttribute("aria-pressed", String(verdict === "safe"));
+
+    if (scamButton) scamButton.disabled = locked;
+    if (safeButton) safeButton.disabled = locked;
+    if (confirmButton) {
+      confirmButton.hidden = locked;
+      confirmButton.classList.toggle("hidden", locked);
+    }
+    if (restartButton) {
+      restartButton.hidden = !locked;
+      restartButton.classList.toggle("hidden", !locked);
+    }
+
     selector?.update();
   }
 
+  function showFeedback(result, message) {
+    if (!feedback) {
+      return;
+    }
+
+    feedback.hidden = false;
+    feedback.classList.remove("text-danger", "text-info", "text-play-text");
+    feedback.classList.add(
+      result.outcome === REVIEW_OUTCOMES.COMPLETE
+        ? "text-play-text"
+        : result.outcome === REVIEW_OUTCOMES.MISSED
+          ? "text-info"
+          : "text-danger",
+    );
+    feedback.textContent = message;
+  }
+
+  function setLocked(value) {
+    locked = Boolean(value);
+    selector?.setLocked(locked);
+    updateVerdictButtons();
+  }
+
   function handleConfirm(parts) {
-    if (!scenario || !verdict) {
+    if (!scenario || !verdict || locked) {
       return;
     }
 
     const result = evaluateEmailReview({ parts, scenario, verdict });
     const message = buildReviewMessage(result, verdict);
 
-    if (feedback) {
-      feedback.hidden = false;
-      feedback.classList.remove("text-danger", "text-info", "text-play-text");
-      feedback.classList.add(
-        result.outcome === REVIEW_OUTCOMES.COMPLETE
-          ? "text-play-text"
-          : result.outcome === REVIEW_OUTCOMES.MISSED
-            ? "text-info"
-            : "text-danger",
-      );
-      feedback.textContent = message;
-    }
+    setLocked(true);
+    showFeedback(result, message);
 
     if (typeof onResult === "function") {
       onResult({ ...result, message, parts, scenario, verdict });
@@ -144,6 +172,10 @@ export function createEmailReview({
   });
 
   function setVerdict(nextVerdict) {
+    if (locked) {
+      return;
+    }
+
     verdict = verdict === nextVerdict ? null : nextVerdict;
     hideFeedback();
     updateVerdictButtons();
@@ -157,9 +189,49 @@ export function createEmailReview({
     setVerdict("safe");
   }
 
+  function restart() {
+    if (typeof onRestart === "function") {
+      onRestart();
+    }
+    verdict = null;
+    setLocked(false);
+    selector?.setEmail(scenario?.email);
+    updateVerdictButtons();
+    hideFeedback();
+  }
+
+  function restore(saved) {
+    if (!scenario || !saved || typeof saved !== "object") {
+      return null;
+    }
+
+    const nextVerdict =
+      saved.verdict === "scam" || saved.verdict === "safe" ? saved.verdict : null;
+    const selectedPartIds = Array.isArray(saved.selectedPartIds)
+      ? saved.selectedPartIds
+      : [];
+
+    if (!nextVerdict) {
+      return null;
+    }
+
+    verdict = nextVerdict;
+    selector?.setEmail(scenario?.email);
+    selector?.setSelectedIds(selectedPartIds);
+    setLocked(true);
+
+    const parts = selector?.getSelectedParts?.() ?? [];
+    const result = evaluateEmailReview({ parts, scenario, verdict });
+    const message = buildReviewMessage(result, verdict);
+    showFeedback(result, message);
+
+    return { message, result };
+  }
+
   function setScenario(nextScenario) {
     scenario = nextScenario ?? null;
     verdict = null;
+    setLocked(false);
     selector?.setEmail(scenario?.email);
     updateVerdictButtons();
     hideFeedback();
@@ -168,12 +240,14 @@ export function createEmailReview({
   function destroy() {
     scamButton?.removeEventListener("click", handleScamClick);
     safeButton?.removeEventListener("click", handleSafeClick);
+    restartButton?.removeEventListener("click", restart);
     selector?.destroy();
   }
 
   scamButton?.addEventListener("click", handleScamClick);
   safeButton?.addEventListener("click", handleSafeClick);
+  restartButton?.addEventListener("click", restart);
   updateVerdictButtons();
 
-  return { destroy, getVerdict: () => verdict, setScenario };
+  return { destroy, getVerdict: () => verdict, restart, restore, setScenario };
 }

@@ -101,6 +101,7 @@ export function createEmailPartSelector({
   let email = null;
   let countElement = null;
   let clearButton = null;
+  let locked = false;
 
   function getPartElements() {
     return [...root.querySelectorAll("[data-email-part]")];
@@ -128,6 +129,9 @@ export function createEmailPartSelector({
 
       element.classList.toggle("email-part-selected", isSelected);
       element.setAttribute("aria-pressed", String(isSelected));
+      element.classList.toggle("email-part-locked", locked);
+      element.setAttribute("aria-disabled", String(locked));
+      element.tabIndex = locked ? -1 : 0;
     });
 
     const parts = getSelectedParts();
@@ -138,16 +142,21 @@ export function createEmailPartSelector({
     }
 
     if (clearButton) {
-      clearButton.disabled = selected.size === 0;
+      clearButton.disabled = locked || selected.size === 0;
     }
 
     if (confirmButton) {
       confirmButton.disabled =
-        typeof canConfirm === "function" ? !canConfirm() : selected.size === 0;
+        locked ||
+        (typeof canConfirm === "function" ? !canConfirm() : selected.size === 0);
     }
   }
 
   function togglePart(element) {
+    if (locked) {
+      return;
+    }
+
     const id = element.dataset.emailPart;
 
     if (selected.has(id)) {
@@ -161,6 +170,10 @@ export function createEmailPartSelector({
   }
 
   function handleClick(event) {
+    if (locked) {
+      return;
+    }
+
     const element = event.target.closest("[data-email-part]");
 
     if (!element || !root.contains(element)) {
@@ -171,6 +184,10 @@ export function createEmailPartSelector({
   }
 
   function handleKeydown(event) {
+    if (locked) {
+      return;
+    }
+
     if (event.key !== "Enter" && event.key !== " ") {
       return;
     }
@@ -191,6 +208,10 @@ export function createEmailPartSelector({
   }
 
   function confirm() {
+    if (locked) {
+      return;
+    }
+
     const parts = getSelectedParts();
     const allowed =
       typeof canConfirm === "function" ? canConfirm() : parts.length > 0;
@@ -214,6 +235,7 @@ export function createEmailPartSelector({
   function setEmail(nextEmail) {
     email = nextEmail ?? null;
     selected.clear();
+    locked = false;
 
     getPartElements().forEach((element) => {
       element.classList.add("email-part");
@@ -225,9 +247,34 @@ export function createEmailPartSelector({
   }
 
   function clear() {
+    if (locked) {
+      return;
+    }
+
     selected.clear();
     update();
     onChange?.([]);
+  }
+
+  function setSelectedIds(ids) {
+    selected.clear();
+
+    const allowed = new Set(Array.isArray(ids) ? ids : []);
+
+    getPartElements().forEach((element) => {
+      const id = element.dataset.emailPart;
+
+      if (allowed.has(id)) {
+        selected.add(id);
+      }
+    });
+
+    update();
+  }
+
+  function setLocked(value) {
+    locked = Boolean(value);
+    update();
   }
 
   function destroy() {
@@ -269,5 +316,14 @@ export function createEmailPartSelector({
 
   update();
 
-  return { clear, confirm, destroy, getSelectedParts, setEmail, update };
+  return {
+    clear,
+    confirm,
+    destroy,
+    getSelectedParts,
+    setEmail,
+    setLocked,
+    setSelectedIds,
+    update,
+  };
 }

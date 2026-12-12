@@ -1,6 +1,7 @@
 import { loadScenarioData } from "./data-loader.js";
 import { createMessageReview } from "./message-review.js";
 import {
+  clearScenarioResult,
   loadSavedScenarioResults,
   saveScenarioResult,
 } from "./scenario-results.js";
@@ -284,7 +285,7 @@ export async function renderMessageScenarios() {
 
   function updateTally() {
     const completedCount = items.filter(
-      (scenario) => results.get(scenario.id) === "complete",
+      (scenario) => results.get(scenario.id)?.outcome === "complete",
     ).length;
 
     setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
@@ -293,7 +294,13 @@ export async function renderMessageScenarios() {
   function applyResultToInboxItem(index, outcome) {
     const item = inboxItems[index];
 
-    if (!item?.statusElement || !STATUS_RESULT_CLASSES[outcome]) {
+    if (!item?.statusElement) {
+      return;
+    }
+
+    if (!STATUS_RESULT_CLASSES[outcome]) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`;
+      item.statusElement.title = "Not completed";
       return;
     }
 
@@ -308,11 +315,18 @@ export async function renderMessageScenarios() {
       return;
     }
 
-    results.set(scenario.id, result.outcome);
+    const previous = results.get(scenario.id);
+    const details = {
+      bonusResponseTier: previous?.details?.bonusResponseTier ?? null,
+      selectedPartIds: (result.parts ?? []).map((part) => part.id),
+      verdict: result.verdict,
+    };
+
+    results.set(scenario.id, { details, outcome: result.outcome });
 
     // Best-effort persistence: signed-in accounts store the result,
     // anonymous play carries on unchanged if it fails.
-    saveScenarioResult(scenario.id, result.outcome);
+    saveScenarioResult(scenario.id, result.outcome, details);
 
     applyResultToInboxItem(selectedIndex, result.outcome);
     updateTally();
@@ -320,10 +334,37 @@ export async function renderMessageScenarios() {
   }
 
   function handleBonusResult({ tier }) {
+    const scenario = items[selectedIndex];
+    const saved = scenario ? results.get(scenario.id) : null;
+
+    // Persist the chosen response alongside the locked scenario result.
+    if (scenario && saved) {
+      const details = {
+        ...saved.details,
+        bonusResponseTier: tier,
+      };
+      results.set(scenario.id, { ...saved, details });
+      saveScenarioResult(scenario.id, saved.outcome, details);
+    }
+
     setText(
       "latest-status",
-      `${results.get(items[selectedIndex]?.id) ?? ""} Bonus: chose the ${tier} response.`.trim(),
+      `${saved?.outcome ?? ""} Bonus: chose the ${tier} response.`.trim(),
     );
+  }
+
+  function handleRestart() {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.delete(scenario.id);
+    clearScenarioResult(scenario.id);
+    applyResultToInboxItem(selectedIndex, null);
+    updateTally();
+    setText("latest-status", `Restarted: ${scenario.title ?? ""}`);
   }
 
   const messageReview = createMessageReview({
@@ -334,7 +375,9 @@ export async function renderMessageScenarios() {
     confirmButton: document.getElementById("message-confirm"),
     feedback: document.getElementById("message-feedback"),
     onBonusResult: handleBonusResult,
+    onRestart: handleRestart,
     onResult: handleResult,
+    restartButton: document.getElementById("message-restart"),
     root: document.getElementById("message-content"),
     safeButton: document.getElementById("message-safe"),
     scamButton: document.getElementById("message-scam"),
@@ -356,11 +399,23 @@ export async function renderMessageScenarios() {
       item.titleElement.classList.toggle("font-medium", !isSelected);
     });
 
-    renderScenario(items[selectedIndex]);
-    messageReview?.setScenario(items[selectedIndex]);
+    const scenario = items[selectedIndex];
+    renderScenario(scenario);
+    messageReview?.setScenario(scenario);
+
+    const saved = results.get(scenario?.id);
+    const restored = saved ? messageReview?.restore(saved.details) : null;
+
+    const bonusSuffix =
+      saved?.details?.bonusResponseTier
+        ? ` Bonus: chose the ${saved.details.bonusResponseTier} response.`
+        : "";
+
     setText(
       "latest-status",
-      `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
+      restored?.message
+        ? `${restored.message}${bonusSuffix}`
+        : `Now viewing: ${scenario?.title ?? ""}`,
     );
   }
 
@@ -384,14 +439,14 @@ export async function renderMessageScenarios() {
   const savedResults = await loadSavedScenarioResults();
 
   items.forEach((scenario, index) => {
-    const outcome = savedResults.get(scenario.id);
+    const saved = savedResults.get(scenario.id);
 
-    if (!outcome) {
+    if (!saved) {
       return;
     }
 
-    results.set(scenario.id, outcome);
-    applyResultToInboxItem(index, outcome);
+    results.set(scenario.id, saved);
+    applyResultToInboxItem(index, saved.outcome);
   });
 
   updateTally();

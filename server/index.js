@@ -419,6 +419,36 @@ app.get("/api/auth/me", async (req, res) => {
 // Scenario results for the signed-in account. Both routes scope every
 // query by the session's account id, so a result can only be written
 // to or read from the caller's own account.
+
+app.delete("/api/scenario-results", async (req, res) => {
+  const account = await requireAccount(req, res);
+
+  if (!account) {
+    return;
+  }
+
+  const rawScenarioId = req.query.scenarioId;
+  const scenarioId = Number(rawScenarioId);
+
+  if (!Number.isInteger(scenarioId) || scenarioId <= 0) {
+    const message = "Invalid scenario id.";
+    return res.status(400).json({ error: message, message });
+  }
+
+  try {
+    await pool.query(
+      `DELETE FROM account_scenario_results
+       WHERE account_id = $1 AND scenario_id = $2`,
+      [account.id, scenarioId],
+    );
+
+    return res.status(200).json({ message: "Scenario result cleared.", scenarioId });
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to clear scenario result.";
+    return res.status(500).json({ error: message, message });
+  }
+});
 app.get("/api/scenario-results", async (req, res) => {
   const account = await requireAccount(req, res);
 
@@ -441,7 +471,7 @@ app.get("/api/scenario-results", async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      `SELECT scenario_id AS "scenarioId", outcome,
+      `SELECT scenario_id AS "scenarioId", outcome, details,
               completed_at AS "completedAt"
        FROM account_scenario_results
        WHERE account_id = $1
@@ -458,6 +488,34 @@ app.get("/api/scenario-results", async (req, res) => {
   }
 });
 
+function normalizeResultDetails(value) {
+  const source =
+    value && typeof value === "object" && !Array.isArray(value) ? value : {};
+
+  const verdict =
+    source.verdict === "scam" || source.verdict === "safe"
+      ? source.verdict
+      : null;
+
+  const selectedPartIds = Array.isArray(source.selectedPartIds)
+    ? source.selectedPartIds
+        .filter((id) => typeof id === "string" && id.length > 0)
+        .slice(0, 200)
+    : [];
+
+  const bonusResponseTier =
+    typeof source.bonusResponseTier === "string" &&
+    source.bonusResponseTier.length > 0
+      ? source.bonusResponseTier.slice(0, 50)
+      : null;
+
+  const details = { selectedPartIds, verdict };
+  if (bonusResponseTier) {
+    details.bonusResponseTier = bonusResponseTier;
+  }
+  return details;
+}
+
 app.post("/api/scenario-results", async (req, res) => {
   const account = await requireAccount(req, res);
 
@@ -473,6 +531,7 @@ app.post("/api/scenario-results", async (req, res) => {
       : NaN;
   const outcome = body.outcome;
   const allowedOutcomes = new Set(["complete", "incorrect", "missed"]);
+  const details = normalizeResultDetails(body.details);
 
   if (!Number.isInteger(scenarioId) || scenarioId <= 0) {
     const message = "Invalid scenario id.";
@@ -487,14 +546,15 @@ app.post("/api/scenario-results", async (req, res) => {
     // One row per account/scenario: replaying a scenario replaces the
     // previous result instead of failing on the UNIQUE constraint.
     const { rows } = await pool.query(
-      `INSERT INTO account_scenario_results (account_id, scenario_id, outcome)
-       VALUES ($1, $2, $3)
+      `INSERT INTO account_scenario_results (account_id, scenario_id, outcome, details)
+       VALUES ($1, $2, $3, $4::jsonb)
        ON CONFLICT (account_id, scenario_id)
        DO UPDATE SET outcome = EXCLUDED.outcome,
+                     details = EXCLUDED.details,
                      completed_at = CURRENT_TIMESTAMP
-       RETURNING scenario_id AS "scenarioId", outcome,
+       RETURNING scenario_id AS "scenarioId", outcome, details,
                  completed_at AS "completedAt"`,
-      [account.id, scenarioId, outcome],
+      [account.id, scenarioId, outcome, JSON.stringify(details)],
     );
 
     return res.status(201).json(rows[0]);
