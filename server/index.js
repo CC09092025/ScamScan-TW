@@ -172,6 +172,12 @@ app.get("/", (req, res) => {
   res.send("Server is running.");
 });
 
+// Anything that has not matched a route above is a 404.
+app.use((req, res) => {
+  const message = "Not found.";
+  return res.status(404).json({ error: message, message });
+});
+
 app.listen(5000, () => {
   console.log("Server listening on port 5000");
 });
