@@ -23,4 +23,12 @@ function findPages(dir, pages = {}) {
 
 export default defineConfig({
   build: { rollupOptions: { input: findPages(root) } },
+  server: {
+    // Forward API calls to the Express server while developing with
+    // Vite, so relative fetches like "/api/scenarios" reach the
+    // backend (and its PostgreSQL database) instead of the dev server.
+    proxy: {
+      "/api": `http://localhost:${process.env.PORT || 3000}`,
+    },
+  },
 });

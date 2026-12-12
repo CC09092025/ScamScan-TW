@@ -314,95 +314,45 @@ app.post("/api/scenarios", async (req, res) => {
       ? [rawAttachments.trim()]
       : [];
 
-  let client;
-  try {
-    client = await pool.connect();
-    await client.query("BEGIN");
+  // Category-specific data stored in specific_data. Only email
+  // submissions carry extra fields; the form has no text- or
+  // website-specific fields beyond the shared submission columns.
+  const specificData = {};
+  if (scenarioType === "email") {
+    const replyToAddress = trimmed(body.emailReplyToAddress);
+    specificData.senderName = trimmed(body.emailSenderName);
+    specificData.senderAddress = trimmed(body.emailSenderAddress);
+    specificData.replyToAddress = replyToAddress ? replyToAddress : null;
+    specificData.attachments = attachments;
+    specificData.button = cta;
+  }
 
-    const { rows } = await client.query(
-      `INSERT INTO scenarios
-         (title, description, category, difficulty, completed, is_scam, explanation)
+  // Submissions are stored separately from the published scenarios
+  // until they are approved, so this inserts only into submissions.
+  // A single statement is atomic: no partially inserted records.
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO submissions
+         (name, type, description, body, predicted_difficulty, is_scam, specific_data)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id`,
+       RETURNING id, name, type, description, body, predicted_difficulty,
+         is_scam, submitted_at, status, specific_data`,
       [
         trimmed(body.scenarioName),
-        trimmed(body.description),
         scenarioType,
-        body.difficulty.trim(),
-        false,
+        trimmed(body.description),
+        scenarioBody,
+        trimmed(body.difficulty),
         body.verdict === "scam",
-        // Submissions have no explanation or red flags; the column is
-        // NOT NULL, so store an empty string.
-        "",
+        JSON.stringify(specificData),
       ],
     );
-    const scenarioId = rows[0].id;
 
-    // Category-specific data. The submission form only carries the
-    // fields below, so the remaining columns are left null/empty;
-    // scenario types without a category table store only the shared
-    // scenarios row. The submitted body becomes the main content.
-    if (scenarioType === "email") {
-      await client.query(
-        `INSERT INTO email_scenarios (
-           scenario_id, subject, sender_name, sender_address, timestamp,
-           recipient, greeting, paragraphs, cta, signature_name,
-           signature_company, attachments
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-        [
-          scenarioId,
-          trimmed(body.scenarioName),
-          trimmed(body.emailSenderName),
-          trimmed(body.emailSenderAddress),
-          null,
-          null,
-          null,
-          JSON.stringify([scenarioBody]),
-          cta === null ? null : JSON.stringify(cta),
-          null,
-          null,
-          JSON.stringify(attachments),
-        ],
-      );
-    } else if (scenarioType === "text") {
-      await client.query(
-        "INSERT INTO text_scenarios (scenario_id, sender_name, sender_number, date_label) VALUES ($1, $2, $3, $4)",
-        [scenarioId, trimmed(body.scenarioName), null, null],
-      );
-
-      const { rows: messageRows } = await client.query(
-        "INSERT INTO text_messages (scenario_id, message_key, direction, timestamp) VALUES ($1, $2, $3, $4) RETURNING id",
-        [scenarioId, "m1", "incoming", null],
-      );
-
-      await client.query(
-        "INSERT INTO text_message_sentences (message_id, sentence_order, sentence) VALUES ($1, $2, $3)",
-        [messageRows[0].id, 0, scenarioBody],
-      );
-    } else if (scenarioType === "websites") {
-      await client.query(
-        "INSERT INTO website_scenarios (scenario_id, url, page_title) VALUES ($1, $2, $3)",
-        [scenarioId, "", trimmed(body.scenarioName)],
-      );
-
-      await client.query(
-        "INSERT INTO website_blocks (scenario_id, block_order, block_type, content) VALUES ($1, $2, $3, $4)",
-        [scenarioId, 0, "text", JSON.stringify({ sentences: [scenarioBody] })],
-      );
-    }
-
-    await client.query("COMMIT");
-
-    return res.status(200).json({ ...body, id: scenarioId });
+    return res.status(200).json(rows[0]);
   } catch (error) {
-    if (client) {
-      await client.query("ROLLBACK").catch(() => {});
-    }
     console.error(error);
     const message = "Failed to save scenario.";
     return res.status(500).json({ error: message, message });
-  } finally {
-    if (client) client.release();
   }
 });
 
