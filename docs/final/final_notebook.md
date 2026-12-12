@@ -1650,42 +1650,79 @@ syncAttachmentRows();
 ### 5.3 Remove
 
 ```js
-YOUR ANSWER HERE
+async function deleteSubmission(submission, button) {
+  if (!submission?.id) return;
+  const ok = window.confirm(
+    `Delete "${submission.name ?? "this submission"}"? This cannot be undone.`,
+  );
+  if (!ok) return;
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Deleting…";
+  }
+
+  try {
+    const response = await fetch(
+      `/api/submissions/${encodeURIComponent(submission.id)}`,
+      {
+        method: "DELETE",
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("delete failed");
+    }
+
+    const refreshed = await fetchJson("/api/submissions");
+    renderSubmissions(refreshed.ok ? refreshed.data : [], {
+      onDelete: deleteSubmission,
+    });
+  } catch (error) {
+    console.error(error);
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Delete";
+    }
+    window.alert("Could not delete the submission. Please try again.");
+  }
+}
 ```
 
-- **Why the page checks the status code 204, and what it does if it is something else:** YOUR ANSWER HERE
+- **Why the page checks the status code 204, and what it does if it is something else:** The page checks for a successful HTTP response because response.ok is true for any status in the 200–299 range, including 204 No Content. If the response is anything outside that range, it throws an error, enters the catch block, and displays an alert telling the user the submission could not be deleted.
 
 ### 5.4 Mark (still only in the browser)
 
-- **What happens to a mark after I reload, and why:** YOUR ANSWER HERE
-- **Where this limitation appears in my README, and what the fix would be:** YOUR ANSWER HERE
+- **What happens to a mark after I reload, and why:** Not applicable. My implementation does not use browser-only marks.
+- **Where this limitation appears in my README, and what the fix would be:** Not applicable. This limitation does not apply to my implementation.
 
 ### 5.5 Trace one click through every layer
 
 > Fill in the file and line (or the screenshot name) where each step happens in YOUR project.
 
-| Step | What happens                                                   | Built in  | Where in my project |
-| ---- | -------------------------------------------------------------- | --------- | ------------------- |
-| 1    | The submit event fires and `preventDefault()` stops the reload | 5.3       |                     |
-| 2    | The values are read and checked in the browser                 | 5.1, 5.2  |                     |
-| 3    | `fetch` sends a POST request                                   | 6.2, 10.1 |                     |
-| 4    | The request travels the network (method, path, headers, body)  | 1.1       |                     |
-| 5    | Middleware runs in order: log, then `express.json()`           | 8.2       |                     |
-| 6    | The route handler runs and the server checks the data          | 8.1, 7.3  |                     |
-| 7    | `pool.query` runs an INSERT against PostgreSQL                 | 9.2       |                     |
-| 8    | The database makes the id and returns the row                  | 9.1       |                     |
-| 9    | Express answers 201 with the new row as JSON                   | 8.4       |                     |
-| 10   | The `fetch` Promise resolves and the body is parsed            | 6.2, 6.3  |                     |
-| 11   | The card is built and appears, with no reload                  | 5.2       |                     |
+| Step | What happens                                                   | Built in  | Where in my project                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---- | -------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | The submit event fires and `preventDefault()` stops the reload | 5.3       | submit/index.html — form.addEventListener("submit", async (event) => { ... }) (line ~770) and event.preventDefault(); (line ~771)                                                                                                                                                                                                                                                                     |
+| 2    | The values are read and checked in the browser                 | 5.1, 5.2  | submit/index.html — validate() checks required fields/radio groups/URL format (lines ~679–768), called at line ~776; values are then read from new FormData(form) and normalized (lines ~787–815)                                                                                                                                                                                                     |
+| 3    | `fetch` sends a POST request                                   | 6.2, 10.1 | submit/index.html — fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }) where url is /api/scenarios and method is POST for a new submission (lines ~811–823)                                                                                                                                                                                          |
+| 4    | The request travels the network (method, path, headers, body)  | 1.1       | The browser sends the HTTP request created by that fetch call: POST /api/scenarios with Content-Type: application/json and the JSON body (data). (No source line; this is the network hop between submit/index.html and server/index.js.)                                                                                                                                                             |
+| 5    | Middleware runs in order: log, then `express.json()`           | 8.2       | server/index.js — request logger middleware (lines 164–170, logs on res.finish), express.static(...) (172), express.json() (173), JSON-parse error handler for bad JSON (177–184), then express-session (195–212); after this req.body is populated for the route                                                                                                                                     |
+| 6    | The route handler runs and the server checks the data          | 8.1, 7.3  | server/index.js — app.post("/api/scenarios", ...) (line 890); auth/permission check via requireAccount() (891–904), input validation via normalizeSubmission(req.body) (907–911) which calls validateItem() from js/validateItem.js (816+)                                                                                                                                                            |
+| 7    | `pool.query` runs an INSERT against PostgreSQL                 | 9.2       | server/index.js — pool.query(\INSERT INTO submissions (account_id, name, type, description, body, predicted_difficulty, is_scam, specific_data) VALUES ($1..$8) RETURNING ...`, [...])` (lines 925–943)                                                                                                                                                                                               |
+| 8    | The database makes the id and returns the row                  | 9.1       | PostgreSQL executes that INSERT: submissions.id is SERIAL PRIMARY KEY (defined in schema.sql, submissions table) and the inserted row is returned by RETURNING ... (same query, server/index.js lines 925–935)                                                                                                                                                                                        |
+| 9    | Express answers 201 with the new row as JSON                   | 8.4       | server/index.js — return res.status(200).json(rows[0]); (line 946). (This project returns 200 with the created row JSON; same role as a 201 response.)                                                                                                                                                                                                                                                |
+| 10   | The `fetch` Promise resolves and the body is parsed            | 6.2, 6.3  | submit/index.html — await fetch(...) resolves to response (line 818); the code reads headers and, on error, parses JSON with await response.json().catch(() => null) (lines 828–834). On success it doesn’t need the body (it shows a status message instead).                                                                                                                                        |
+| 11   | The card is built and appears, with no reload                  | 5.2       | submit/index.html — on success (new submission) it resets the form and shows a confirmation message with no page reload: form.reset(); syncTypeFields(); resetAttachments(); status.textContent = "Scenario submitted. Thanks for contributing!"; status.hidden = false; (lines 864–869). (This project shows a status message, not a card; edit mode instead redirects to /account/, lines 857–863.) |
 
 ```text
-(the terminal lines from the server for one add, in order)
+POST /api/scenarios 200
 ```
 
 ### 5.6 Pull Request
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/connect-client: expect about 26)
+There was no *single* branch created for connecting the client to the server, it just happened over feature/database and account/create
 ```
 
 ---
