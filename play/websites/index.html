@@ -10,8 +10,19 @@
     <title>ScamScan | Websites</title>
 
     <script>
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.classList.add("dark");
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
       }
     </script>
   </head>
@@ -191,6 +202,15 @@
               class="btn-inverse rounded-control px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
             >
               Confirm
+            </button>
+
+            <button
+              id="website-restart"
+              type="button"
+              class="btn-secondary rounded-control hidden px-3 py-2 text-sm font-medium transition-colors sm:px-4"
+              hidden
+            >
+              Restart
             </button>
 
             <div

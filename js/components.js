@@ -4,8 +4,8 @@ import {
   BriefcaseBusiness,
   ChartNoAxesCombined,
   CircleExclamationPoint,
-  createIcons,
   Construction,
+  createIcons,
   Gamepad2,
   Grid2x2,
   Info,
@@ -26,6 +26,8 @@ import {
   ThumbsUp,
   TriangleExclamationPoint,
 } from "lucide";
+
+import { refreshAuthNav } from "./auth-nav.js";
 
 const lucideIcons = {
   Apple,
@@ -74,6 +76,7 @@ async function loadComponent(selector, file) {
 
   if (selector === "#header") {
     setActiveNavLink(element);
+    refreshAuthNav();
     document.dispatchEvent(new Event("headerLoaded"));
   }
 }

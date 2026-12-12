@@ -59,6 +59,11 @@ ScamScan is a school project developed as part of a Web Development course. Its 
 | [ESLint](https://eslint.org/)                                                                   | JavaScript linter used to identify potential errors and enforce consistent coding conventions.                 |
 | [ESLint Plugin Perfectionist](https://perfectionist.dev/)                                       | ESLint plugin used to automatically sort imports, object properties, and other code structures alphabetically. |
 
+## DB
+
+Created Dec 12, 2026.
+Expires Jan 11, 2027.
+
 ## Requirements
 
 Before running ScamScan, ensure the following are installed:

@@ -9,8 +9,19 @@
     <title>Submit a Scenario | ScamScan</title>
 
     <script>
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.classList.add("dark");
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
       }
     </script>
   </head>
@@ -30,7 +41,29 @@
           </p>
         </div>
 
-        <form id="scenario-form" class="space-y-6" novalidate>
+        <div
+          id="auth-gate"
+          class="border-border bg-surface rounded-card space-y-3 border p-6"
+          hidden
+        >
+          <p class="text-text font-semibold">Sign in required</p>
+          <p class="text-muted">
+            You need to be signed in to submit a scenario. Your submission will
+            be associated with your account.
+          </p>
+          <a
+            id="auth-gate-login"
+            href="/login/?next=%2Fsubmit%2F"
+            class="btn-primary inline-flex"
+            >Log in to continue</a
+          >
+        </div>
+
+        <p id="auth-gate-loading" class="text-muted text-sm">
+          Checking your account…
+        </p>
+
+        <form id="scenario-form" class="space-y-6" novalidate hidden>
           <!-- Scenario basics -->
           <fieldset
             id="scenario-basics"
@@ -465,6 +498,106 @@
       const addAttachmentButton = document.getElementById("add-attachment");
       const buttonLabel = document.getElementById("buttonLabel");
       const buttonUrl = document.getElementById("buttonUrl");
+      const authGate = document.getElementById("auth-gate");
+      const authGateLoading = document.getElementById("auth-gate-loading");
+      const authGateLogin = document.getElementById("auth-gate-login");
+      const submitButton = form.querySelector('button[type="submit"]');
+      const pageTitle = document.querySelector("main h1");
+      const pageSubtitle = document.querySelector("main h1 + p");
+      const editId = new URLSearchParams(window.location.search).get("edit");
+
+      function setRadio(name, value) {
+        const input = form.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (input) input.checked = true;
+      }
+
+      function prefillSubmission(submission) {
+        form.elements.scenarioName.value = submission.name ?? "";
+        form.elements.scenarioType.value = submission.type ?? "";
+        form.elements.description.value = submission.description ?? "";
+        form.elements.body.value = submission.body ?? "";
+        setRadio("difficulty", submission.predictedDifficulty ?? "");
+        setRadio("verdict", submission.isScam ? "scam" : "legitimate");
+
+        syncTypeFields();
+
+        const data = submission.specificData || {};
+        if ((submission.type ?? "") === "email") {
+          const senderName = document.getElementById("emailSenderName");
+          const senderAddress = document.getElementById("emailSenderAddress");
+          const replyTo = document.getElementById("emailReplyToAddress");
+          if (senderName) senderName.value = data.senderName ?? "";
+          if (senderAddress) senderAddress.value = data.senderAddress ?? "";
+          if (replyTo) replyTo.value = data.replyToAddress ?? "";
+
+          resetAttachments();
+          const names = Array.isArray(data.attachments) ? data.attachments : [];
+          if (names.length > 0) {
+            const first = attachmentList.querySelector(".attachment-name");
+            if (first) first.value = names[0] ?? "";
+            for (let i = 1; i < names.length; i++) {
+              addAttachmentButton.click();
+              const rows = attachmentList.querySelectorAll(".attachment-name");
+              const input = rows[rows.length - 1];
+              if (input) input.value = names[i] ?? "";
+            }
+            syncAttachmentRows();
+          }
+
+          const button = data.button || {};
+          buttonLabel.value = button.label ?? "";
+          buttonUrl.value = button.url ?? "";
+        }
+
+        if (pageTitle) pageTitle.textContent = "Edit scenario";
+        if (pageSubtitle) pageSubtitle.textContent = "Update your pending submission.";
+        if (submitButton) submitButton.textContent = "Save changes";
+      }
+
+      async function loadSubmissionForEdit() {
+        if (!editId) return true;
+        const cancel = form.querySelector('a.btn-secondary[href="/"]');
+        if (cancel) cancel.href = "/account/";
+
+        try {
+          const response = await fetch(`/api/submissions/${encodeURIComponent(editId)}`);
+          const contentType = response.headers.get("content-type") ?? "";
+          if (!response.ok || !contentType.includes("application/json")) {
+            throw new Error("load failed");
+          }
+          const submission = await response.json();
+          prefillSubmission(submission);
+          return true;
+        } catch {
+          formMessage.textContent = "Could not load this submission for editing.";
+          formMessage.hidden = false;
+          form.hidden = true;
+          return false;
+        }
+      }
+
+      async function checkSubmitAuth() {
+        authGateLogin.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+
+        try {
+          const response = await fetch("/api/auth/me");
+          if (response.ok) {
+            authGate.hidden = true;
+            authGateLoading.hidden = true;
+            form.hidden = false;
+            await loadSubmissionForEdit();
+            return;
+          }
+        } catch {
+          // Fall through to the sign-in gate.
+        }
+
+        authGateLoading.hidden = true;
+        authGate.hidden = false;
+        form.hidden = true;
+      }
+
+      checkSubmitAuth();
 
       // Show the details section for the chosen type. Fields in inactive
       // sections are disabled (so FormData/validation ignore them), and
@@ -675,9 +808,15 @@
         delete data.buttonLabel;
         delete data.buttonUrl;
 
+        const isEditing = Boolean(editId);
+        const url = isEditing
+          ? `/api/submissions/${encodeURIComponent(editId)}`
+          : "/api/scenarios";
+        const method = isEditing ? "PUT" : "POST";
+
         try {
-          const response = await fetch("/api/scenarios", {
-            method: "POST",
+          const response = await fetch(url, {
+            method,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),
           });
@@ -687,17 +826,38 @@
           const contentType = response.headers.get("content-type") ?? "";
           if (!response.ok || !contentType.includes("application/json")) {
             const errorData = await response.json().catch(() => null);
+
+            if (response.status === 401) {
+              formMessage.textContent =
+                "You need to be signed in to submit a scenario.";
+              formMessage.hidden = false;
+              authGateLoading.hidden = true;
+              authGate.hidden = false;
+              form.hidden = true;
+              return;
+            }
+
             formMessage.textContent =
               errorData?.error ||
               errorData?.message ||
-              "Could not submit your scenario. Please try again.";
+              (isEditing
+                ? "Could not save your changes. Please try again."
+                : "Could not submit your scenario. Please try again.");
             formMessage.hidden = false;
             return;
           }
         } catch {
-          formMessage.textContent =
-            "Could not submit your scenario. Please check your connection and try again.";
+          formMessage.textContent = isEditing
+            ? "Could not save your changes. Please check your connection and try again."
+            : "Could not submit your scenario. Please check your connection and try again.";
           formMessage.hidden = false;
+          return;
+        }
+
+        if (isEditing) {
+          status.textContent = "Changes saved. Redirecting to your account…";
+          status.hidden = false;
+          window.location.href = "/account/";
           return;
         }
 

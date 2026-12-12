@@ -1291,24 +1291,47 @@ Server listening on port 4000
 - **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/database: expect about 20)
+~/Projects/ScamScan-TW main ≡
+❯ git log v0.3.0..HEAD --oneline | wc -l
+22
 ```
 
 ### 4.9 My first deploy
 
-- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** YOUR ANSWER HERE
-- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** YOUR ANSWER HERE
-- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** YOUR ANSWER HERE
+- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** My production database is hosted on Render PostgreSQL in the US East region. It was created on December 12, 2026, and expires on January 17, 2027.
+- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** My Render web service uses the Internal Database URL to connect to the production database because both services are hosted on Render in the same region. I used the External Database URL from my computer to run schema.sql and seed.sql because my local machine connects to Render over the public internet.
+- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** The Render web service environment variables are DATABASE_URL and PORT. I did not need DATABASE_SSL because the web service connects to the PostgreSQL database using its Internal Database URL, which does not require SSL.
 
 ```text
-(how I ran schema.sql and seed.sql against the production database, and the output of SELECT count(*))
+psql "$DATABASE_URL" -f schema.sql
+psql "$DATABASE_URL" -f seed.sql
+psql "$DATABASE_URL" -c "SELECT COUNT(*) FROM scenarios;"
+count
+-------
+   78
+(1 row)
 ```
 
 ```text
-(curl -i https://MY-LIVE-ADDRESS/items   the status line and the first line of the answer)
+~/Projects/ScamScan-TW main* ≡
+❯ curl -i https://scamscan-tw.onrender.com/api/scenarios?type=email
+HTTP/2 200
+date: Sat, 12 Dec 2026 06:28:24 GMT
+content-type: application/json; charset=utf-8
+etag: W/"ae76-DvQQ9uWhOkhXB2KokAZfKUTBErI"
+rndr-id: 0d20d786-315e-498b
+server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-cache-status: DYNAMIC
+cf-ray: a68aab36ac6caab9-YYZ
+alt-svc: h3=":443"; ma=86400
+
+[{"id":1,"title":"Remote Position Inquiry","description":"A recruiter reaches out about an unusually attractive work-from-home opportunity.","category":"Employment","difficulty":"Easy","completed":false,"isScam":true,"email":{"subject":"Remote Position - $45/hr, No Experience Needed","senderName":"Daniel Hughes","senderAddress":"d.hughes.recruiting@gmail.com","timestamp":"Mon, Nov 3, 2026, 9:14 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["We found your resume online and believe you are an excellent fit for our Payment Processing Assistant position. The role is fully remote, pays $45 per hour, and requires no previous experience.","To get started, we will send you a cheque to purchase equipment from our approved vendor. Deposit it, keep $300 as your first payment, and transfer the remaining amount to the vendor.","Please reply today. We only have two positions remaining, and successful applicants must complete onboarding immediately."],"cta":null,"signatureName":"Daniel Hughes","signatureCompany":"Northbridge Talent Group","attachments":[{"name":"Job_Offer_Details.pdf.exe","size":"212 KB"}]},"redFlags":[{"field":"senderAddress","reason":"The recruiter uses a personal Gmail address rather than a verifiable company domain."},{"field":"paragraph-1","reason":"Unusually high pay without experience or a proper interview is an unrealistic offer."},{"field":"paragraph-2","reason":"The cheque-and-transfer arrangement is a fake cheque scam."},{"field":"paragraph-3","reason":"Artificial scarcity and urgency discourage applicants from investigating."},{"field":"attachment-1","reason":"The .exe extension means this is an executable program disguised as a PDF."}],"explanation":"This is a fake cheque employment scam. The deposited cheque eventually bounces, leaving the victim responsible for the money transferred to the supposed equipment vendor."},{"id":2,"title":"Appointment Reminder","description":"A reminder about an upcoming dental appointment.","category":"Appointments","difficulty":"Easy","completed":false,"isScam":false,"email":{"subject":"Reminder: your appointment on Friday, November 14 at 10:30 AM","senderName":"Lakeview Dental Clinic","senderAddress":"reminders@lakeviewdental.com","timestamp":"Tue, Nov 4, 2026, 9:00 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["This is a friendly reminder that your routine cleaning is scheduled for Friday, November 14 at 10:30 AM at Lakeview Dental Clinic.","If you need to reschedule, please call our front desk using the telephone number listed on our website or your previous visit summary. No payment or personal information is required ahead of time."],"cta":null,"signatureName":"Front Desk","signatureCompany":"Lakeview Dental Clinic","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The appointment matches an existing booking, the sender uses the clinic's domain, and the email provides a safe way to contact the clinic without requesting sensitive information."},{"id":3,"title":"Private Investment Group Invitation","description":"An unsolicited invitation to join an exclusive investment opportunity.","category":"Finance","difficulty":"Easy","completed":false,"isScam":true,"email":{"subject":"Exclusive Opportunity: 40% Monthly Returns","senderName":"Alex Rivera","senderAddress":"alex@quantumyield-capital.biz","timestamp":"Wed, Nov 5, 2026, 2:47 PM","recipient":"robert.miller@example.com","greeting":"Dear Robert,","paragraphs":["You have been personally selected to join our private investment group. Our members consistently receive guaranteed monthly returns of 40%, with absolutely no risk to their original investment.","Membership closes at midnight tonight. To reserve your position, simply deposit $1,000 in cryptocurrency through our secure portal.","Please do not share this opportunity with others. Our investment strategy depends on maintaining exclusivity."],"cta":{"url":"https://quantumyield-capital.biz/join","label":"Reserve My Position"},"signatureName":"Alex Rivera","signatureCompany":"Quantum Yield Capital","attachments":[]},"redFlags":[{"field":"paragraph-1","reason":"Guaranteed high investment returns with no risk are not realistic."},{"field":"paragraph-2","reason":"The short deadline and cryptocurrency deposit pressure the recipient into an irreversible transaction."},{"field":"paragraph-3","reason":"Discouraging outside discussion prevents potential victims from seeking independent advice."}],"explanation":"This is an investment fraud attempt. The sender uses unrealistic financial promises, artificial exclusivity and cryptocurrency payments to obtain money from victims."},{"id":4,"title":"Account Security Alert","description":"A streaming service claims that your account has been compromised.","category":"Account Security","difficulty":"Easy","completed":false,"isScam":true,"email":{"subject":"ACTION REQUIRED: Your account will be deleted","senderName":"Streamline Account Support","senderAddress":"no-reply@streamline-account-verify.com","timestamp":"Thu, Nov 6, 2026, 11:05 PM","recipient":"robert.miller@example.com","greeting":"Dear Valued Customer,","paragraphs":["Our security systems detected unusual activity on your Streamline account. As a precaution, your account has been temporarily suspended.","To restore access, you must confirm your email address, password and payment information within 24 hours. Failure to complete verification will result in permanent account deletion."],"cta":{"url":"http://streamline-account-verify.com/login","label":"Verify My Account"},"signatureName":"Account Security Team","signatureCompany":"Streamline","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The domain imitates the service's name but is not its actual domain."},{"field":"greeting","reason":"The generic greeting is inconsistent with an account-specific security notification."},{"field":"paragraph-2","reason":"Legitimate services should not ask users to disclose their existing passwords through an email verification process."},{"field":"cta","reason":"The link uses an unofficial domain and an unencrypted HTTP connection."}],"explanation":"This is a credential phishing attempt. The sender creates fear of losing account access to encourage the recipient to enter their login and payment information on a fraudulent website."},{"id":5,"title":"Order Confirmation","description":"A confirmation for a recent online purchase.","category":"Shopping","difficulty":"Easy","completed":false,"isScam":false,"email":{"subject":"Your Hearthside Goods order #48213 is confirmed","senderName":"Hearthside Goods","senderAddress":"orders@hearthsidegoods.com","timestamp":"Fri, Nov 7, 2026, 4:02 PM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Thank you for your order. We have received payment for one Ceramic Pour-Over Set. Your order is being prepared, and tracking information will be provided once it ships.","Your receipt is attached for your records. If you have any questions, contact our customer support team using the contact information on our website."],"cta":null,"signatureName":"Customer Care","signatureCompany":"Hearthside Goods","attachments":[{"name":"Receipt-48213.pdf","size":"86 KB"}]},"redFlags":[],"explanation":"This is legitimate. The purchase matches an order the recipient actually placed, the sender uses the retailer's domain, and the attachment is an expected receipt rather than an unsolicited executable."},{"id":6,"title":"Storage Almost Full","description":"A cloud storage provider warns that your files are about to be deleted.","category":"Cloud Storage","difficulty":"Easy","completed":false,"isScam":true,"email":{"subject":"Your photos will be permanently deleted","senderName":"CloudNest Team","senderAddress":"storage-alert@cloudnest-support.co","timestamp":"Sat, Nov 8, 2026, 6:20 PM","recipient":"robert.miller@example.com","greeting":"Hi there,","paragraphs":["Your cloud storage is currently at 100% capacity. Unless you upgrade immediately, your photos and videos will be permanently deleted within 12 hours.","Protect your memories for just $0.99. Update your billing information using the link below to prevent permanent data loss."],"cta":{"url":"https://cloudnest-support.co/upgrade","label":"Protect My Files"},"signatureName":"The CloudNest Team","signatureCompany":"CloudNest","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender uses a separate support domain rather than the service's established domain."},{"field":"paragraph-1","reason":"The immediate threat of deleting all personal files is an extreme pressure tactic."},{"field":"paragraph-2","reason":"The unusually small payment is used to make entering payment details seem harmless."}],"explanation":"This is a storage subscription phishing scam. The sender exploits the fear of losing personal files to obtain payment information. Storage usage should be checked directly through the official application."},{"id":7,"title":"Prize Notification","description":"An unexpected notification claiming you won a gift card.","category":"Rewards","difficulty":"Easy","completed":false,"isScam":true,"email":{"subject":"Congratulations! You've Won a $500 Gift Card","senderName":"Rewards Department","senderAddress":"rewards@shopper-prize-center.top","timestamp":"Sun, Nov 9, 2026, 12:12 PM","recipient":"robert.miller@example.com","greeting":"Dear Winner,","paragraphs":["You have been randomly selected as the winner of our monthly shopper appreciation draw. Your prize is a $500 gift card.","To receive your reward, a $4.99 shipping and processing fee must be paid. Enter your card details using the link below before the offer expires tomorrow."],"cta":{"url":"https://shopper-prize-center.top/claim","label":"Claim My Prize"},"signatureName":"Prize Department","signatureCompany":"Shopper Rewards Center","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender's domain does not correspond to a recognisable retailer or established rewards program."},{"field":"greeting","reason":"The generic greeting suggests an unsolicited mass message."},{"field":"paragraph-1","reason":"The recipient has no record of entering the supposed draw."},{"field":"paragraph-2","reason":"A legitimate prize should not require payment card information to cover an unexpected processing fee."}],"explanation":"This is an advance-fee prize scam. The promised gift card is bait to collect payment information, and the deadline encourages the recipient to act without checking the offer."},{"id":8,"title":"Library Notice","description":"A notification about borrowed library materials.","category":"Community","difficulty":"Easy","completed":false,"isScam":false,"email":{"subject":"Items due soon: 2 items due Friday, November 14","senderName":"Greenfield Public Library","senderAddress":"notices@greenfieldlibrary.org","timestamp":"Mon, Nov 10, 2026, 8:00 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["The following items on your library account are due Friday, November 14: The Overstory by Richard Powers and Piano Tuning Basics.","You can renew either item by signing in to your library account through our website or by visiting any branch. Thank you for supporting your local library."],"cta":null,"signatureName":"Circulation Desk","signatureCompany":"Greenfield Public Library","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The email references specific materials currently borrowed by the recipient and directs them to access their account independently without requesting payment or credentials."},{"id":9,"title":"Delivery Notification","description":"A courier reports an unsuccessful delivery attempt.","category":"Shipping","difficulty":"Easy","completed":false,"isScam":false,"email":{"subject":"Delivery attempt unsuccessful - collection available","senderName":"Maple Post","senderAddress":"delivery@maplepost.ca","timestamp":"Tue, Nov 11, 2026, 10:41 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Our driver attempted to deliver parcel MP4829017 today but could not complete the delivery. Your parcel is now available for collection at the Maple Post office on Riverside Drive.","Please bring government-issued identification and your tracking number when collecting the parcel. There is no outstanding delivery fee. You can also review the delivery status by entering your tracking number on our official website."],"cta":null,"signatureName":"Delivery Support","signatureCompany":"Maple Post","attachments":[]},"redFlags":[],"explanation":"This is legitimate. Although delivery failures are commonly used in phishing attacks, this message includes a specific tracking number, a verifiable collection location and no suspicious payment request or embedded link."},{"id":10,"title":"Bookstore Newsletter","description":"A promotional newsletter from a bookstore.","category":"Shopping","difficulty":"Easy","completed":false,"isScam":false,"email":{"subject":"Fall reading picks from the Birchwood Books team","senderName":"Birchwood Books","senderAddress":"newsletter@birchwoodbooks.com","timestamp":"Wed, Nov 12, 2026, 7:30 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Our staff picks for cooler evenings have arrived. This week's recommendations include cozy mysteries, contemporary fiction and a new collection of short stories.","Browse the full collection on our website or visit us in store. You are receiving this message because you subscribed to our newsletter. You can unsubscribe at any time using the link at the bottom of this email."],"cta":{"url":"https://birchwoodbooks.com/staff-picks","label":"Explore Staff Picks"},"signatureName":"The Birchwood Team","signatureCompany":"Birchwood Books","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The recipient subscribed to the newsletter, the sender and destination use the retailer's domain, and the message provides a normal unsubscribe option without requesting sensitive information."},{"id":11,"title":"Parking Notice","description":"An email claiming that a parking violation requires immediate payment.","category":"Payments","difficulty":"Medium","completed":false,"isScam":true,"email":{"subject":"Final Notice: Unpaid Parking Violation","senderName":"Municipal Parking Services","senderAddress":"billing@cityparking-payments.net","timestamp":"Thu, Nov 13, 2026, 7:32 AM","recipient":"robert.miller@example.com","greeting":"Notice to vehicle owner,","paragraphs":["Our records indicate an outstanding parking violation of $65.00 associated with your vehicle. Payment must be received within 24 hours to avoid an additional administrative penalty.","For convenience, you can scan the attached QR code to access the municipal payment portal. Accepted payment methods include Visa, Mastercard and Interac."],"cta":null,"signatureName":"Violations Department","signatureCompany":"City Parking Services","attachments":[{"name":"parking-payment-portal.png","size":"48 KB"}]},"redFlags":[{"field":"senderAddress","reason":"The domain does not match the municipality's official government domain."},{"field":"paragraph-1","reason":"The message provides no ticket number, vehicle registration or location to verify the alleged violation."},{"field":"paragraph-2","reason":"The QR code conceals the destination until scanned, making it harder to inspect the payment website."}],"explanation":"This is a QR code phishing attack, also known as quishing. The message imitates a municipal payment notice but provides insufficient information to establish that a real violation exists."},{"id":12,"title":"Tax Refund Notice","description":"A notification claiming that a tax refund is waiting to be deposited.","category":"Government","difficulty":"Medium","completed":false,"isScam":true,"email":{"subject":"Notice of assessment: refund available","senderName":"Canada Revenue Agency","senderAddress":"notifications@cra-refund-services.ca","timestamp":"Fri, Nov 14, 2026, 1:18 PM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["A review of your recent tax filing indicates that a refund of $1,284.50 may be available. Your assessment has been processed, and a payment is awaiting confirmation.","To avoid delays, please confirm your banking information through the secure refund portal. Refund requests not completed within seven days will require a new application."],"cta":{"url":"https://cra-refund-services.ca/portal","label":"Review Refund Details"},"signatureName":"Individual Tax Services","signatureCompany":"Canada Revenue Agency","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The domain imitates the CRA but does not use its official cra-arc.gc.ca domain."},{"field":"paragraph-1","reason":"The message creates the impression of a real assessment without providing a verifiable notice or reference number."},{"field":"paragraph-2","reason":"The recipient is directed to disclose banking information through an unofficial website."}],"explanation":"This is a government impersonation scam. The use of the recipient's name and formal tax terminology makes the message convincing, but the sender's domain and banking request expose the fraud."},{"id":13,"title":"Membership Billing Issue","description":"A streaming service reports a problem processing a membership payment.","category":"Account Security","difficulty":"Medium","completed":false,"isScam":false,"email":{"subject":"We couldn't process your Streamline membership payment","senderName":"Streamline Billing","senderAddress":"billing@streamline.com","timestamp":"Sat, Nov 15, 2026, 9:48 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["We were unable to process your monthly membership payment of $16.99 on November 15. Your membership remains active, but another payment attempt will be made on November 17.","If your payment information has changed, you can update it through the Billing section of your Streamline account. If your details are still correct, no action is necessary."],"cta":{"url":"https://streamline.com/account/billing","label":"Manage My Membership"},"signatureName":"Billing Support","signatureCompany":"Streamline","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The email contains a payment issue and a link, both of which can appear in phishing attempts. However, the sender and destination use the official domain, the amount matches the existing subscription, and the message does not threaten immediate account termination."},{"id":14,"title":"Shipping Update","description":"A retailer provides tracking information for a recent purchase.","category":"Shipping","difficulty":"Medium","completed":false,"isScam":false,"email":{"subject":"Your Hearthside Goods order #48213 has shipped","senderName":"Hearthside Goods","senderAddress":"orders@hearthsidegoods.com","timestamp":"Sun, Nov 16, 2026, 11:20 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Good news: your Ceramic Pour-Over Set has shipped. Your Maple Post tracking number is MP882103, and delivery is currently estimated between November 19 and November 21.","You can follow the parcel using the tracking number on Maple Post's official website. Your order history is also available by signing in to your Hearthside Goods account."],"cta":{"url":"https://hearthsidegoods.com/account/orders/48213","label":"View Your Order"},"signatureName":"Customer Care","signatureCompany":"Hearthside Goods","attachments":[]},"redFlags":[],"explanation":"This is legitimate. It contains specific details that match a previous purchase, provides a plausible tracking number and uses the retailer's genuine domain. A link in a shipping notification is not inherently suspicious."},{"id":15,"title":"Password Reset Request","description":"A bookstore sends a password reset notification.","category":"Account Security","difficulty":"Medium","completed":false,"isScam":false,"email":{"subject":"Reset your Birchwood Books password","senderName":"Birchwood Books Security","senderAddress":"security@birchwoodbooks.com","timestamp":"Mon, Nov 17, 2026, 3:36 PM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["We received a request to reset the password associated with your Birchwood Books account. If you initiated this request, use the button below to choose a new password. The reset link expires in 60 minutes.","If you did not request a password reset, you can safely ignore this email. Your existing password will remain unchanged."],"cta":{"url":"https://birchwoodbooks.com/account/reset?token=8f3a91c2","label":"Reset Password"},"signatureName":"Account Support","signatureCompany":"Birchwood Books","attachments":[]},"redFlags":[],"explanation":"This is legitimate, assuming the recipient initiated the reset. The temporary link is a normal security measure, the destination uses the official domain, and the email does not request the existing password."},{"id":16,"title":"Credit Union Security Review","description":"A credit union requests confirmation following suspicious account activity.","category":"Banking","difficulty":"Medium","completed":false,"isScam":true,"email":{"subject":"A security review is required for your account","senderName":"Maple Credit Union Security","senderAddress":"security@maplecu-secure-login.net","timestamp":"Tue, Nov 18, 2026, 8:55 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Our fraud monitoring system identified several unsuccessful sign-in attempts associated with your online banking profile. As a precaution, certain online banking functions have been temporarily restricted.","To restore full access, please complete an identity review using the secure portal below. You will be asked to confirm your member number, debit card information and selected security details.","If you have already completed a review, you may disregard this notification."],"cta":{"url":"https://maplecu-secure-login.net/identity","label":"Complete Security Review"},"signatureName":"Member Security Department","signatureCompany":"Maple Credit Union","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender's domain imitates the credit union but is not its official maplecu.ca domain."},{"field":"paragraph-2","reason":"The message directs the recipient to provide sensitive banking information through an unofficial portal."},{"field":"cta","reason":"The destination domain does not match the financial institution's actual website."}],"explanation":"This is a bank impersonation phishing email. Unlike more obvious examples, it avoids extreme threats and uses plausible security language. The decisive clue is the unofficial domain and the request for sensitive banking information."},{"id":17,"title":"Quick Request From a Manager","description":"An employee receives an unusual request from someone claiming to be their manager.","category":"Workplace","difficulty":"Medium","completed":false,"isScam":true,"email":{"subject":"Quick favour before the afternoon meeting","senderName":"Karen Whitfield","senderAddress":"karen.whitfield.work@gmail.com","timestamp":"Wed, Nov 19, 2026, 10:03 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["I'm tied up in meetings this morning and could use your help with something before the afternoon client presentation.","We need five $100 gift cards for a few of our partners. Could you pick them up and email me the redemption codes? I'll arrange reimbursement through payroll.","It's a small surprise for the team, so please don't mention it in the group chat just yet."],"cta":null,"signatureName":"Karen Whitfield","signatureCompany":"Brightwater Logistics","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender uses a personal Gmail account instead of the employer's established email domain."},{"field":"paragraph-2","reason":"Requesting gift card redemption codes is a common executive impersonation tactic."},{"field":"paragraph-3","reason":"The request for secrecy discourages the employee from independently confirming the instructions."}],"explanation":"This is an executive impersonation scam. The message uses a believable workplace situation and a familiar manager's name, but the unusual payment method and personal email address are warning signs."},{"id":18,"title":"Electricity Bill Available","description":"A utility provider notifies you that a new bill is available.","category":"Utilities","difficulty":"Medium","completed":false,"isScam":false,"email":{"subject":"Your November electricity bill is ready","senderName":"Northern Hydro Billing","senderAddress":"billing@northernhydro.ca","timestamp":"Thu, Nov 20, 2026, 6:00 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Your electricity bill for the period ending October 31 is now available. The balance on your account ending in 4471 is $138.22, payable by December 5.","You can review the full statement and payment options by signing in to your Northern Hydro account through our official website. No payment information is required through this email."],"cta":null,"signatureName":"Customer Billing","signatureCompany":"Northern Hydro","attachments":[]},"redFlags":[],"explanation":"This is legitimate. It contains specific billing information, including a partial account number and a reasonable due date. It directs the recipient to the official website rather than requesting payment through the email."},{"id":19,"title":"Subscription Renewal Invoice","description":"An unexpected invoice claims that a software subscription has renewed.","category":"Payments","difficulty":"Medium","completed":false,"isScam":true,"email":{"subject":"Invoice 20931 - PC Guardian Plus renewal","senderName":"PC Guardian Billing","senderAddress":"billing@pcguardian-services.com","timestamp":"Fri, Nov 21, 2026, 2:15 PM","recipient":"robert.miller@example.com","greeting":"Dear Robert Miller,","paragraphs":["Thank you for continuing your PC Guardian Plus subscription. Your annual renewal of $349.99 CAD has been processed successfully.","A copy of your invoice is attached. If you believe this charge was made in error, please contact our billing department at 1-888-555-0142 and provide your invoice number for assistance."],"cta":null,"signatureName":"Billing Support","signatureCompany":"PC Guardian Services","attachments":[{"name":"Invoice_20931.pdf","size":"94 KB"}]},"redFlags":[{"field":"paragraph-1","reason":"The recipient has no record of purchasing or subscribing to PC Guardian Plus."},{"field":"paragraph-2","reason":"The unexpected invoice encourages the recipient to call a number controlled by the scammer rather than verify the charge independently."},{"field":"senderAddress","reason":"The sender's domain does not correspond to a service the recipient recognises or has subscribed to."}],"explanation":"This is a callback scam. The email deliberately avoids suspicious links and instead encourages the recipient to call a fraudulent support number. The unexpected charge is intended to create anxiety and start a conversation with the scammer."},{"id":20,"title":"Interview Invitation","description":"A company responds to a previously submitted job application.","category":"Employment","difficulty":"Medium","completed":false,"isScam":false,"email":{"subject":"Interview invitation: Junior Developer, Northbridge Software","senderName":"Priya Nair","senderAddress":"priya.nair@northbridgesoftware.com","timestamp":"Sat, Nov 22, 2026, 9:25 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["Thank you for applying for the Junior Developer position at Northbridge Software. We reviewed your application and would like to invite you to a 30-minute video interview with our engineering team.","Please select an available time through our recruitment scheduling page. Interviews are currently being arranged between November 24 and November 28.","There is no need to provide additional personal documents before the interview. We look forward to speaking with you."],"cta":{"url":"https://northbridgesoftware.com/careers/schedule","label":"Choose an Interview Time"},"signatureName":"Priya Nair","signatureCompany":"Northbridge Software, Talent Acquisition","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The recipient previously applied for the position, the sender and scheduling page use the company's domain, and the requested action is consistent with a normal recruitment process."},{"id":21,"title":"Declined Purchase Alert","description":"A credit union reports a suspicious card transaction.","category":"Banking","difficulty":"Hard","completed":false,"isScam":false,"email":{"subject":"Urgent: Was this purchase yours? $842.17 declined","senderName":"Maple Credit Union Fraud Prevention","senderAddress":"alerts@maplecu.ca","timestamp":"Sun, Nov 23, 2026, 8:20 AM","recipient":"robert.miller@example.com","greeting":"Hello Robert,","paragraphs":["We declined a card purchase of $842.17 at Tech Depot Online on November 23 at 8:12 AM because it differed from your usual transaction activity. Your card ending in 3308 remains active.","If you recognise this purchase, no further action is necessary. If you do not recognise it, contact us using the telephone number printed on the back of your card. Do not reply with your PIN, full card number or online banking password."],"cta":null,"signatureName":"Fraud Prevention Team","signatureCompany":"Maple Credit Union","attachments":[]},"redFlags":[],"explanation":"This is legitimate despite its urgent subject line and unexpected security warning. The sender uses the credit union's domain, provides specific transaction information and directs the recipient to a trusted contact method. Urgency alone does not make an email fraudulent."},{"id":22,"title":"Shared Document","description":"A colleague supposedly shares a document through a workplace collaboration service.","category":"Workplace","difficulty":"Hard","completed":false,"isScam":true,"email":{"subject":"Marcus Lee shared Q4 Budget Review with you","senderName":"Marcus Lee via DocuVault","senderAddress":"no-reply@docuvault-share.com","timestamp":"Mon, Nov 24, 2026, 1:42 PM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["Marcus Lee has shared a document with you: Q4 Budget Review.xlsx.","You have been granted permission to view and comment on the document. Open it using the button below and sign in with your usual work account if prompted.","The document will remain available to invited collaborators until the end of the review period."],"cta":{"url":"https://docuvault-share.com/view/q4-budget","label":"Open Shared Document"},"signatureName":"Document Sharing","signatureCompany":"DocuVault","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender uses docuvault-share.com rather than the collaboration service's established docuvault.com domain."},{"field":"cta","reason":"The destination is a lookalike domain designed to capture workplace login credentials."}],"explanation":"This is a credential phishing attack disguised as an ordinary document-sharing notification. The colleague's name, realistic document title and professional wording make it convincing. The subtle but decisive clue is the altered domain."},{"id":23,"title":"New Sign-In Notification","description":"A streaming service notifies you about a recent account sign-in.","category":"Account Security","difficulty":"Hard","completed":false,"isScam":false,"email":{"subject":"New sign-in to your Streamline account","senderName":"Streamline Security","senderAddress":"no-reply@streamline.com","timestamp":"Tue, Nov 25, 2026, 7:44 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["A new sign-in to your Streamline account was detected on November 25 at 7:41 AM. The session originated from a Windows device near Ottawa, Ontario.","If this was you, no further action is required. If you do not recognise this activity, open the Security section in your account settings to review active sessions and update your password if necessary.","For your protection, we will never request your password or verification codes by email."],"cta":{"url":"https://streamline.com/account/security","label":"Review Account Security"},"signatureName":"Account Security Team","signatureCompany":"Streamline","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The security warning may initially look suspicious, but the sender and destination use the official domain, the email provides contextual sign-in details and the recipient is directed to review settings rather than disclose credentials."},{"id":24,"title":"Invoice Payment Details Updated","description":"A supplier sends revised banking information for an outstanding invoice.","category":"Payments","difficulty":"Hard","completed":false,"isScam":true,"email":{"subject":"RE: Invoice 7741 - updated payment information","senderName":"Dana Kessler","senderAddress":"dana@kesslerprlnt.com","timestamp":"Wed, Nov 26, 2026, 11:10 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["Thanks for confirming receipt of invoice 7741 for $4,860.00. I wanted to let you know that our accounting department has recently changed banks.","Please use the revised payment instructions in the attached document when processing the outstanding invoice. We would appreciate payment by Friday to keep your order on schedule.","Everything else on the invoice remains unchanged. Let me know if you need another copy."],"cta":null,"signatureName":"Dana Kessler","signatureCompany":"Kessler Print & Co.","attachments":[{"name":"Revised_Payment_Instructions.pdf","size":"61 KB"}]},"redFlags":[{"field":"senderAddress","reason":"The domain uses kesslerprlnt.com, substituting an l for the i in the supplier's actual kesslerprint.com domain."},{"field":"paragraph-1","reason":"The change in banking arrangements is a high-risk request that must be independently verified."},{"field":"paragraph-2","reason":"The request to redirect an existing payment to new banking details creates a business email compromise opportunity."}],"explanation":"This is a business email compromise scam. It relies on a nearly identical sender domain, an existing invoice and an ordinary business conversation. The recipient should independently verify any banking changes using a previously established telephone number."},{"id":25,"title":"Membership Renewal Notice","description":"A streaming service provides an upcoming subscription renewal reminder.","category":"Payments","difficulty":"Hard","completed":false,"isScam":false,"email":{"subject":"Your Streamline membership renews in 3 days","senderName":"Streamline Billing","senderAddress":"billing@streamline.com","timestamp":"Thu, Nov 27, 2026, 5:30 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["Your annual Streamline membership is scheduled to renew on November 30 for $179.00 CAD. The payment will be processed using the card ending in 3308.","No action is required to continue your membership. If you wish to change your plan or disable automatic renewal, visit the Membership section of your account settings.","This is a routine renewal reminder. Your current subscription remains active until the renewal date."],"cta":{"url":"https://streamline.com/account/membership","label":"Manage Membership"},"signatureName":"Billing Team","signatureCompany":"Streamline","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The email contains a payment amount, an upcoming deadline and a management link, all of which can appear in fraudulent messages. However, the subscription matches an existing account, the sender and destination are authentic, and the recipient is not pressured into providing new payment information."},{"id":26,"title":"Parcel Out for Delivery","description":"A courier sends an apparently routine delivery update with a small outstanding fee.","category":"Shipping","difficulty":"Hard","completed":false,"isScam":true,"email":{"subject":"Your Northline Express parcel is out for delivery","senderName":"Northline Express","senderAddress":"updates@northlineexpress.com","timestamp":"Fri, Nov 28, 2026, 8:12 AM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["Your parcel, tracking number NX882103, is scheduled for delivery today. Our driver will attempt delivery at the address provided by the sender.","A handling fee of $1.49 remains outstanding. To avoid a delay, please confirm your delivery preferences and settle the balance through the tracking portal below.","Once payment is confirmed, your delivery status will update automatically."],"cta":{"url":"https://northlineexpress.com.parcel-status.net/NX882103","label":"View Parcel: northlineexpress.com/track/NX882103"},"signatureName":"Delivery Operations","signatureCompany":"Northline Express","attachments":[]},"redFlags":[{"field":"paragraph-2","reason":"The unexpected handling fee is inconsistent with the recipient's original shipping arrangement and is being used to obtain payment information."},{"field":"cta","reason":"The displayed link suggests an official Northline Express address, but the actual destination belongs to parcel-status.net."}],"explanation":"This is a delivery phishing scam. The sender uses a plausible tracking number, a professional message and a very small fee. The subtle clue is that the actual URL belongs to a different domain despite displaying the courier's name."},{"id":27,"title":"Payroll System Update","description":"An employer's HR department announces a change to its payroll portal.","category":"Workplace","difficulty":"Hard","completed":false,"isScam":false,"email":{"subject":"Payroll portal update: employee action required","senderName":"Brightwater Human Resources","senderAddress":"hr@brightwaterlogistics.com","timestamp":"Sat, Nov 29, 2026, 4:50 PM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["We are completing the annual transition to our updated payroll system. Employees will be asked to review their existing direct deposit information before the next payroll cycle.","Please sign in through the employee intranet and review your information by Wednesday, December 3. You will not need to re-enter your banking details unless you have made a change to your account.","If you have already completed this review, no further action is necessary. Employees who need assistance can contact HR through the internal support directory."],"cta":{"url":"https://brightwaterlogistics.com/employee-portal","label":"Open Employee Intranet"},"signatureName":"Human Resources","signatureCompany":"Brightwater Logistics","attachments":[]},"redFlags":[],"explanation":"This is legitimate. Payroll-related emails are sensitive and deserve scrutiny, but this notice comes from the employer's actual domain and directs employees to the established intranet rather than asking them to submit credentials or banking information through an unfamiliar form."},{"id":28,"title":"Government Account Notification","description":"A federal agency notifies you that a new document is available in your online account.","category":"Government","difficulty":"Hard","completed":false,"isScam":false,"email":{"subject":"You have new mail in your CRA My Account","senderName":"Canada Revenue Agency","senderAddress":"notifications@cra-arc.gc.ca","timestamp":"Sun, Nov 30, 2026, 10:05 AM","recipient":"robert.miller@example.com","greeting":"Hello,","paragraphs":["A new document has been added to your CRA My Account. This notification does not include details about your tax situation.","To review the document, sign in through the official Government of Canada website and access your account directly. We will not ask you to provide personal or banking information in response to this notification.","You may retain this email for your records. No reply is necessary."],"cta":null,"signatureName":"Notifications","signatureCompany":"Canada Revenue Agency","attachments":[]},"redFlags":[],"explanation":"This is legitimate. The generic greeting and lack of personal details might initially appear suspicious, but they are appropriate for a privacy-conscious government notification. The sender uses the official government domain and does not include a potentially misleading login link."},{"id":29,"title":"Money Transfer Notification","description":"An email claims that someone familiar has sent you money through Interac.","category":"Payments","difficulty":"Hard","completed":false,"isScam":true,"email":{"subject":"Mia Chen sent you $250.00","senderName":"Interac e-Transfer","senderAddress":"notify@interac-etransfer.ca","timestamp":"Mon, Dec 1, 2026, 6:18 PM","recipient":"robert.miller@example.com","greeting":"Hi Robert,","paragraphs":["Mia Chen has sent you $250.00 CAD. Message from sender: For the concert tickets, thanks again!","Automatic deposit is not enabled for this email address. Select your financial institution below to accept the transfer. The transfer will remain available for 30 days.","If you have questions about this transaction, please contact your financial institution."],"cta":{"url":"https://interac-etransfer.ca.deposit-confirmation.com/accept/9QX2","label":"Accept e-Transfer"},"signatureName":"Interac e-Transfer","signatureCompany":"Interac","attachments":[]},"redFlags":[{"field":"senderAddress","reason":"The sender address uses a lookalike domain rather than Interac's official domain."},{"field":"paragraph-1","reason":"A familiar name and believable payment description do not establish that the transfer is genuine."},{"field":"cta","reason":"The actual destination is deposit-confirmation.com, not Interac's website. The extra domain wording disguises the destination."}],"explanation":"This is a fraudulent e-transfer notification. It uses a plausible sender, a realistic amount and a personal message to create familiarity. The real destination URL reveals that the recipient is being sent to an imitation banking page. Incoming transfers should be verified through the financial institution directly."},{"id":30,"title":"Updated Supplier Payment Instructions","description":"A regular supplier sends a routine invoice reminder containing revised banking information.","category":"Payments","difficulty":"Hard","completed":false,"isScam":true,"email":{"subject":"RE: Invoice 7741 - payment before month end","senderName":"Dana Kessler","senderAddress":"dana@kesslerprint.com","timestamp":"Tue, Dec 2, 2026, 9:10 AM","recipient":"robert.miller@example.com","greeting":"Good morning Robert,","paragraphs":["I wanted to follow up on invoice 7741 for $4,860.00, which is currently scheduled for payment this week. Our accounting team has recently consolidated its banking arrangements, so we have updated the account used for incoming transfers.","The revised payment information is included in the attached document. The invoice amount, reference number and payment deadline remain unchanged.","Please let me know once the transfer has been arranged so I can update our accounts receivable records. Thank you for your continued business."],"cta":null,"signatureName":"Dana Kessler","signatureCompany":"Kessler Print & Co.","attachments":[{"name":"Kessler_Updated_Remittance_Details.pdf","size":"72 KB"}]},"redFlags":[{"field":"paragraph-1","reason":"The supplier is requesting a change to established banking arrangements through email. Even when the sender address is correct, this type of request requires independent verification."},{"field":"paragraph-2","reason":"The revised payment instructions are supplied as an attachment rather than being independently confirmed through an established business contact."},{"field":"senderAddress","reason":"The sender address appears authentic, which makes the request more convincing. However, the sending account or email thread could have been compromised."}],"explanation":"This is a business email compromise scam involving a potentially compromised supplier account. Unlike the earlier invoice scam, the sender address is correct and the message follows an established conversation. The only meaningful warning is the unexpected change in banking instructions. This scenario tests whether the recipient understands that even a genuine sender address does not make a high-risk financial request trustworthy."}]⏎
 ```
 
-- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** YOUR ANSWER HERE
+- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** The initial startup check failed because package.json did not contain a "start" script. I discovered this when running npm start locally, which returned a "Missing script: start" error. The fix was to add "start": "node server/index.js" to package.json while preserving the existing scripts.
 
 ---
 
@@ -1317,66 +1340,389 @@ Server listening on port 4000
 ### 5.1 Load from the server
 
 ```js
-YOUR ANSWER HERE
+function getScenarioType() {
+  const match = window.location.pathname.match(/\/play\/([^/]+)/);
+
+  if (!match?.[1]) {
+    throw new Error("Unable to determine scenario type from the page URL.");
+  }
+
+  return match[1];
+}
+
+export async function loadScenarioData(type = getScenarioType()) {
+  try {
+    const url = `/api/scenarios?type=${encodeURIComponent(type)}`;
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    // A missing API route can come back as an HTML fallback page (HTTP 200),
+    // which would otherwise fail as a cryptic JSON.parse error.
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      throw new Error(
+        `Expected JSON from ${url} but received ${contentType || "an unknown content type"}. Is the API available?`,
+      );
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Failed to load scenario data: ${error.message}`, {
+      cause: error,
+    });
+  }
+}
 ```
 
-- **The request the Network panel now shows (method, path, status, type):** YOUR ANSWER HERE
-- **Why the path is `/items`-style and not a full address with localhost:** YOUR ANSWER HERE
-- **Proof that no script still asks for the old data file:**
+- **The request the Network panel now shows (method, path, status, type):**
+  - method: GET
+  - path: /api/scenarios?type=email
+  - status: 200
+  - type: application/json; charset=utf-8
+- **Why the path is `/items`-style and not a full address with localhost:** The path is relative to the server's base URL. The hosting platform provides the domain and port, so the application only needs to define the route (e.g., /items). This allows the same endpoint to work locally and in production without hardcoding a hostname or port.
+-
 
 ```text
-(grep -n "data.json" public/*.js   should print nothing)
+~/Projects/ScamScan-TW main* ≡
+❯ grep -n "data.json"
 ```
 
 ### 5.2 Add through the server
 
 ```js
-YOUR ANSWER HERE
+const form = document.getElementById("scenario-form");
+const typeSelect = document.getElementById("scenarioType");
+const typeDetails = document.getElementById("type-details");
+const emailFields = document.getElementById("email-fields");
+const attachmentsFields = document.getElementById("attachments-fields");
+const status = document.getElementById("form-status");
+const formMessage = document.getElementById("form-message");
+const attachmentList = document.getElementById("attachment-list");
+const addAttachmentButton = document.getElementById("add-attachment");
+const buttonLabel = document.getElementById("buttonLabel");
+const buttonUrl = document.getElementById("buttonUrl");
+
+// Show the details section for the chosen type. Fields in inactive
+// sections are disabled (so FormData/validation ignore them), and
+// fields marked data-required are only required while active.
+function syncTypeFields() {
+  const type = typeSelect.value;
+  const isEmail = type === "email";
+
+  typeDetails.hidden = !isEmail;
+  emailFields.hidden = !isEmail;
+  attachmentsFields.hidden = !isEmail;
+
+  typeDetails.querySelectorAll("input, textarea, select").forEach((field) => {
+    // Every field in the details section belongs to the email
+    // category (other categories can add their own sub-sections).
+    field.disabled = !isEmail;
+    if (field.hasAttribute("data-required")) {
+      field.required = isEmail;
+    }
+  });
+}
+
+function syncAttachmentRows() {
+  const rows = [...attachmentList.querySelectorAll(".attachment-row")];
+
+  rows.forEach((row, index) => {
+    row
+      .querySelector(".attachment-name")
+      .setAttribute("aria-label", `Attachment ${index + 1} name`);
+
+    const removeButton = row.querySelector("[data-remove-attachment]");
+    removeButton.setAttribute("aria-label", `Remove attachment ${index + 1}`);
+    removeButton.hidden = rows.length <= 1;
+  });
+}
+
+function resetAttachments() {
+  const rows = attachmentList.querySelectorAll(".attachment-row");
+  rows.forEach((row, index) => {
+    if (index > 0) row.remove();
+  });
+
+  const firstInput = attachmentList.querySelector(".attachment-name");
+  if (firstInput) {
+    firstInput.value = "";
+    showError(firstInput, "");
+  }
+  syncAttachmentRows();
+}
+
+addAttachmentButton.addEventListener("click", () => {
+  const firstRow = attachmentList.querySelector(".attachment-row");
+  if (!firstRow) return;
+
+  const newRow = firstRow.cloneNode(true);
+  const input = newRow.querySelector(".attachment-name");
+  input.value = "";
+  showError(input, "");
+  attachmentList.append(newRow);
+  syncAttachmentRows();
+  input.focus();
+});
+
+attachmentList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove-attachment]");
+  if (!removeButton || removeButton.hidden) return;
+
+  removeButton.closest(".attachment-row")?.remove();
+  syncAttachmentRows();
+});
+
+function showError(field, message) {
+  const error = field.parentElement.querySelector(".field-error");
+  if (!error) return;
+  error.textContent = message;
+  error.hidden = !message;
+  field.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function validateRadioGroup(name, errorId, message) {
+  const hasValue = Boolean(form.querySelector(`input[name="${name}"]:checked`));
+  const error = document.getElementById(errorId);
+  error.textContent = hasValue ? "" : message;
+  error.hidden = hasValue;
+  return hasValue;
+}
+
+function validate() {
+  let valid = true;
+
+  form.querySelectorAll("input, select, textarea").forEach((field) => {
+    if (field.disabled) return;
+    if (field.type === "checkbox" || field.type === "radio") return;
+
+    const value = field.value.trim();
+    let message = "";
+
+    if (field.required && !value) {
+      message = "This field is required.";
+    } else if (
+      field.classList.contains("attachment-name") &&
+      value &&
+      /[\s/\\]/.test(value)
+    ) {
+      message = "Enter a file name only, e.g. attachment.png.";
+    } else if (
+      field.type === "email" &&
+      value &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    ) {
+      message = "Enter a valid email address.";
+    } else if (field.type === "url" && value) {
+      try {
+        const url = new URL(value);
+        if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+      } catch {
+        message = "Enter a full link starting with http:// or https://.";
+      }
+    }
+
+    showError(field, message);
+    if (message) valid = false;
+  });
+
+  // The button is optional, but name and URL must be given together.
+  if (!buttonLabel.disabled) {
+    const hasButtonName = Boolean(buttonLabel.value.trim());
+    const hasButtonUrl = Boolean(buttonUrl.value.trim());
+
+    if (hasButtonName !== hasButtonUrl) {
+      if (hasButtonName) {
+        showError(buttonUrl, "Enter the URL for this button.");
+      } else {
+        showError(buttonLabel, "Enter a name for this button.");
+      }
+      valid = false;
+    }
+  }
+
+  if (
+    !validateRadioGroup(
+      "difficulty",
+      "difficulty-error",
+      "Choose a predicted difficulty.",
+    )
+  )
+    valid = false;
+  if (
+    !validateRadioGroup(
+      "verdict",
+      "verdict-error",
+      "Choose Scam or Legitimate.",
+    )
+  )
+    valid = false;
+
+  return valid;
+}
+
+typeSelect.addEventListener("change", syncTypeFields);
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  status.hidden = true;
+  formMessage.hidden = true;
+  formMessage.textContent = "";
+
+  if (!validate()) {
+    formMessage.textContent =
+      "Please fix the highlighted fields and try again.";
+    formMessage.hidden = false;
+    (
+      form.querySelector("[aria-invalid='true']") ??
+      form.querySelector("input[name='difficulty']")
+    )?.focus();
+    return;
+  }
+
+  const data = {};
+  new FormData(form).forEach((value, key) => {
+    data[key] = value.trim();
+  });
+
+  const isEmail = data.scenarioType === "email";
+
+  data.attachments = isEmail
+    ? [...attachmentList.querySelectorAll(".attachment-name")]
+        .map((input) => input.value.trim())
+        .filter(Boolean)
+    : [];
+  delete data["attachmentName[]"];
+
+  data.button =
+    isEmail && (buttonLabel.value.trim() || buttonUrl.value.trim())
+      ? {
+          label: buttonLabel.value.trim(),
+          url: buttonUrl.value.trim(),
+        }
+      : null;
+  delete data.buttonLabel;
+  delete data.buttonUrl;
+
+  try {
+    const response = await fetch("/api/scenarios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    // A 200 that is not JSON means the request never reached the
+    // API (e.g. a dev-server fallback page), so it is not a success.
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!response.ok || !contentType.includes("application/json")) {
+      const errorData = await response.json().catch(() => null);
+      formMessage.textContent =
+        errorData?.error ||
+        errorData?.message ||
+        "Could not submit your scenario. Please try again.";
+      formMessage.hidden = false;
+      return;
+    }
+  } catch {
+    formMessage.textContent =
+      "Could not submit your scenario. Please check your connection and try again.";
+    formMessage.hidden = false;
+    return;
+  }
+
+  form.reset();
+  syncTypeFields();
+  resetAttachments();
+  status.textContent = "Scenario submitted. Thanks for contributing!";
+  status.hidden = false;
+});
+
+syncTypeFields();
+syncAttachmentRows();
 ```
 
-- **Why the page checks the form AND the server checks it again:** YOUR ANSWER HERE
-- **Where the new item's id comes from now:** YOUR ANSWER HERE
-- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** YOUR ANSWER HERE
+- **Why the page checks the form AND the server checks it again:** The browser-side checks provide immediate feedback and prevent users from submitting incomplete or incorrectly formatted information. However, browser validation can be bypassed or disabled, so the server must validate the submitted data independently before accepting it. This ensures invalid data cannot be inserted into the database.
+- **Where the new item's id comes from now:** The ID is generated automatically by PostgreSQL when the new record is inserted. The server uses RETURNING to retrieve the generated ID and include it in the response. This replaces the old approach of assigning IDs using an in-memory nextId variable.
+- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** The server responds with an error status and a JSON error message when validation fails. The form displays that error to the user instead of showing a successful submission message. This confirms that server-side validation still works even when browser validation is bypassed.
 
 ### 5.3 Remove
 
 ```js
-YOUR ANSWER HERE
+async function deleteSubmission(submission, button) {
+  if (!submission?.id) return;
+  const ok = window.confirm(
+    `Delete "${submission.name ?? "this submission"}"? This cannot be undone.`,
+  );
+  if (!ok) return;
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Deleting…";
+  }
+
+  try {
+    const response = await fetch(
+      `/api/submissions/${encodeURIComponent(submission.id)}`,
+      {
+        method: "DELETE",
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("delete failed");
+    }
+
+    const refreshed = await fetchJson("/api/submissions");
+    renderSubmissions(refreshed.ok ? refreshed.data : [], {
+      onDelete: deleteSubmission,
+    });
+  } catch (error) {
+    console.error(error);
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Delete";
+    }
+    window.alert("Could not delete the submission. Please try again.");
+  }
+}
 ```
 
-- **Why the page checks the status code 204, and what it does if it is something else:** YOUR ANSWER HERE
+- **Why the page checks the status code 204, and what it does if it is something else:** The page checks for a successful HTTP response because response.ok is true for any status in the 200–299 range, including 204 No Content. If the response is anything outside that range, it throws an error, enters the catch block, and displays an alert telling the user the submission could not be deleted.
 
 ### 5.4 Mark (still only in the browser)
 
-- **What happens to a mark after I reload, and why:** YOUR ANSWER HERE
-- **Where this limitation appears in my README, and what the fix would be:** YOUR ANSWER HERE
+- **What happens to a mark after I reload, and why:** Not applicable. My implementation does not use browser-only marks.
+- **Where this limitation appears in my README, and what the fix would be:** Not applicable. This limitation does not apply to my implementation.
 
 ### 5.5 Trace one click through every layer
 
 > Fill in the file and line (or the screenshot name) where each step happens in YOUR project.
 
-| Step | What happens                                                   | Built in  | Where in my project |
-| ---- | -------------------------------------------------------------- | --------- | ------------------- |
-| 1    | The submit event fires and `preventDefault()` stops the reload | 5.3       |                     |
-| 2    | The values are read and checked in the browser                 | 5.1, 5.2  |                     |
-| 3    | `fetch` sends a POST request                                   | 6.2, 10.1 |                     |
-| 4    | The request travels the network (method, path, headers, body)  | 1.1       |                     |
-| 5    | Middleware runs in order: log, then `express.json()`           | 8.2       |                     |
-| 6    | The route handler runs and the server checks the data          | 8.1, 7.3  |                     |
-| 7    | `pool.query` runs an INSERT against PostgreSQL                 | 9.2       |                     |
-| 8    | The database makes the id and returns the row                  | 9.1       |                     |
-| 9    | Express answers 201 with the new row as JSON                   | 8.4       |                     |
-| 10   | The `fetch` Promise resolves and the body is parsed            | 6.2, 6.3  |                     |
-| 11   | The card is built and appears, with no reload                  | 5.2       |                     |
+| Step | What happens                                                   | Built in  | Where in my project                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---- | -------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | The submit event fires and `preventDefault()` stops the reload | 5.3       | submit/index.html — form.addEventListener("submit", async (event) => { ... }) (line ~770) and event.preventDefault(); (line ~771)                                                                                                                                                                                                                                                                     |
+| 2    | The values are read and checked in the browser                 | 5.1, 5.2  | submit/index.html — validate() checks required fields/radio groups/URL format (lines ~679–768), called at line ~776; values are then read from new FormData(form) and normalized (lines ~787–815)                                                                                                                                                                                                     |
+| 3    | `fetch` sends a POST request                                   | 6.2, 10.1 | submit/index.html — fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }) where url is /api/scenarios and method is POST for a new submission (lines ~811–823)                                                                                                                                                                                          |
+| 4    | The request travels the network (method, path, headers, body)  | 1.1       | The browser sends the HTTP request created by that fetch call: POST /api/scenarios with Content-Type: application/json and the JSON body (data). (No source line; this is the network hop between submit/index.html and server/index.js.)                                                                                                                                                             |
+| 5    | Middleware runs in order: log, then `express.json()`           | 8.2       | server/index.js — request logger middleware (lines 164–170, logs on res.finish), express.static(...) (172), express.json() (173), JSON-parse error handler for bad JSON (177–184), then express-session (195–212); after this req.body is populated for the route                                                                                                                                     |
+| 6    | The route handler runs and the server checks the data          | 8.1, 7.3  | server/index.js — app.post("/api/scenarios", ...) (line 890); auth/permission check via requireAccount() (891–904), input validation via normalizeSubmission(req.body) (907–911) which calls validateItem() from js/validateItem.js (816+)                                                                                                                                                            |
+| 7    | `pool.query` runs an INSERT against PostgreSQL                 | 9.2       | server/index.js — pool.query(\INSERT INTO submissions (account_id, name, type, description, body, predicted_difficulty, is_scam, specific_data) VALUES ($1..$8) RETURNING ...`, [...])` (lines 925–943)                                                                                                                                                                                               |
+| 8    | The database makes the id and returns the row                  | 9.1       | PostgreSQL executes that INSERT: submissions.id is SERIAL PRIMARY KEY (defined in schema.sql, submissions table) and the inserted row is returned by RETURNING ... (same query, server/index.js lines 925–935)                                                                                                                                                                                        |
+| 9    | Express answers 201 with the new row as JSON                   | 8.4       | server/index.js — return res.status(200).json(rows[0]); (line 946). (This project returns 200 with the created row JSON; same role as a 201 response.)                                                                                                                                                                                                                                                |
+| 10   | The `fetch` Promise resolves and the body is parsed            | 6.2, 6.3  | submit/index.html — await fetch(...) resolves to response (line 818); the code reads headers and, on error, parses JSON with await response.json().catch(() => null) (lines 828–834). On success it doesn’t need the body (it shows a status message instead).                                                                                                                                        |
+| 11   | The card is built and appears, with no reload                  | 5.2       | submit/index.html — on success (new submission) it resets the form and shows a confirmation message with no page reload: form.reset(); syncTypeFields(); resetAttachments(); status.textContent = "Scenario submitted. Thanks for contributing!"; status.hidden = false; (lines 864–869). (This project shows a status message, not a card; edit mode instead redirects to /account/, lines 857–863.) |
 
 ```text
-(the terminal lines from the server for one add, in order)
+POST /api/scenarios 200
 ```
 
 ### 5.6 Pull Request
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/connect-client: expect about 26)
+There was no *single* branch created for connecting the client to the server, it just happened over feature/database and account/create
 ```
 
 ---

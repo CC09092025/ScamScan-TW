@@ -1,4 +1,9 @@
 import { loadScenarioData } from "./data-loader.js";
+import {
+  clearScenarioResult,
+  loadSavedScenarioResults,
+  saveScenarioResult,
+} from "./scenario-results.js";
 import { renderWebsitePage } from "./website-blocks.js";
 import { createWebsiteReview } from "./website-review.js";
 
@@ -137,11 +142,6 @@ export async function renderWebsiteScenarios() {
   }
 
   const items = Array.isArray(scenarios) ? scenarios : [];
-  const completedIds = new Set(
-    items
-      .filter((scenario) => scenario?.completed)
-      .map((scenario) => scenario.id),
-  );
 
   setText("list-status", `${items.length} scenarios available.`);
 
@@ -151,12 +151,27 @@ export async function renderWebsiteScenarios() {
 
   function updateTally() {
     const completedCount = items.filter(
-      (scenario) =>
-        completedIds.has(scenario.id) ||
-        results.get(scenario.id) === "complete",
+      (scenario) => results.get(scenario.id)?.outcome === "complete",
     ).length;
 
     setText("tally", `${items.length} scenarios, ${completedCount} completed.`);
+  }
+
+  function applyResultToInboxItem(index, outcome) {
+    const item = inboxItems[index];
+
+    if (!item?.statusElement) {
+      return;
+    }
+
+    if (!STATUS_RESULT_CLASSES[outcome]) {
+      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_UNCOMPLETED_CLASSES}`;
+      item.statusElement.title = "Not completed";
+      return;
+    }
+
+    item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[outcome]}`;
+    item.statusElement.title = STATUS_RESULT_TITLES[outcome];
   }
 
   function handleResult(result) {
@@ -166,23 +181,42 @@ export async function renderWebsiteScenarios() {
       return;
     }
 
-    results.set(scenario.id, result.outcome);
+    const details = {
+      selectedPartIds: (result.parts ?? []).map((part) => part.id),
+      verdict: result.verdict,
+    };
 
-    const item = inboxItems[selectedIndex];
+    results.set(scenario.id, { details, outcome: result.outcome });
 
-    if (item?.statusElement) {
-      item.statusElement.className = `inbox-status rounded-pill size-2.5 shrink-0 ${STATUS_RESULT_CLASSES[result.outcome]}`;
-      item.statusElement.title = STATUS_RESULT_TITLES[result.outcome];
-    }
+    // Best-effort persistence: signed-in accounts store the result,
+    // anonymous play carries on unchanged if it fails.
+    saveScenarioResult(scenario.id, result.outcome, details);
 
+    applyResultToInboxItem(selectedIndex, result.outcome);
     updateTally();
     setText("latest-status", result.message);
+  }
+
+  function handleRestart() {
+    const scenario = items[selectedIndex];
+
+    if (!scenario) {
+      return;
+    }
+
+    results.delete(scenario.id);
+    clearScenarioResult(scenario.id);
+    applyResultToInboxItem(selectedIndex, null);
+    updateTally();
+    setText("latest-status", `Restarted: ${scenario.title ?? ""}`);
   }
 
   const websiteReview = createWebsiteReview({
     confirmButton: document.getElementById("website-confirm"),
     feedback: document.getElementById("website-feedback"),
+    onRestart: handleRestart,
     onResult: handleResult,
+    restartButton: document.getElementById("website-restart"),
     root: document.getElementById("website-content"),
     safeButton: document.getElementById("website-safe"),
     scamButton: document.getElementById("website-scam"),
@@ -204,11 +238,16 @@ export async function renderWebsiteScenarios() {
       item.titleElement.classList.toggle("font-medium", !isSelected);
     });
 
-    renderWebsitePage(items[selectedIndex]?.page);
-    websiteReview?.setScenario(items[selectedIndex]);
+    const scenario = items[selectedIndex];
+    renderWebsitePage(scenario?.page);
+    websiteReview?.setScenario(scenario);
+
+    const saved = results.get(scenario?.id);
+    const restored = saved ? websiteReview?.restore(saved.details) : null;
+
     setText(
       "latest-status",
-      `Now viewing: ${items[selectedIndex]?.title ?? ""}`,
+      restored?.message ?? `Now viewing: ${scenario?.title ?? ""}`,
     );
   }
 
@@ -227,6 +266,22 @@ export async function renderWebsiteScenarios() {
     inboxList.append(link);
     inboxItems.push({ link, statusElement: status, titleElement: title });
   });
+
+  // Restore any results the signed-in account saved earlier.
+  const savedResults = await loadSavedScenarioResults();
+
+  items.forEach((scenario, index) => {
+    const saved = savedResults.get(scenario.id);
+
+    if (!saved) {
+      return;
+    }
+
+    results.set(scenario.id, saved);
+    applyResultToInboxItem(index, saved.outcome);
+  });
+
+  updateTally();
 
   if (items.length > 0) {
     select(0);

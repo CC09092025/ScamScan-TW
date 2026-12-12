@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="/css/output.css" />
+
+    <title>Log in | ScamScan</title>
+
+    <script>
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
+      }
+    </script>
+  </head>
+
+  <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
+
+    <main
+      class="max-w-page space-y-section px-gutter mx-auto mt-10 w-full flex-1"
+    >
+      <section class="px-page mx-auto w-full max-w-md space-y-8 pb-12">
+        <div class="space-y-3">
+          <h1 id="form-title" class="text-h1 text-primary font-bold">Log in</h1>
+          <p id="form-subtitle" class="text-muted text-lg">
+            Welcome back. Log in to your ScamScan account to continue.
+          </p>
+        </div>
+
+        <section
+          id="signed-in-panel"
+          class="border-border bg-surface rounded-card space-y-4 border p-6"
+          hidden
+        >
+          <h2 class="text-h2 text-primary font-bold">You’re signed in</h2>
+          <p class="text-muted">
+            Signed in as <span id="signed-in-username" class="text-text font-semibold"></span>.
+            Your scenario results will be saved to this account.
+          </p>
+          <p
+            id="signed-in-message"
+            class="message text-danger mt-2"
+            role="alert"
+            hidden
+          ></p>
+          <div class="flex gap-3">
+            <a id="signed-in-continue" href="/" class="btn-primary flex-1 text-center">
+              Continue
+            </a>
+            <button
+              id="signed-in-logout"
+              type="button"
+              class="btn-secondary flex-1"
+            >
+              Log out
+            </button>
+          </div>
+        </section>
+
+        <form
+          id="login-form"
+          class="border-border bg-surface rounded-card space-y-6 border p-6"
+          novalidate
+        >
+          <div class="flex gap-3" role="tablist" aria-label="Account">
+            <button
+              id="show-login"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="btn-primary flex-1"
+            >
+              Log in
+            </button>
+            <button
+              id="show-signup"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="btn-secondary flex-1"
+            >
+              Sign up
+            </button>
+          </div>
+
+          <div id="username-field" class="space-y-2" hidden>
+            <label for="username" class="text-text block font-semibold">
+              Username
+              <span class="required-pill">Required</span>
+            </label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="e.g. alice_1"
+              required
+              aria-describedby="username-error"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            />
+            <p
+              id="username-error"
+              class="field-error text-danger text-sm"
+              hidden
+            ></p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="email" class="text-text block font-semibold">
+              Email address
+              <span class="required-pill">Required</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+              required
+              aria-describedby="email-error"
+              class="border-border bg-surface text-text rounded-card focus:border-primary w-full border px-4 py-3 outline-none"
+            />
+            <p
+              id="email-error"
+              class="field-error text-danger text-sm"
+              hidden
+            ></p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="password" class="text-text block font-semibold">
+              Password
+              <span class="required-pill">Required</span>
+            </label>
+            <div class="relative">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Your password"
+                required
+                aria-describedby="password-error"
+                class="border-border bg-surface text-text rounded-card focus:border-primary w-full border py-3 pr-16 pl-4 outline-none"
+              />
+              <button
+                id="toggle-password"
+                type="button"
+                aria-label="Show password"
+                aria-pressed="false"
+                aria-controls="password"
+                class="text-accent hover:text-accent-dark absolute inset-y-0 right-0 px-4 text-sm font-semibold"
+              >
+                Show
+              </button>
+            </div>
+            <p
+              id="password-error"
+              class="field-error text-danger text-sm"
+              hidden
+            ></p>
+          </div>
+
+          <button id="login-button" type="submit" class="btn-primary w-full">
+            Log in
+          </button>
+
+          <p
+            id="login-status"
+            class="text-primary font-semibold"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+
+          <p
+            id="login-message"
+            class="message text-danger mt-2"
+            role="alert"
+            hidden
+          ></p>
+
+          <p class="text-muted text-center text-sm">
+            <span id="switch-prompt">Don’t have an account?</span>
+            <button
+              id="switch-mode"
+              type="button"
+              class="text-accent hover:text-accent-dark font-semibold"
+            >
+              Create an account
+            </button>
+          </p>
+        </form>
+      </section>
+    </main>
+
+    <div id="footer"></div>
+
+    <script type="module" src="/js/components.js"></script>
+    <script type="module" src="/js/theme.js"></script>
+
+    <script>
+      const form = document.getElementById("login-form");
+      const formTitle = document.getElementById("form-title");
+      const formSubtitle = document.getElementById("form-subtitle");
+      const showLoginButton = document.getElementById("show-login");
+      const showSignupButton = document.getElementById("show-signup");
+      const usernameField = document.getElementById("username-field");
+      const usernameInput = document.getElementById("username");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const togglePasswordButton = document.getElementById("toggle-password");
+      const loginButton = document.getElementById("login-button");
+      const status = document.getElementById("login-status");
+      const formMessage = document.getElementById("login-message");
+      const switchPrompt = document.getElementById("switch-prompt");
+      const switchModeButton = document.getElementById("switch-mode");
+      const signedInPanel = document.getElementById("signed-in-panel");
+      const signedInUsername = document.getElementById("signed-in-username");
+      const signedInContinue = document.getElementById("signed-in-continue");
+      const signedInLogout = document.getElementById("signed-in-logout");
+      const signedInMessage = document.getElementById("signed-in-message");
+
+      function showError(field, message) {
+        const container = field.closest(".space-y-2") ?? field.parentElement;
+        const error = container?.querySelector(".field-error");
+        if (!error) return;
+        error.textContent = message;
+        error.hidden = !message;
+        field.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+
+      function safeNext() {
+        const next = new URLSearchParams(window.location.search).get("next");
+        return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      }
+
+      function showSignedIn(account) {
+        form.hidden = true;
+        formTitle.textContent = "Account";
+        formSubtitle.textContent = "You are already logged in.";
+        signedInUsername.textContent = account?.username ?? "your account";
+        signedInContinue.href = safeNext();
+        signedInPanel.hidden = false;
+      }
+
+      function showAuthForm() {
+        signedInPanel.hidden = true;
+        form.hidden = false;
+      }
+
+      async function loadCurrentAccount() {
+        try {
+          const response = await fetch("/api/auth/me");
+          if (!response.ok) return null;
+          return await response.json();
+        } catch {
+          return null;
+        }
+      }
+
+      // The same page serves both login and signup; "mode" selects
+      // which endpoint the form submits to. The signup mode also adds
+      // the username field. The mode is reflected in ?mode=signup.
+      let mode = "login";
+
+      function setMode(nextMode) {
+        mode = nextMode === "signup" ? "signup" : "login";
+        const isSignup = mode === "signup";
+
+        formTitle.textContent = isSignup ? "Create an account" : "Log in";
+        formSubtitle.textContent = isSignup
+          ? "Create a ScamScan account to submit scenarios for review."
+          : "Welcome back. Log in to your ScamScan account to continue.";
+        usernameField.hidden = !isSignup;
+        passwordInput.autocomplete = isSignup
+          ? "new-password"
+          : "current-password";
+        loginButton.textContent = isSignup ? "Create account" : "Log in";
+        switchPrompt.textContent = isSignup
+          ? "Already have an account?"
+          : "Don’t have an account?";
+        switchModeButton.textContent = isSignup
+          ? "Log in"
+          : "Create an account";
+
+        showLoginButton.setAttribute("aria-selected", String(!isSignup));
+        showSignupButton.setAttribute("aria-selected", String(isSignup));
+        showLoginButton.className = isSignup
+          ? "btn-secondary flex-1"
+          : "btn-primary flex-1";
+        showSignupButton.className = isSignup
+          ? "btn-primary flex-1"
+          : "btn-secondary flex-1";
+
+        showError(usernameInput, "");
+        showError(emailInput, "");
+        showError(passwordInput, "");
+        status.hidden = true;
+        formMessage.hidden = true;
+        formMessage.textContent = "";
+
+        const params = new URLSearchParams(window.location.search);
+        if (isSignup) {
+          params.set("mode", "signup");
+        } else {
+          params.delete("mode");
+        }
+        const query = params.toString();
+        window.history.replaceState(
+          null,
+          "",
+          query
+            ? `${window.location.pathname}?${query}`
+            : window.location.pathname,
+        );
+      }
+
+      showLoginButton.addEventListener("click", () => setMode("login"));
+      showSignupButton.addEventListener("click", () => setMode("signup"));
+      switchModeButton.addEventListener("click", () =>
+        setMode(mode === "signup" ? "login" : "signup"),
+      );
+
+      setMode(
+        new URLSearchParams(window.location.search).get("mode") === "signup"
+          ? "signup"
+          : "login",
+      );
+
+      signedInLogout.addEventListener("click", async () => {
+        signedInMessage.hidden = true;
+        signedInMessage.textContent = "";
+        signedInLogout.disabled = true;
+        signedInLogout.textContent = "Logging out…";
+
+        try {
+          const response = await fetch("/api/auth/logout", { method: "POST" });
+          if (!response.ok) {
+            throw new Error("logout failed");
+          }
+
+          // Keep the header in sync with the signed-out session.
+          const authNav = document.getElementById("auth-nav");
+          if (authNav) {
+            const link = document.createElement("a");
+            link.href = "/login/";
+            link.className = "btn-primary";
+            link.textContent = "Log in";
+            authNav.replaceChildren(link);
+          }
+
+          showAuthForm();
+          setMode("login");
+          status.textContent = "You have been logged out.";
+          status.hidden = false;
+        } catch {
+          signedInMessage.textContent = "Could not log out. Please try again.";
+          signedInMessage.hidden = false;
+        } finally {
+          signedInLogout.disabled = false;
+          signedInLogout.textContent = "Log out";
+        }
+      });
+
+      // If the visitor is already signed in, show that state instead of
+      // asking them to log in again.
+      loadCurrentAccount().then((account) => {
+        if (account) {
+          showSignedIn(account);
+        }
+      });
+
+      togglePasswordButton.addEventListener("click", () => {
+        const showingPassword = passwordInput.type === "text";
+        passwordInput.type = showingPassword ? "password" : "text";
+        togglePasswordButton.textContent = showingPassword ? "Show" : "Hide";
+        togglePasswordButton.setAttribute(
+          "aria-label",
+          showingPassword ? "Show password" : "Hide password",
+        );
+        togglePasswordButton.setAttribute(
+          "aria-pressed",
+          String(!showingPassword),
+        );
+        passwordInput.focus();
+      });
+
+      function validate() {
+        let valid = true;
+
+        if (mode === "signup") {
+          const username = usernameInput.value.trim();
+          let usernameMessage = "";
+          if (!username) {
+            usernameMessage = "This field is required.";
+          } else if (!/^[A-Za-z0-9_.-]{3,50}$/.test(username)) {
+            usernameMessage =
+              "Username must be 3-50 characters and contain only letters, numbers, underscores, hyphens, or dots.";
+          }
+          showError(usernameInput, usernameMessage);
+          if (usernameMessage) valid = false;
+        } else {
+          showError(usernameInput, "");
+        }
+
+        const email = emailInput.value.trim();
+        let emailMessage = "";
+        if (!email) {
+          emailMessage = "This field is required.";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          emailMessage = "Enter a valid email address.";
+        }
+        showError(emailInput, emailMessage);
+        if (emailMessage) valid = false;
+
+        let passwordMessage = "";
+        if (!passwordInput.value) {
+          passwordMessage = "This field is required.";
+        } else if (mode === "signup" && passwordInput.value.length < 8) {
+          passwordMessage = "Password must be at least 8 characters long.";
+        }
+        showError(passwordInput, passwordMessage);
+        if (passwordMessage) valid = false;
+
+        return valid;
+      }
+
+      async function postJson(url, payload) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => null);
+        return { response, data };
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (loginButton.disabled) return;
+
+        status.hidden = true;
+        formMessage.hidden = true;
+        formMessage.textContent = "";
+
+        if (!validate()) {
+          formMessage.textContent =
+            "Please fix the highlighted fields and try again.";
+          formMessage.hidden = false;
+          form.querySelector("[aria-invalid='true']")?.focus();
+          return;
+        }
+
+        const isSignup = mode === "signup";
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        loginButton.disabled = true;
+        loginButton.textContent = isSignup
+          ? "Creating account..."
+          : "Logging in...";
+
+        try {
+          if (isSignup) {
+            const registration = await postJson("/api/accounts", {
+              username: usernameInput.value.trim(),
+              email,
+              password,
+            });
+
+            if (!registration.response.ok) {
+              formMessage.textContent =
+                registration.data?.error ||
+                registration.data?.message ||
+                "Could not create your account. Please try again.";
+              formMessage.hidden = false;
+              return;
+            }
+          }
+
+          const login = await postJson("/api/auth/login", {
+            email,
+            password,
+          });
+
+          if (!login.response.ok) {
+            if (isSignup) {
+              // The account was created, but establishing the session
+              // failed; fall back to the login form (email is kept).
+              setMode("login");
+              const loginError = login.data?.error || login.data?.message;
+              formMessage.textContent = loginError
+                ? `${loginError} Your account was created, please log in.`
+                : "Account created. Please log in.";
+            } else {
+              formMessage.textContent =
+                login.data?.error ||
+                login.data?.message ||
+                "Invalid email or password. Please try again.";
+              passwordInput.focus();
+            }
+            formMessage.hidden = false;
+            return;
+          }
+
+          status.textContent = isSignup
+            ? "Account created and logged in successfully. Redirecting…"
+            : "Logged in successfully. Redirecting…";
+          status.hidden = false;
+
+          const next = new URLSearchParams(window.location.search).get("next");
+          window.location.href =
+            next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+        } catch {
+          formMessage.textContent =
+            "Could not reach the server. Please check your connection and try again.";
+          formMessage.hidden = false;
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent =
+            mode === "signup" ? "Create account" : "Log in";
+        }
+      });
+    </script>
+  </body>
+</html>
