@@ -953,7 +953,9 @@ GET /api/scenarios?type=email&difficulty=easy 200
 - **What I added, what happened after the server restarted, and why:** I added a scenario using POST and deleted it using DELETE. After restarting the server, the changes were reversed because the scenarios were stored in an in-memory array rather than a database or persistent storage.
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/server-api: expect about 12)
+~/Projects/ScamScan-TW main ≡
+❯ git log v0.3.0..HEAD --oneline | wc -l
+14
 ```
 
 ---
@@ -962,17 +964,31 @@ GET /api/scenarios?type=email&difficulty=easy 200
 
 ### 4.1 My development database
 
-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
+- **Connection string, with the password and host hidden (keep the shape):** postgres://scamscan:***@127.0.0.1:5433/scamscan
 - **Proof that .env is ignored:**
 
 ```text
-(git check-ignore -v .env)
+~/Projects/ScamScan-TW main* ≡
+❯ git check-ignore -v .env
+.gitignore:11:.env	.env
 ```
 
 ### 4.2 schema.sql
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE submissions (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    body TEXT NOT NULL,
+    predicted_difficulty VARCHAR(50) NOT NULL,
+    is_scam BOOLEAN NOT NULL,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    specific_data JSONB DEFAULT '{}'::jsonb
+);
+
 ```
 
 ```text
