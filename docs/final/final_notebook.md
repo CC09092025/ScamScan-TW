@@ -625,7 +625,9 @@ Valid scenario submission
 - **Why my validator returns a message and not true or false:** The validator returns a descriptive error message so the API can tell the client exactly why the submission failed. An empty string ("") indicates that validation passed, while a non-empty string identifies the first validation error.
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after Part 2)
+~/Projects/ScamScan-TW feature/server-api ≡
+❯ git log v0.3.0..HEAD --oneline | wc -l
+3
 ```
 
 ---
@@ -634,26 +636,34 @@ Valid scenario submission
 
 ### 3.1 Hello Express
 
-- **The address I opened, and what the browser showed:** YOUR ANSWER HERE
-- **What the terminal printed when I opened it:** YOUR ANSWER HERE
-- **What `req` and `res` are, in one line each:** YOUR ANSWER HERE
+- **The address I opened, and what the browser showed:** http://localhost:5000 and it shows a basic "Server is running." message. Had to change the PORT because 3000 is already used on my PC for Forgejo, creating a conflict.
+- **What the terminal printed when I opened it:** GET /
+- **What `req` and `res` are, in one line each:** `req` represents the incoming HTTP request from the client, while `res` represents the HTTP response the server sends back to the client.
 
 ### 3.2 Middleware
 
 ```js
-YOUR ANSWER HERE
+app.use((req, res, next) => {
+  console.log(req.method + " " + req.path);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
 ```
 
-- **What the logging middleware prints for a missing page, and why it still prints:** YOUR ANSWER HERE
-- **Why `express.static("public")` and `express.json()` are registered before the routes:** YOUR ANSWER HERE
+- **What the logging middleware prints for a missing page, and why it still prints:** GET /fafeafea. It can be useful, especially if paired with the HTTP status, either to see if there's any suspicious activity (large activity requesting non-existant endpoints) or errors, like a dead path being presented to the user.
+- **Why `express.static("public")` and `express.json()` are registered before the routes:** They are registered before the routes so the middleware can process incoming requests first. express.static() serves website files, while express.json() parses JSON request bodies so routes can access the submitted data through req.body.
 
 ### 3.3 Data in memory
 
 ```text
-(the Node line that shows the id problem of  tasks.length + 1  after a delete, and its output)
+~/Projects/ScamScan-TW feature/server-api* ≡
+❯ node -e "let t = [{ id: 1 }, { id: 2 }]; t = t.filter(x => x.id !== 1); t.push({ id: t.length + 1 }); console.log(JSON.stringify(t))"
+[{"id":2},{"id":2}]
 ```
 
-- **Why I use a `nextId` counter and not `length + 1`:** YOUR ANSWER HERE
+- **Why I use a `nextId` counter and not `length + 1`:** Because deleting items changes the array's length, `length + 1` can generate duplicate IDs. A `nextId` counter keeps IDs unique by continuing from the highest previously assigned ID.
 
 ### 3.4 to 3.6 My three routes
 
