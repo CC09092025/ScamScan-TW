@@ -9,6 +9,8 @@ const PART_LABELS = {
   signatureName: "Signature name",
   subject: "Subject",
   timestamp: "Timestamp",
+  title: "Page title",
+  url: "Web address (URL)",
 };
 
 function defaultLabel(id) {
@@ -32,6 +34,24 @@ function defaultLabel(id) {
 
   if (sentence) {
     return `Message ${sentence[1]}, sentence ${sentence[2]}`;
+  }
+
+  const blockSentence = id.match(/^block-(\d+)-s(\d+)$/);
+
+  if (blockSentence) {
+    return `Block ${blockSentence[1]}, sentence ${blockSentence[2]}`;
+  }
+
+  const blockButton = id.match(/^block-(\d+)-button$/);
+
+  if (blockButton) {
+    return `Block ${blockButton[1]} button`;
+  }
+
+  const block = id.match(/^block-(\d+)$/);
+
+  if (block) {
+    return `Block ${block[1]}`;
   }
 
   return id;
