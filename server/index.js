@@ -106,6 +106,27 @@ app.post("/api/scenarios", (req, res) => {
   return res.status(200).json(scenario);
 });
 
+app.delete("/api/scenarios", (req, res) => {
+  const message = "Scenario not found.";
+  return res.status(404).json({ error: message, message });
+});
+
+app.delete("/api/scenarios/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = Number.isInteger(id)
+    ? submittedScenarios.findIndex((scenario) => scenario.id === id)
+    : -1;
+
+  if (index === -1) {
+    const message = "Scenario not found.";
+    return res.status(404).json({ error: message, message });
+  }
+
+  submittedScenarios.splice(index, 1);
+
+  return res.status(200).json({ id, message: "Scenario deleted." });
+});
+
 app.get("/", (req, res) => {
   res.send("Server is running.");
 });
