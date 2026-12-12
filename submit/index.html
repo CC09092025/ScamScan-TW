@@ -675,17 +675,31 @@
         delete data.buttonLabel;
         delete data.buttonUrl;
 
-        // TODO: Temporarily bypass the API submission until the endpoint is
-        // available. Restore the request below to submit for real.
-        // const response = await fetch("/api/scenarios", {
-        //   method: "POST",
-        //   headers: { "Content-Type": "application/json" },
-        //   body: JSON.stringify(data),
-        // });
-        //
-        // if (!response.ok) throw new Error("Request failed");
+        try {
+          const response = await fetch("/api/scenarios", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
 
-        console.info("Scenario submission bypassed (API disabled):", data);
+          // A 200 that is not JSON means the request never reached the
+          // API (e.g. a dev-server fallback page), so it is not a success.
+          const contentType = response.headers.get("content-type") ?? "";
+          if (!response.ok || !contentType.includes("application/json")) {
+            const errorData = await response.json().catch(() => null);
+            formMessage.textContent =
+              errorData?.error ||
+              errorData?.message ||
+              "Could not submit your scenario. Please try again.";
+            formMessage.hidden = false;
+            return;
+          }
+        } catch {
+          formMessage.textContent =
+            "Could not submit your scenario. Please check your connection and try again.";
+          formMessage.hidden = false;
+          return;
+        }
 
         form.reset();
         syncTypeFields();

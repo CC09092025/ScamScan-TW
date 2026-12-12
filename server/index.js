@@ -1,40 +1,160 @@
 const express = require("express");
-const fs = require("fs");
 const path = require("path");
+const { Pool } = require("pg");
 
 const validateItem = require("../js/validateItem");
 const app = express();
 
 const projectRoot = path.join(__dirname, "..");
-const scenariosDir = path.join(projectRoot, "public", "scenarios");
+require("dotenv").config({
+  path: path.join(projectRoot, ".env"),
+  quiet: true,
+});
 
-// Temporary in-memory storage for submitted scenarios, until PostgreSQL
-const submittedScenarios = [];
-let nextId = 1;
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ...(process.env.DATABASE_SSL === "true"
+    ? { ssl: { rejectUnauthorized: false } }
+    : {}),
+});
 
-// The text scenarios live in the "text-messages" folder; accept the
-// shorter "text" name as an alias for it.
-const categoryAliases = {
-  text: "text-messages",
+// A scenario's folder type is determined by which category-specific
+// table has a row for it (scenarios.category is the topic, e.g.
+// "Employment"). The text scenarios live in the "text-messages"
+// category, so "text" is accepted as an alias for it.
+const categoryTypes = ["email", "text-messages", "websites"];
+const scenarioQueries = {
+  email: {
+    sql: `SELECT s.id, s.title, s.description, s.category, s.difficulty,
+            s.completed, s.is_scam, s.explanation
+          FROM scenarios s
+          WHERE EXISTS (
+            SELECT 1 FROM email_scenarios es WHERE es.scenario_id = s.id
+          )
+          AND ($1::text IS NULL OR LOWER(s.difficulty) = $1)
+          ORDER BY s.id`,
+  },
+  "text-messages": {
+    sql: `SELECT s.id, s.title, s.description, s.category, s.difficulty,
+            s.completed, s.is_scam, s.explanation
+          FROM scenarios s
+          WHERE EXISTS (
+            SELECT 1 FROM text_scenarios ts WHERE ts.scenario_id = s.id
+          )
+          AND ($1::text IS NULL OR LOWER(s.difficulty) = $1)
+          ORDER BY s.id`,
+  },
+  websites: {
+    sql: `SELECT s.id, s.title, s.description, s.category, s.difficulty,
+            s.completed, s.is_scam, s.explanation
+          FROM scenarios s
+          WHERE EXISTS (
+            SELECT 1 FROM website_scenarios ws WHERE ws.scenario_id = s.id
+          )
+          AND ($1::text IS NULL OR LOWER(s.difficulty) = $1)
+          ORDER BY s.id`,
+  },
 };
 
-function listCategories() {
-  return fs
-    .readdirSync(scenariosDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-}
+// Rebuild the nested scenario shape the frontend/API has always used
+// (as in the original JSON files) from the relational tables.
+async function loadScenarioDetails(row, category) {
+  const scenario = {};
+  scenario.id = row.id;
+  scenario.title = row.title;
+  scenario.description = row.description;
+  scenario.category = row.category;
+  scenario.difficulty = row.difficulty;
+  scenario.completed = row.completed;
+  scenario.isScam = row.is_scam;
 
-function loadScenarios(category) {
-  const filePath = path.join(scenariosDir, category, "data.json");
-  const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  if (category === "email") {
+    const { rows } = await pool.query(
+      `SELECT subject, sender_name AS "senderName",
+              sender_address AS "senderAddress", timestamp, recipient,
+              greeting, paragraphs, cta,
+              signature_name AS "signatureName",
+              signature_company AS "signatureCompany", attachments
+       FROM email_scenarios WHERE scenario_id = $1`,
+      [row.id],
+    );
+    scenario.email = rows[0] ?? null;
+  } else if (category === "text-messages") {
+    const { rows: detailRows } = await pool.query(
+      `SELECT sender_name AS "senderName",
+              sender_number AS "senderNumber",
+              date_label AS "dateLabel"
+       FROM text_scenarios WHERE scenario_id = $1`,
+      [row.id],
+    );
+    const conversation = detailRows[0] ?? {};
 
-  if (!Array.isArray(data)) {
-    throw new Error(`Expected an array in ${filePath}`);
+    const { rows: messageRows } = await pool.query(
+      `SELECT id, message_key, direction, timestamp
+       FROM text_messages WHERE scenario_id = $1 ORDER BY id`,
+      [row.id],
+    );
+    conversation.messages = [];
+    for (const messageRow of messageRows) {
+      const { rows: sentenceRows } = await pool.query(
+        "SELECT sentence FROM text_message_sentences WHERE message_id = $1 ORDER BY sentence_order",
+        [messageRow.id],
+      );
+      const message = {};
+      message.id = messageRow.message_key;
+      message.direction = messageRow.direction;
+      message.timestamp = messageRow.timestamp;
+      message.sentences = sentenceRows.map(
+        (sentenceRow) => sentenceRow.sentence,
+      );
+      conversation.messages.push(message);
+    }
+
+    scenario.conversation = conversation;
+  } else if (category === "websites") {
+    const { rows: detailRows } = await pool.query(
+      "SELECT url, page_title AS title FROM website_scenarios WHERE scenario_id = $1",
+      [row.id],
+    );
+    const page = detailRows[0] ?? {};
+
+    const { rows: blockRows } = await pool.query(
+      `SELECT block_type, content FROM website_blocks
+       WHERE scenario_id = $1 ORDER BY block_order`,
+      [row.id],
+    );
+    page.blocks = blockRows.map((blockRow) => ({
+      type: blockRow.block_type,
+      ...blockRow.content,
+    }));
+
+    scenario.page = page;
   }
 
-  return data;
+  const { rows: redFlagRows } = await pool.query(
+    "SELECT field, reason FROM scenario_red_flags WHERE scenario_id = $1 ORDER BY id",
+    [row.id],
+  );
+  scenario.redFlags = redFlagRows;
+  scenario.explanation = row.explanation;
+
+  const { rows: bonusRows } = await pool.query(
+    "SELECT id, prompt FROM bonus_responses WHERE scenario_id = $1 ORDER BY id LIMIT 1",
+    [row.id],
+  );
+  if (bonusRows.length > 0) {
+    const { rows: optionRows } = await pool.query(
+      `SELECT tier, response_text AS text, explanation
+       FROM bonus_response_options WHERE bonus_response_id = $1 ORDER BY id`,
+      [bonusRows[0].id],
+    );
+    const bonusResponses = {};
+    bonusResponses.prompt = bonusRows[0].prompt;
+    bonusResponses.responses = optionRows;
+    scenario.bonusResponses = bonusResponses;
+  }
+
+  return scenario;
 }
 
 app.use((req, res, next) => {
@@ -58,7 +178,7 @@ app.use((err, req, res, next) => {
   return next(err);
 });
 
-app.get("/api/scenarios", (req, res) => {
+app.get("/api/scenarios", async (req, res) => {
   const type = req.query.type;
 
   if (typeof type !== "string" || !type.trim()) {
@@ -80,20 +200,12 @@ app.get("/api/scenarios", (req, res) => {
     }
   }
 
-  let categories;
-  try {
-    categories = listCategories();
-  } catch {
-    const message = "Failed to load scenarios.";
-    return res.status(500).json({ error: message, message });
-  }
-
-  // Validate against the actual category folders so arbitrary paths
-  // and directory traversal (e.g. "../server") are rejected.
-  const category = categories.includes(type)
+  // Validate against the supported scenario types (and the "text"
+  // alias). Arbitrary values are rejected before any query runs.
+  const category = categoryTypes.includes(type)
     ? type
-    : categories.includes(categoryAliases[type])
-      ? categoryAliases[type]
+    : type === "text"
+      ? "text-messages"
       : null;
 
   if (!category) {
@@ -102,17 +214,18 @@ app.get("/api/scenarios", (req, res) => {
   }
 
   try {
-    const scenarios = loadScenarios(category);
-    const filtered = normalizedDifficulty
-      ? scenarios.filter(
-          (scenario) =>
-            typeof scenario.difficulty === "string" &&
-            scenario.difficulty.toLowerCase() === normalizedDifficulty,
-        )
-      : scenarios;
+    const { rows } = await pool.query(scenarioQueries[category].sql, [
+      normalizedDifficulty ?? null,
+    ]);
 
-    return res.status(200).json(filtered);
-  } catch {
+    const scenarios = [];
+    for (const row of rows) {
+      scenarios.push(await loadScenarioDetails(row, category));
+    }
+
+    return res.status(200).json(scenarios);
+  } catch (error) {
+    console.error(error);
     const message = "Failed to load scenarios.";
     return res.status(500).json({ error: message, message });
   }
@@ -143,7 +256,11 @@ function firstMissingField(body) {
   );
 }
 
-app.post("/api/scenarios", (req, res) => {
+function trimmed(value) {
+  return typeof value === "string" ? value.trim() : value;
+}
+
+app.post("/api/scenarios", async (req, res) => {
   const validationError = validateItem(req.body);
 
   if (validationError) {
@@ -162,10 +279,81 @@ app.post("/api/scenarios", (req, res) => {
       .json({ error: validationError, message: validationError });
   }
 
-  const scenario = { ...req.body, id: nextId++ };
-  submittedScenarios.push(scenario);
+  const body = req.body;
+  const scenarioType = body.scenarioType.trim();
+  const scenarioBody = body.body.trim();
 
-  return res.status(200).json(scenario);
+  // The button arrives as { label, url } (the flat buttonLabel/
+  // buttonUrl fields are also accepted by validateItem).
+  const button =
+    body.button &&
+    typeof body.button === "object" &&
+    !Array.isArray(body.button)
+      ? body.button
+      : null;
+  const buttonLabel = trimmed(
+    body.buttonLabel !== undefined
+      ? body.buttonLabel
+      : (button?.label ?? button?.name ?? ""),
+  );
+  const buttonUrl = trimmed(
+    body.buttonUrl !== undefined ? body.buttonUrl : (button?.url ?? ""),
+  );
+  const cta =
+    buttonLabel && buttonUrl ? { label: buttonLabel, url: buttonUrl } : null;
+
+  const rawAttachments =
+    body.attachments !== undefined
+      ? body.attachments
+      : body["attachmentName[]"] !== undefined
+        ? body["attachmentName[]"]
+        : body.attachmentName;
+  const attachments = Array.isArray(rawAttachments)
+    ? rawAttachments.map((attachment) => trimmed(attachment)).filter(Boolean)
+    : typeof rawAttachments === "string" && rawAttachments.trim()
+      ? [rawAttachments.trim()]
+      : [];
+
+  // Category-specific data stored in specific_data. Only email
+  // submissions carry extra fields; the form has no text- or
+  // website-specific fields beyond the shared submission columns.
+  const specificData = {};
+  if (scenarioType === "email") {
+    const replyToAddress = trimmed(body.emailReplyToAddress);
+    specificData.senderName = trimmed(body.emailSenderName);
+    specificData.senderAddress = trimmed(body.emailSenderAddress);
+    specificData.replyToAddress = replyToAddress ? replyToAddress : null;
+    specificData.attachments = attachments;
+    specificData.button = cta;
+  }
+
+  // Submissions are stored separately from the published scenarios
+  // until they are approved, so this inserts only into submissions.
+  // A single statement is atomic: no partially inserted records.
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO submissions
+         (name, type, description, body, predicted_difficulty, is_scam, specific_data)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING id, name, type, description, body, predicted_difficulty,
+         is_scam, submitted_at, status, specific_data`,
+      [
+        trimmed(body.scenarioName),
+        scenarioType,
+        trimmed(body.description),
+        scenarioBody,
+        trimmed(body.difficulty),
+        body.verdict === "scam",
+        JSON.stringify(specificData),
+      ],
+    );
+
+    return res.status(200).json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to save scenario.";
+    return res.status(500).json({ error: message, message });
+  }
 });
 
 app.delete("/api/scenarios", (req, res) => {
@@ -173,20 +361,32 @@ app.delete("/api/scenarios", (req, res) => {
   return res.status(404).json({ error: message, message });
 });
 
-app.delete("/api/scenarios/:id", (req, res) => {
+app.delete("/api/scenarios/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const index = Number.isInteger(id)
-    ? submittedScenarios.findIndex((scenario) => scenario.id === id)
-    : -1;
 
-  if (index === -1) {
+  if (!Number.isInteger(id)) {
     const message = "Scenario not found.";
     return res.status(404).json({ error: message, message });
   }
 
-  submittedScenarios.splice(index, 1);
+  try {
+    // Child rows are removed by the schema's ON DELETE CASCADE.
+    const { rows } = await pool.query(
+      "DELETE FROM scenarios WHERE id = $1 RETURNING id",
+      [id],
+    );
 
-  return res.status(200).json({ id, message: "Scenario deleted." });
+    if (rows.length === 0) {
+      const message = "Scenario not found.";
+      return res.status(404).json({ error: message, message });
+    }
+
+    return res.status(200).json({ id, message: "Scenario deleted." });
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to delete scenario.";
+    return res.status(500).json({ error: message, message });
+  }
 });
 
 app.get("/", (req, res) => {
@@ -199,6 +399,8 @@ app.use((req, res) => {
   return res.status(404).json({ error: message, message });
 });
 
-app.listen(5000, () => {
-  console.log("Server listening on port 5000");
+const port = process.env.PORT || 3000;
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
 });
