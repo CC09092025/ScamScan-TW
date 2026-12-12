@@ -64,6 +64,20 @@ app.get("/api/scenarios", (req, res) => {
     return res.status(400).json({ error: message, message });
   }
 
+  // Optional difficulty filter.
+  // ("Easy", "Medium", "Hard")
+  const difficulty = req.query.difficulty;
+  let normalizedDifficulty;
+  if (difficulty !== undefined) {
+    normalizedDifficulty =
+      typeof difficulty === "string" ? difficulty.trim().toLowerCase() : null;
+
+    if (!["easy", "hard", "medium"].includes(normalizedDifficulty)) {
+      const message = "Invalid difficulty. Must be easy, medium, or hard.";
+      return res.status(400).json({ error: message, message });
+    }
+  }
+
   let categories;
   try {
     categories = listCategories();
@@ -86,17 +100,22 @@ app.get("/api/scenarios", (req, res) => {
   }
 
   try {
-    return res.status(200).json(loadScenarios(category));
+    const scenarios = loadScenarios(category);
+    const filtered = normalizedDifficulty
+      ? scenarios.filter(
+          (scenario) =>
+            typeof scenario.difficulty === "string" &&
+            scenario.difficulty.toLowerCase() === normalizedDifficulty,
+        )
+      : scenarios;
+
+    return res.status(200).json(filtered);
   } catch {
     const message = "Failed to load scenarios.";
     return res.status(500).json({ error: message, message });
   }
 });
 
-// Required fields in validation order, with human-readable labels.
-// Used to name the specific field behind validateItem's generic
-// "This field is required." message in API responses. The email
-// sender fields are only required for email scenarios.
 const requiredFields = [
   { label: "Scenario name", name: "scenarioName" },
   { label: "Scenario type", name: "scenarioType" },
