@@ -1,8 +1,12 @@
+const bcrypt = require("bcrypt");
+const connectPgSimple = require("connect-pg-simple");
 const express = require("express");
+const session = require("express-session");
 const path = require("path");
 const { Pool } = require("pg");
 
 const validateItem = require("../js/validateItem");
+const PgSessionStore = connectPgSimple(session);
 const app = express();
 
 const projectRoot = path.join(__dirname, "..");
@@ -176,6 +180,219 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ error: message, message });
   }
   return next(err);
+});
+
+// PostgreSQL-backed sessions, registered before the API routes.
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  console.warn(
+    "SESSION_SECRET is not set; using an insecure development fallback. Set SESSION_SECRET in .env before deploying.",
+  );
+}
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+app.use(
+  session({
+    cookie: {
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+    resave: false,
+    saveUninitialized: false,
+    secret: sessionSecret || "dev-only-insecure-secret",
+    store: new PgSessionStore({
+      createTableIfMissing: true,
+      pool,
+      tableName: "session",
+    }),
+  }),
+);
+
+// Public account fields: never expose password_hash.
+function publicAccount(row) {
+  const account = {};
+  account.id = row.id;
+  account.username = row.username;
+  account.email = row.email;
+  account.can_submit = row.can_submit;
+  account.created_at = row.created_at;
+  account.last_login = row.last_login;
+  return account;
+}
+
+app.post("/api/accounts", async (req, res) => {
+  const body = req.body || {};
+  const username =
+    typeof body.username === "string" ? body.username.trim() : "";
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = body.password;
+
+  if (!username) {
+    const message = "Username is required.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (!/^[A-Za-z0-9_.-]{3,50}$/.test(username)) {
+    const message =
+      "Username must be 3-50 characters and contain only letters, numbers, underscores, hyphens, or dots.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (!email) {
+    const message = "Email is required.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const message = "Enter a valid email address.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (typeof password !== "string" || password.length === 0) {
+    const message = "Password is required.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (password.length < 8) {
+    const message = "Password must be at least 8 characters long.";
+    return res.status(400).json({ error: message, message });
+  }
+
+  try {
+    const passwordHash = await bcrypt.hash(password, 10);
+    const { rows } = await pool.query(
+      `INSERT INTO accounts (username, email, password_hash)
+       VALUES ($1, $2, $3)
+       RETURNING id, username, email, can_submit, created_at, last_login`,
+      [username, email, passwordHash],
+    );
+
+    return res.status(201).json(publicAccount(rows[0]));
+  } catch (error) {
+    if (error.code === "23505") {
+      const message =
+        error.constraint === "accounts_email_key"
+          ? "Email is already registered."
+          : error.constraint === "accounts_username_key"
+            ? "Username is already registered."
+            : "Username or email is already registered.";
+      return res.status(409).json({ error: message, message });
+    }
+
+    console.error(error);
+    const message = "Failed to register account.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+app.post("/api/auth/login", async (req, res) => {
+  const body = req.body || {};
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = body.password;
+
+  if (!email) {
+    const message = "Email is required.";
+    return res.status(400).json({ error: message, message });
+  }
+  if (typeof password !== "string" || password.length === 0) {
+    const message = "Password is required.";
+    return res.status(400).json({ error: message, message });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, username, email, password_hash, can_submit,
+              created_at, last_login
+       FROM accounts WHERE email = $1`,
+      [email],
+    );
+    const account = rows[0];
+    const passwordValid = account
+      ? await bcrypt.compare(password, account.password_hash)
+      : false;
+
+    if (!account || !passwordValid) {
+      const message = "Invalid email or password.";
+      return res.status(401).json({ error: message, message });
+    }
+
+    const { rows: updatedRows } = await pool.query(
+      `UPDATE accounts SET last_login = CURRENT_TIMESTAMP
+       WHERE id = $1 RETURNING id, username, email, can_submit, created_at, last_login`,
+      [account.id],
+    );
+
+    req.session.regenerate((regenerateError) => {
+      if (regenerateError) {
+        console.error(regenerateError);
+        const message = "Failed to log in.";
+        return res.status(500).json({ error: message, message });
+      }
+
+      req.session.userId = updatedRows[0].id;
+      return req.session.save((saveError) => {
+        if (saveError) {
+          console.error(saveError);
+          const message = "Failed to log in.";
+          return res.status(500).json({ error: message, message });
+        }
+
+        return res.status(200).json(publicAccount(updatedRows[0]));
+      });
+    });
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to log in.";
+    return res.status(500).json({ error: message, message });
+  }
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  if (!req.session) {
+    return res.status(200).json({ message: "Logged out successfully." });
+  }
+
+  return req.session.destroy((error) => {
+    if (error) {
+      console.error(error);
+      const message = "Failed to log out.";
+      return res.status(500).json({ error: message, message });
+    }
+
+    res.clearCookie("connect.sid", {
+      httpOnly: true,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+    return res.status(200).json({ message: "Logged out successfully." });
+  });
+});
+
+app.get("/api/auth/me", async (req, res) => {
+  if (!req.session?.userId) {
+    const message = "Not authenticated.";
+    return res.status(401).json({ error: message, message });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, username, email, can_submit, created_at, last_login
+       FROM accounts WHERE id = $1`,
+      [req.session.userId],
+    );
+
+    if (rows.length === 0) {
+      const message = "Not authenticated.";
+      return res.status(401).json({ error: message, message });
+    }
+
+    return res.status(200).json(publicAccount(rows[0]));
+  } catch (error) {
+    console.error(error);
+    const message = "Failed to load account.";
+    return res.status(500).json({ error: message, message });
+  }
 });
 
 app.get("/api/scenarios", async (req, res) => {
