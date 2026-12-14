@@ -27,6 +27,12 @@
   </head>
 
   <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <noscript>
+      <p class="message m-4">
+        ScamScan needs JavaScript to submit a scenario. Please enable JavaScript
+        and reload the page.
+      </p>
+    </noscript>
     <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
 
     <main
@@ -811,7 +817,7 @@
         const isEditing = Boolean(editId);
         const url = isEditing
           ? `/api/submissions/${encodeURIComponent(editId)}`
-          : "/api/scenarios";
+          : "/api/submissions";
         const method = isEditing ? "PUT" : "POST";
 
         try {

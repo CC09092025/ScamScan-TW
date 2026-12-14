@@ -71,7 +71,9 @@ async function loadComponent(selector, file) {
     return;
   }
 
-  element.innerHTML = await response.text();
+  const html = await response.text();
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  element.replaceChildren(...parsed.body.childNodes);
 
   // Initialize Lucide icons
   createIcons({ icons: lucideIcons });

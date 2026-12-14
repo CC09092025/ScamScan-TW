@@ -139,7 +139,7 @@ function renderSubmissions(submissions, { onDelete } = {}) {
 
     const del = createElement(
       "button",
-      "btn-danger inline-flex items-center justify-center rounded-control border-2 border-danger-border px-3 py-1.5 text-xs font-semibold transition-colors",
+      "btn-danger inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border-2 border-danger-border px-3 py-1.5 text-xs font-semibold transition-colors",
       "Delete",
     );
     del.type = "button";
@@ -360,6 +360,12 @@ async function loadAccountPage() {
       button.textContent = "Deleting…";
     }
 
+    const status = byId("submissions-status");
+    if (status) {
+      status.textContent = "";
+      setVisible(status, false);
+    }
+
     try {
       const response = await fetch(`/api/submissions/${encodeURIComponent(submission.id)}`, {
         method: "DELETE",
@@ -377,7 +383,10 @@ async function loadAccountPage() {
         button.disabled = false;
         button.textContent = "Delete";
       }
-      window.alert("Could not delete the submission. Please try again.");
+      if (status) {
+        status.textContent = "Could not delete the submission. Please try again.";
+        setVisible(status, true);
+      }
     }
   }
 

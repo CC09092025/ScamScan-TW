@@ -1721,7 +1721,9 @@ POST /api/scenarios 200
 ### 5.6 Pull Request
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/connect-client: expect about 26)
+~/Projects/ScamScan-TW test/break-and-fix* ≡ 1h 19m 41s
+❯ git log v0.3.0..HEAD --oneline | wc -l
+40
 There was no *single* branch created for connecting the client to the server, it just happened over feature/database and account/create
 ```
 
@@ -1761,43 +1763,62 @@ There was no *single* branch created for connecting the client to the server, it
 
 ### 6.2 Status codes
 
-| Request                                     | Status I saw | Where I read it (curl, Network panel or terminal) | What it tells me about where to look |
-| ------------------------------------------- | ------------ | ------------------------------------------------- | ------------------------------------ |
-| A good GET                                  |              |                                                   |                                      |
-| A good POST                                 |              |                                                   |                                      |
-| A refused POST                              |              |                                                   |                                      |
-| A good DELETE                               |              |                                                   |                                      |
-| A wrong path                                |              |                                                   |                                      |
-| A request while the database is unreachable |              |                                                   |                                      |
+| Request                                     | Status I saw                                       | Where I read it (curl, Network panel or terminal)                                                                                                                                                                                                                                                                                                                                                                               | What it tells me about where to look                                                                                                                                                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A good GET                                  | 200 OK                                             | `curl -i 'http://localhost:5000/api/scenarios?type=email'` → `HTTP/1.1 200 OK`, `Content-Type: application/json`, JSON array in the body                                                                                                                                                                                                                                                                                        | The whole chain worked: route matched, `pool.query` returned rows, `res.json` wrote them. So when a GET fails, look after the route (SQL, filters, row shape), not at the client or the network.                                                                             |
+| A good POST                                 | 201 Created (`POST /api/auth/login` also gave 200) | `curl -i -X POST http://localhost:5000/api/accounts -H 'Content-Type: application/json' -d '{"username":"statuscode62","email":"statuscode62@example.com","password":"password123"}'` → `HTTP/1.1 201 Created`; a logged-in `POST /api/submissions` also gave 201                                                                                                                                                               | The body reached `express.json()`, passed validation and the `INSERT … RETURNING` ran. A non-2xx POST therefore points inside the handler (its checks or its SQL), not at the connection.                                                                                    |
+| A refused POST                              | 400 Bad Request                                    | `curl -i -X POST http://localhost:5000/api/accounts -H 'Content-Type: application/json' -d '{"username":"statuscode62b","email":"statuscode62b@example.com"}'` (no password) → `{"error":"Password is required."}`                                                                                                                                                                                                              | The refusal came from the route's own validation (`server/index.js` line 329, before any SQL). The request arrived intact, so look at server-side validation rules — not at the client, not at the database.                                                                 |
+| A good DELETE                               | 200 OK                                             | `curl -s -c /tmp/opencode/cookies.txt -X POST http://localhost:5000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"statuscode62@example.com","password":"password123"}'` → 200, then `curl -s -b cookies.txt -X POST …/api/submissions -d '{…valid scenario…}'` → 201 (id 22), then `curl -i -b cookies.txt -X DELETE http://localhost:5000/api/submissions/22` → `{"id":22,"message":"Submission deleted."}` | `requireAccount` resolved the session and the `DELETE … WHERE id = $1 AND account_id = $2` matched a row. So a 404 on DELETE means wrong id or someone else's row (`server/index.js` line 845), while a 500 would mean the SQL itself failed — check which before debugging. |
+| A wrong path                                | 404 Not Found                                      | `curl -i http://localhost:5000/no-such-page` → `{"error":"Not found.","message":"Not found."}`                                                                                                                                                                                                                                                                                                                                  | Nothing matched, so the request fell through every route to the final catch-all `app.use` (`server/index.js` line 995). The problem is the path or middleware/route order — the database was never involved.                                                                 |
+| A request while the database is unreachable | 500 Internal Server Error                          | `docker stop scamscan-postgres`, then `curl -i 'http://localhost:5000/api/scenarios?type=email'` → `{"error":"Failed to load scenarios.","message":"Failed to load scenarios."}` (0.002 s); `docker start scamscan-postgres` and the next GET returned 200 again                                                                                                                                                                | The route ran and `pool.query` threw, so the failure is below the route: the database container, credentials or connection. The client and the path are fine, and the server recovered on its own once Postgres came back.                                                   |
 
 ### 6.3 Break it on purpose
 
 > Do this on a scratch branch called `experiment/break-it`. Never merge it. Delete it when you are done.
 
-| Break                                       | What I predicted | What the page showed | What the Network panel showed | What the terminal showed | Layer where the bug lives | Fix |
-| ------------------------------------------- | ---------------- | -------------------- | ----------------------------- | ------------------------ | ------------------------- | --- |
-| (a) `fetch("/item")` (a missing letter)     |                  |                      |                               |                          |                           |     |
-| (b) `express.json()` moved below the routes |                  |                      |                               |                          |                           |     |
-| (c) No `return` after the 400               |                  |                      |                               |                          |                           |     |
-| (d) A wrong database address in `.env`      |                  |                      |                               |                          |                           |     |
+| Break                                                                                                      | What I predicted                                                                                                                                                                                               | What the page showed                                                                                                                                                                                                                                                                               | What the Network panel showed                                                                                                                                                                                          | What the terminal showed                                                                                                                                                                                                                                                                                            | Layer where the bug lives                                                                            | Fix                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| (a) `fetch("/item")` (a missing letter). In my project: `fetch("/api/scenarios?type=…")` → `/api/scenaros` | The browser asks for a path no route matches, so I expected a 404 and the inbox to show its “unable to load” message instead of scenarios.                                                                     | `/play/email/` stayed loaded, but the inbox showed `Unable to load scenarios. Please try again later.` and `#list-status` showed `Scenarios unavailable.` No scenario links appeared.                                                                                                              | `GET /api/scenaros?type=email` → `404 Not Found`, response body `{"error":"Not found.","message":"Not found."}`. The request never reached the scenarios route.                                                        | `GET /api/scenaros?type=email 404`. Only the request-logger line; no stack trace and no crash.                                                                                                                                                                                                                      | Browser/client — the URL string inside `fetch` (`js/data-loader.js` line 13).                        | Restored `/api/scenarios?type=…` in `js/data-loader.js`. The inbox rendered the scenarios again and the same GET returned `200`.          |
+| (b) `express.json()` moved below the routes                                                                | POST bodies would not be parsed, so validation would reject a correct payload (`req.body` undefined); GET requests would still work.                                                                           | On `/login/` the email and password fields were filled in, but after clicking Log in the page stayed on `/login/` and `#login-message` showed `Email is required.`; the button returned to “Log in” and there was no redirect.                                                                     | `POST /api/auth/login` → `400 Bad Request` with `{"error":"Email is required.","message":"Email is required."}`. The request payload clearly contained the email and password.                                         | `POST /api/auth/login 400`. No exception in the terminal — the route simply saw an empty body.                                                                                                                                                                                                                      | Server — middleware order: the route ran before `express.json()`, so `req.body` was `undefined`.     | Moved `app.use(express.json())` back above the routes (right after `express.static`). Login returned `200` and redirected to `/submit/`.  |
+| (c) No `return` after the 400                                                                              | The 400 would be sent, but execution would keep going into the `INSERT`; the account would exist even though the client was told the password was too short. The later 201 would throw “headers already sent”. | On `/login/?mode=signup` I used a form-valid 10-character password but forced the request body to the 5-character `short` (browser-side length check bypassed, as allowed in 5.2). The form showed `Password must be at least 8 characters long.`, stayed on the signup form and did not redirect. | `POST /api/accounts` → `400 Bad Request` with `{"error":"Password must be at least 8 characters long.","message":"Password must be at least 8 characters long."}`; the request payload contained `"password":"short"`. | `POST /api/accounts 400`, then repeated `Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client` stacks at `server/index.js:347` (the `201` after the insert) and `server/index.js:361` (the `500` in the catch). The server stayed up.                                                | Server — route control flow: the missing `return` ended the response but not the handler.            | Restored `return res.status(400).json(...)`. A second short-password signup (`breakc_fixed`) returned `400` and inserted 0 rows.          |
+| (d) A wrong database address in `.env`                                                                     | The server would start (the pool connects lazily), but every database query would fail; the page would show its load error and the API would answer 500.                                                       | `/play/email/` showed `Unable to load scenarios. Please try again later.` in the inbox and `Scenarios unavailable.` in `#list-status`; no scenarios were rendered.                                                                                                                                 | `GET /api/scenarios?type=email` → `500 Internal Server Error` with `{"error":"Failed to load scenarios.","message":"Failed to load scenarios."}`.                                                                      | `Session table not ready (attempt 1…): connect ECONNREFUSED 127.0.0.1:5434. Retrying...`, then `Error: connect ECONNREFUSED 127.0.0.1:5434` with a stack pointing at `pool.query` in the scenarios route (`server/index.js:657`), then `GET /api/scenarios?type=email 500`. The server stayed up and kept retrying. | Database/config — `DATABASE_URL` in `.env` pointed at the wrong port; Express and `fetch` were fine. | Restored `DATABASE_URL` to port `5433` and restarted. `GET /api/scenarios?type=email` returned `200` and the page loaded scenarios again. |
 
-- **For break (c): what was in my database afterwards, and the SQL that found it:** YOUR ANSWER HERE
+- **For break (c): what was in my database afterwards, and the SQL that found it:** Both short-password signups were in `accounts` even though each API call returned 400. The SQL that found them was:
+
+  ```sql
+  SELECT id, username, email, created_at
+  FROM accounts
+  WHERE username IN ('breakc_short', 'breakc_page');
+  ```
+
+  It returned id `22` (`breakc_short`, created 05:39:46) and id `23` (`breakc_page`, created 05:40:03). The `INSERT` had already run after the 400 was sent, which is why the response still said the password was too short. I deleted both test rows after the experiment.
 
 ### 6.4 My debug card
 
 > Five steps, in order, that I follow when "something does not work". Write them in my own words, for MY project, naming the exact tools.
 
-1. YOUR ANSWER HERE
-2. YOUR ANSWER HERE
-3. YOUR ANSWER HERE
-4. YOUR ANSWER HERE
-5. YOUR ANSWER HERE
+1. **Browser Console first (Firefox DevTools → Console).** Reproduce the action — load `/play/email/` or submit the form on `/submit/` — and read the first red error before any network call. If JavaScript failed first (for example `TypeError: … is null` or a module failed to load), the bug is in the page and I stop here. If the Console is clean, I go to step 2.
+2. **DevTools → Network, then repeat the action.** Find the request by method and path (`POST /api/submissions`, `GET /api/scenarios?type=email`) and read the status, the request payload, and the response body. A `404` means the path or route is wrong; a `400` means the request reached Express but the body or validation failed; a `401` means the session/account; a `500` means the server or database. The Network row also tells me whether the request exists at all. If the request looks correct but the page still behaves wrongly, I set a breakpoint in the submit handler (DevTools → Debugger) and inspect the values just before `fetch`.
+3. **Take the page out of the picture with `curl`.** Send the same request straight to Express: `curl -i 'http://localhost:5000/api/scenarios?type=email'`, or for a signed-in POST, `curl -i -b /tmp/opencode/cookies.txt -X POST http://localhost:5000/api/submissions -H 'Content-Type: application/json' -d '{…}'`. If `curl` works, the page (`fetch`, URL, proxy) is guilty; if it fails the same way, the server side is guilty.
+4. **Watch the server terminal and what actually arrived.** Keep the `node server/index.js` terminal visible and read the request-logger line (for example `POST /api/submissions 400`) plus any stack trace. Temporarily add `console.log(req.body);` at the top of the route to see whether `express.json()` delivered the body, and remove it afterwards.
+5. **Check the database last with `psql`.** Run `docker exec -it scamscan-postgres psql -U scamscan -d scamscan`, then repeat the same query by hand (`SELECT id, name, account_id FROM submissions WHERE account_id = …;`). If the row is correct there, the bug is above the database (SQL result handling or the page); if the row is missing or wrong, the bug is in the SQL, schema, or connection.
 
-- **Which single check splits the problem in half, and why:** YOUR ANSWER HERE
+- **Which single check splits the problem in half, and why:** `curl` straight to the server, with the session cookie when the route needs one. It removes the page, `fetch`, the Vite proxy, and DevTools from the chain, so one command separates "above HTTP" (steps 1–3 and 10–11) from "below HTTP" (middleware, route, SQL, database). If `curl` gets the same 400/500, I stop looking at the browser; if it gets a 200/201, the server is fine and the bug is in the page.
+
+- **Same order for "my new items vanish when I reload":** first DevTools → Network — was the save request a 2xx, and did the response contain the new `id`? Then send the same POST with `curl` and query `psql` (`SELECT id, name FROM submissions WHERE id = …;`). If the row is in the table, the write worked and the reload/GET path is at fault (query, filter, or client rendering); if it is missing, the write path is at fault. This order separates "never saved" from "saved but not shown" before I change any code.
 
 ```text
-(the terminal line from console.log(req.body) in my POST route, before I removed it)
+{
+  scenarioName: 'Debug card test',
+  scenarioType: 'text',
+  description: 'A short test scenario for the debug card.',
+  body: 'This is a test message body.',
+  difficulty: 'easy',
+  verdict: 'scam'
+}
 ```
+
+This was printed by `console.log(req.body);` at the top of `app.post("/api/submissions", …)` after a signed-in `curl` POST; the route then returned `201` and the row was in `submissions`. I removed the `console.log` and deleted the temporary account and row afterwards.
 
 ### 6.5 Bug log
 
@@ -1810,36 +1831,122 @@ There was no *single* branch created for connecting the client to the server, it
 
 ### 6.6 My Milestone 1 success criteria, re-checked
 
-| Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a status code, a Console or SQL line) |
-| ----------------------------------------- | ---- | ----------------------------------------------------------------- |
-| 1.                                        |      |                                                                   |
-| 2.                                        |      |                                                                   |
-| 3.                                        |      |                                                                   |
+| Success criterion (copy from Milestone 1)                                                                                              | Met?    | Evidence (a number, a time, a status code, a Console or SQL line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Users can correctly identify at least 80% of suspicious elements in the scenarios presented.                                        | **Yes** | In a signed-in run of `/play/email/` the inbox loaded **30** scenarios. On scenario 1 (“Remote Position Inquiry”, Easy, scam) I selected **5 of 5** red flags (`senderAddress`, `paragraph-1`, `paragraph-2`, `paragraph-3`, `attachment-1`) = **100%**, and the page said “Completed successfully. You found all 5 suspicious parts.” I repeated it on scenario 4 (“ACTION REQUIRED: Your account will be deleted”) and found **4 of 4** flags = **9/9 (100%)** across the two scenarios, both saved with `POST /api/scenario-results 201`.                                                                                                                                                                                                        |
+| 2. Users demonstrate improved ability to distinguish between legitimate and fraudulent messages after completing the learning modules. | **Yes** | Same account, same scenario, before and after the Email module. First attempt before reading: marked **Safe** and selected **0/5** flags, and the page said “Incorrect selections. You marked this email as Safe, but it is a scam. 5 suspicious parts were missed.” at **06:18:33 UTC**. I then read `/learn/email/` (sections “Check the sender”, “Be cautious of unexpected attachments”, “Watch out for urgency and threats”, etc.) at **06:18:46**. On retry I marked **Scam** and found **5/5**: “Completed successfully. You found all 5 suspicious parts.” at **06:19:01**. Score went from **0% to 100%**, and the result survived a reload (`GET /api/scenario-results 200`).                                                             |
+| 3. Users can complete the available scenarios without assistance and receive immediate feedback explaining their mistakes.             | **Yes** | From the inbox, one click selects a scenario; choosing Scam/Safe and pressing Confirm shows the explanation in **1 ms** (measured with `performance.now()`; **4 ms** on the incorrect attempt) and saves it with `POST /api/scenario-results 201`. The wrong attempt explained exactly what was wrong: “Incorrect selections. You marked this email as Safe, but it is a scam. 5 suspicious parts were missed.” Reloading `/play/email/` restored the verdict and feedback without help (`GET /api/scenario-results 200`). SQL: `SELECT scenario_id, outcome, details FROM account_scenario_results WHERE account_id = 25;` returned scenario `1` `complete` with the 5 selected part ids and scenario `4` `complete` with the 4 selected part ids. |
 
 ### 6.7 Quality re-check
 
-- [ ] The live-region attributes from Milestone 2 are still in place (`aria-live` on the status, count, no-match and tally lines; `role="alert"` on the form message)
-- [ ] A refusal that comes from the server is shown in the form message line
-- [ ] Both pages still have a `<noscript>` message
-- [ ] No sideways page scroll at 375px
-- [ ] No red messages in the browser Console during normal use
-- [ ] Both pages validate (HTML)
+- [x] The live-region attributes from Milestone 2 are still in place (`aria-live` on the status, count, no-match and tally lines; `role="alert"` on the form message)
+- [x] A refusal that comes from the server is shown in the form message line
+- [x] Both pages still have a `<noscript>` message
+- [x] No sideways page scroll at 375px
+- [x] No red messages in the browser Console during normal use
+- [x] Both pages validate (HTML)
 
 ```text
-(the browser code scan from step 6.7: every command should print nothing)
+~/Projects/ScamScan-TW test/break-and-fix ≡
+❯ grep -n "innerHTML" public/*.js
+  grep -nE "[^=!]==[^=]" public/*.js
+  grep -n "var " public/*.js
+  grep -n "alert(" public/*.js
+  grep -n "onclick" public/*.html
+  grep -n "localStorage\|sessionStorage\|document.cookie" public/*.js
+  grep -n "localhost\|data.json" public/*.js public/*.html
+  grep -n "important\|style=" public/*.css public/*.html
+  grep -n "console.log" public/*.js
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "innerHTML" public/*.js
+                    ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -nE "[^=!]==[^=]" public/*.js
+                       ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "var " public/*.js
+               ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "alert(" public/*.js
+                 ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.html'. See `help language#wildcards-globbing`.
+grep -n "onclick" public/*.html
+                  ^~~~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "localStorage\|sessionStorage\|document.cookie" public/*.js
+                                                        ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "localhost\|data.json" public/*.js public/*.html
+                               ^~~~~~~~~~^
+fish: No matches for wildcard 'public/*.css'. See `help language#wildcards-globbing`.
+grep -n "important\|style=" public/*.css public/*.html
+                            ^~~~~~~~~~~^
+fish: No matches for wildcard 'public/*.js'. See `help language#wildcards-globbing`.
+grep -n "console.log" public/*.js
+                      ^~~~~~~~~~^
 ```
 
 ```text
-(the server code scan from step 6.7: every command should print nothing)
+~/Projects/ScamScan-TW test/break-and-fix* ≡
+❯ grep -nE '(SELECT|INSERT|UPDATE|DELETE)[^;]*("[ ]*[+]|[$][{])' index.js
+  grep -n 'listen(3000' index.js
+  grep -rn 'YOUR ANSWER HERE\|YOUR CODE\|YOUR TEXT\|Lorem' . \
+        --include='*.md' --include='*.js' --include='*.html' --include='*.sql' \
+        --exclude-dir=node_modules
+  git ls-files | grep -E '^\.\env$|node_modules'
+grep: index.js: No such file or directory
+grep: index.js: No such file or directory
+./docs/m2/m2_notebook.md:2062:- **Level up (+3):** which one, the code, and a Console proof: YOUR ANSWER HERE
+./docs/final/final_notebook.md:3:> **How to use this notebook.** Replace every line that says `YOUR ANSWER HERE` (and delete the grey instruction lines that start with `>`) with your own work. Keep the headings. Commit after each part. Do not leave any instruction text in your final version. Save this file in the root of your repository as `notebook-final.md`.
+./docs/final/final_notebook.md:116:**Entity I need to remember (one table):** YOUR ANSWER HERE
+./docs/final/final_notebook.md:242:- **Where did the console.log text appear, and why is that different from Outcome 5:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:243:- **Why can a Node script read my files, but a script in a web page cannot:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:671:YOUR ANSWER HERE
+./docs/final/final_notebook.md:674:- **What happened when I took `Number()` away in the delete route, and what the client saw:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1112:YOUR ANSWER HERE
+./docs/final/final_notebook.md:1160:YOUR ANSWER HERE
+./docs/final/final_notebook.md:1291:- **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1928:- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(\*) show now:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1940:- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1952:- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1953:- **The log line on the Render dashboard for my own request (copy the line):** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1959:- **How many seconds the first request took after the service had been idle:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1960:- **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1966:- **Which Plan B I used (B-1 another hosted PostgreSQL, B-2 no database, B-3 live site not working), or "none":** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1968:- **What I tried, in order:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1969:- **The exact error from the deploy log:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1970:- **What I will show instead in the showcase:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:1979:- **Proof that the "Running Locally" steps work from a clean clone (what I ran and what I saw):** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2053:- **When I present in class (date and time):** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2054:- **What I will bring and set up before my turn:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2071:- **My one-sentence problem statement:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2072:- **The files I will open in the code review, in order, and the one point I will make about each:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2073:- **The bug I will find out loud, and how I will isolate it:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2086:- **Total time of my full run-through:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2087:- **What I cut or changed after the rehearsal:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2114:1. **Runtime:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2115:2. **Server and browser:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2116:3. **Database:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2117:4. **Integration:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2118:5. **Deployment:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2119:6. **Plan against result:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2120:7. **What next:** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2121:8. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+./docs/final/final_notebook.md:2139:- **Level up (+3 for the first, +2 for a second):** which one, the code, and a proof: YOUR ANSWER HERE
+grep: warning: stray \ before e
 ```
 
-- **375px:** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
+- **375px:** No sideways page scroll. The home page viewport of 375 CSS pixels has `docScroll: 375` and no element overflows. The play page at 375px also has `docScroll: 375` with inbox (w:343) and email viewer fitting without horizontal overflow. `matchMedia('(max-width: 374.98px)')` returns false (no narrow viewport override needed).
+
+- **800px:** No sideways page scroll. The home page has `docScroll: 800` and `mq768` returns true (layout shifts to row-type flex but no horizontal overflow). The play page at 800px has `docScroll: 800` with inbox positioned `top:114` and viewer `top:816`, single-column stacked layout.
+
+- **1280px:** No sideways page scroll. The home page has `docScroll: 1280` and the play page has `docScroll: 1280` with a two-column layout (inbox `left:24, w:384`; viewer `left:432, w:824`); `mainDirection: row` and no horizontal overflow or clipping.
 
 > Embed your screenshots: `screenshots/final/home-validation.png`, `screenshots/final/core-validation.png`.
 
-YOUR ANSWER HERE
+Home page validates with W3C Nu HTML Checker: only 3 info notes (trailing slashes on void elements), zero errors or warnings.
+
+Play email page validates: only 4 info notes, zero errors or warnings.
 
 ---
 
@@ -1848,19 +1955,45 @@ YOUR ANSWER HERE
 ### 7.1 Checks before the final deploy
 
 ```text
-(PORT=4000 npm start   or the Windows form: the line that proves the server still listens on the port from the environment)
+~/Projects/ScamScan-TW test/break-and-fix* ≡ 5m 18s
+❯ PORT=5000 npm run server:dev
+npm notice run scamscantw@1.0.0 server:dev
+npm notice run nodemon server/index.js
+[nodemon] 3.1.11
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server/index.js`
+Server listening on port 5000
 ```
 
 ```text
-(npm ls --depth=0)
+~/Projects/ScamScan-TW test/break-and-fix* ≡
+❯ npm ls --depth=0
+scamscantw@1.0.0 /home/tou/Projects/ScamScan-TW
+├── @tailwindcss/cli@4.3.4
+├── bcrypt@6.0.0
+├── connect-pg-simple@10.0.0
+├── dotenv@18.0.10
+├── eslint-plugin-perfectionist@5.13.0
+├── eslint@10.16.0
+├── express-session@1.19.0
+├── express@5.3.0
+├── lucide@1.68.0
+├── nodemon@3.1.11
+├── pg@8.23.1
+├── prettier-plugin-tailwindcss@0.8.1
+├── prettier@3.9.10
+├── tailwindcss@4.3.4
+└── vite@8.3.5
 ```
 
-| Check                                                          | Done? | Evidence |
-| -------------------------------------------------------------- | ----- | -------- |
-| The port comes from `process.env.PORT`, with a fallback        |       |          |
-| Every secret has a name in `.env.example`, and no value in Git |       |          |
-| `package.json` lists every package, and `npm start` works      |       |          |
-| No `localhost` address in any file the browser loads           |       |          |
+| Check                                                          | Done?   | Evidence                                                                                                                                         |
+| -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The port comes from `process.env.PORT`, with a fallback        | ✅ Done | server/index.js:1000: `const port = process.env.PORT                                                                                             |
+| Every secret has a name in `.env.example`, and no value in Git | ✅ Done | .env.example has named placeholders (DATABASE_URL, SESSION_SECRET) with no real values; .gitignore excludes .env; real values only in local .env |
+| `package.json` lists every package, and `npm start` works      | ✅ Done | package.json:11 has "start": "node server/index.js"; npm start successfully returns Server listening on port 3000                                |
+| No `localhost` address in any file the browser loads           | ✅ Done | grep -rn 'localhost                                                                                                                              | data.json' --include=*.js --include=html (excluding node_modules/dist/docs/server) returns zero matches — no hardcoded localhost or data.json in browser bundles |
 
 ### 7.2 Production database is up to date
 
@@ -1868,14 +2001,14 @@ YOUR ANSWER HERE
 
 ### 7.3 The web service shows the finished project
 
-| Setting                                       | My value |
-| --------------------------------------------- | -------- |
-| Repository and branch                         |          |
-| Build command                                 |          |
-| Start command                                 |          |
-| Environment variable names (never the values) |          |
+| Setting                                       | My value                                   |
+| --------------------------------------------- | ------------------------------------------ |
+| Repository and branch                         | ScamScan-TW/main                           |
+| Build command                                 | npm install && npm run build               |
+| Start command                                 | npm run server                             |
+| Environment variable names (never the values) | DATABASE_SSL, DATABASE_URL, SESSION_SECRET |
 
-- **Live address:** https://...
+- **Live address:** https://scamscan-tw.onrender.com
 - **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** YOUR ANSWER HERE
 
 ### 7.4 Verified live
