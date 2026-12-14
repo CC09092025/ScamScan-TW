@@ -1,44 +1,8 @@
 import { createEmailPartSelector } from "./email-selector.js";
-
-export const REVIEW_OUTCOMES = {
-  COMPLETE: "complete",
-  INCORRECT: "incorrect",
-  MISSED: "missed",
-};
+import { evaluateReview, REVIEW_OUTCOMES } from "./review-core.js";
 
 function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-export function evaluateEmailReview({ parts, scenario, verdict }) {
-  const flags = new Set(
-    (scenario?.redFlags ?? []).map((redFlag) => redFlag?.field).filter(Boolean),
-  );
-  const selected = new Set((parts ?? []).map((part) => part.id));
-  const expectedVerdict = scenario?.isScam ? "scam" : "safe";
-  const correctVerdict = verdict === expectedVerdict;
-  const extra = [...selected].filter((id) => !flags.has(id));
-  const found = [...flags].filter((id) => selected.has(id));
-  const missed = [...flags].filter((id) => !selected.has(id));
-
-  let outcome = REVIEW_OUTCOMES.COMPLETE;
-
-  if (!correctVerdict || extra.length > 0) {
-    outcome = REVIEW_OUTCOMES.INCORRECT;
-  } else if (missed.length > 0) {
-    outcome = REVIEW_OUTCOMES.MISSED;
-  }
-
-  return {
-    correctVerdict,
-    expectedVerdict,
-    extra,
-    flags,
-    found,
-    missed,
-    outcome,
-    selected,
-  };
 }
 
 function buildReviewMessage(result, verdict) {
@@ -151,7 +115,7 @@ export function createEmailReview({
       return;
     }
 
-    const result = evaluateEmailReview({ parts, scenario, verdict });
+    const result = evaluateReview({ parts, scenario, verdict });
     const message = buildReviewMessage(result, verdict);
 
     setLocked(true);
@@ -206,7 +170,9 @@ export function createEmailReview({
     }
 
     const nextVerdict =
-      saved.verdict === "scam" || saved.verdict === "safe" ? saved.verdict : null;
+      saved.verdict === "scam" || saved.verdict === "safe"
+        ? saved.verdict
+        : null;
     const selectedPartIds = Array.isArray(saved.selectedPartIds)
       ? saved.selectedPartIds
       : [];
@@ -221,7 +187,7 @@ export function createEmailReview({
     setLocked(true);
 
     const parts = selector?.getSelectedParts?.() ?? [];
-    const result = evaluateEmailReview({ parts, scenario, verdict });
+    const result = evaluateReview({ parts, scenario, verdict });
     const message = buildReviewMessage(result, verdict);
     showFeedback(result, message);
 

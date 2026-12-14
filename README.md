@@ -200,6 +200,7 @@ ScamScanTW/
 │   ├── email-review.js           # Email scoring and feedback
 │   ├── message-*.js              # Text-message rendering and review
 │   ├── website-*.js              # Website rendering and review
+│   ├── review-core.js            # Shared review outcomes and scoring
 │   ├── scenario-results.js       # Save/load/clear per-user progress
 │   ├── account.js                # Account page logic
 │   └── validateItem.js           # Submission validation used by the server
@@ -636,6 +637,8 @@ The frontend modules mirror the three implemented scenario formats:
 | Email         | `email`         | `email-renderer.js`, `email-selector.js`, `email-main.js`     | `email-review.js`   |
 | Text messages | `text-messages` | `message-renderer.js`, `message-main.js`                      | `message-review.js` |
 | Websites      | `websites`      | `website-blocks.js`, `website-renderer.js`, `website-main.js` | `website-review.js` |
+
+The shared outcome vocabulary and scoring logic live in `review-core.js`. Each format-specific review module imports them, and `scenario-results.js` imports only the outcome constants, so progress persistence does not pull in email UI code.
 
 ---
 
