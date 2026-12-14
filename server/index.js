@@ -887,7 +887,7 @@ function normalizeSubmission(body) {
   };
 }
 
-app.post("/api/scenarios", async (req, res) => {
+app.post("/api/submissions", async (req, res) => {
   const account = await requireAccount(req, res);
 
   if (!account) {
@@ -906,9 +906,6 @@ app.post("/api/scenarios", async (req, res) => {
 
   const data = normalized.data;
 
-  // Submissions are stored separately from the published scenarios
-  // until they are approved, so this inserts only into submissions.
-  // A single statement is atomic: no partially inserted records.
   try {
     const { rows } = await pool.query(
       `INSERT INTO submissions
@@ -928,43 +925,10 @@ app.post("/api/scenarios", async (req, res) => {
       ],
     );
 
-    return res.status(200).json(rows[0]);
+    return res.status(201).json(rows[0]);
   } catch (error) {
     console.error(error);
     const message = "Failed to save scenario.";
-    return res.status(500).json({ error: message, message });
-  }
-});
-
-app.delete("/api/scenarios", (req, res) => {
-  const message = "Scenario not found.";
-  return res.status(404).json({ error: message, message });
-});
-
-app.delete("/api/scenarios/:id", async (req, res) => {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id)) {
-    const message = "Scenario not found.";
-    return res.status(404).json({ error: message, message });
-  }
-
-  try {
-    // Child rows are removed by the schema's ON DELETE CASCADE.
-    const { rows } = await pool.query(
-      "DELETE FROM scenarios WHERE id = $1 RETURNING id",
-      [id],
-    );
-
-    if (rows.length === 0) {
-      const message = "Scenario not found.";
-      return res.status(404).json({ error: message, message });
-    }
-
-    return res.status(200).json({ id, message: "Scenario deleted." });
-  } catch (error) {
-    console.error(error);
-    const message = "Failed to delete scenario.";
     return res.status(500).json({ error: message, message });
   }
 });
