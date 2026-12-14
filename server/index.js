@@ -17,9 +17,21 @@ require("dotenv").config({
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  // Fail requests fast (instead of hanging) while the database is
+  // unreachable; the next request after it returns reconnects normally.
+  connectionTimeoutMillis: 5000,
   ...(process.env.DATABASE_SSL === "true"
     ? { ssl: { rejectUnauthorized: false } }
     : {}),
+});
+
+// When the database shuts down, its idle connections in the pool error
+// and the pool re-emits that as an "error" event. Without a listener,
+// EventEmitter throws and crashes the server. The pool has already
+// discarded the dead client by then, so logging is all that is needed;
+// new connections are made on demand once the database is back.
+pool.on("error", (error) => {
+  console.error("Database connection error:", error);
 });
 
 // A scenario's folder type is determined by which category-specific
@@ -192,6 +204,35 @@ if (!sessionSecret) {
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
+// connect-pg-simple caches its session-table creation attempt forever:
+// if that first attempt fails (e.g. the server started before the
+// database), every later session operation replays the same rejection
+// even after the database returns. Create the table here instead,
+// retrying until the database is reachable, and let the store run with
+// createTableIfMissing: false so a failed query is never cached.
+async function ensureSessionTable(attempt = 1) {
+  try {
+    await pool.query(`CREATE TABLE IF NOT EXISTS "session" (
+      "sid" varchar NOT NULL COLLATE "default",
+      "sess" json NOT NULL,
+      "expire" timestamp(6) NOT NULL,
+      CONSTRAINT "session_pkey" PRIMARY KEY ("sid")
+    )`);
+    await pool.query(
+      'CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire")',
+    );
+  } catch (error) {
+    console.warn(
+      `Session table not ready (attempt ${attempt}): ${error.message}. Retrying...`,
+    );
+    setTimeout(
+      () => ensureSessionTable(attempt + 1),
+      Math.min(1000 * attempt, 10000),
+    ).unref();
+  }
+}
+ensureSessionTable();
+
 app.use(
   session({
     cookie: {
@@ -204,7 +245,7 @@ app.use(
     saveUninitialized: false,
     secret: sessionSecret || "dev-only-insecure-secret",
     store: new PgSessionStore({
-      createTableIfMissing: true,
+      createTableIfMissing: false,
       pool,
       tableName: "session",
     }),
@@ -935,6 +976,19 @@ app.post("/api/submissions", async (req, res) => {
 
 app.get("/", (req, res) => {
   res.send("Server is running.");
+});
+
+// Errors forwarded here (e.g. by the session store while the database
+// is unreachable) get a JSON response instead of Express's HTML page,
+// so API clients see a normal failure and the next request can succeed
+// once the database is back.
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) {
+    return next(err);
+  }
+  const message = "Internal server error.";
+  return res.status(500).json({ error: message, message });
 });
 
 // Anything that has not matched a route above is a 404.
