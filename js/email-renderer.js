@@ -145,11 +145,7 @@ function renderCta(cta) {
     return null;
   }
 
-  const button = createElement(
-    "button",
-    "email-cta",
-    cta.label ?? "",
-  );
+  const button = createElement("button", "email-cta", cta.label ?? "");
 
   button.type = "button";
   button.id = "email-cta";

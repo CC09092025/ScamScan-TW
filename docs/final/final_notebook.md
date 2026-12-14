@@ -5,7 +5,7 @@
 **Student name:** Cartert Atkins
 **GitHub username:** CC09092025
 **Project name:** ScamScan
-**Live site:** https://...
+**Live site:** https://scamscan-tw.onrender.com/
 **Repository:** https://github.com/CC09092025/ScamScan-TW
 
 > This notebook is my own individual work. I wrote my own plan, code, tests and reflections. I can explain every line of my code.
@@ -2372,29 +2372,116 @@ alt-svc: h3=":443"; ma=86400
 </html>
 ```
 
+Since the scenario submission is behind a login, it's difficult to quickly demonstrate it with curl.
+
 ```text
-(curl -i of a live POST, then a live DELETE of that same item)
+curl 'https://scamscan-tw.onrender.com/api/submissions' \
+  --compressed \
+  -X POST \
+  -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0' \
+  -H 'Accept: */*' \
+  -H 'Accept-Language: en-US,en;q=0.9' \
+  -H 'Accept-Encoding: gzip, deflate, br, zstd' \
+  -H 'Referer: https://scamscan-tw.onrender.com/submit/' \
+  -H 'Content-Type: application/json' \
+  -H 'Origin: https://scamscan-tw.onrender.com' \
+  -H 'Sec-GPC: 1' \
+  -H 'Alt-Used: scamscan-tw.onrender.com' \
+  -H 'Connection: keep-alive' \
+  -H 'Cookie: [CENSORED] ' \
+  -H 'Sec-Fetch-Dest: empty' \
+  -H 'Sec-Fetch-Mode: cors' \
+  -H 'Sec-Fetch-Site: same-origin' \
+  -H 'Priority: u=0' \
+  -H 'Pragma: no-cache' \
+  -H 'Cache-Control: no-cache' \
+  --data-raw '{"scenarioName":"Test","scenarioType":"phone-calls","description":"Test","body":"Test","difficulty":"medium","verdict":"legitimate","attachments":[],"button":null}'
+
+{"id":1,"account_id":1,"name":"Test","type":"phone-calls","description":"Test","body":"Test","predicted_difficulty":"medium","is_scam":false,"submitted_at":"2026-12-14T06:57:29.467Z","status":"pending","specific_data":{}}
 ```
 
-- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** YOUR ANSWER HERE
-- **The log line on the Render dashboard for my own request (copy the line):** YOUR ANSWER HERE
+```text
+curl 'https://scamscan-tw.onrender.com/api/submissions/1' \
+  --compressed \
+  -X DELETE \
+  -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0' \
+  -H 'Accept: */*' \
+  -H 'Accept-Language: en-US,en;q=0.9' \
+  -H 'Accept-Encoding: gzip, deflate, br, zstd' \
+  -H 'Referer: https://scamscan-tw.onrender.com/account/' \
+  -H 'Origin: https://scamscan-tw.onrender.com' \
+  -H 'Sec-GPC: 1' \
+  -H 'Alt-Used: scamscan-tw.onrender.com' \
+  -H 'Connection: keep-alive' \
+  -H 'Cookie: [CENSORED]' \
+  -H 'Sec-Fetch-Dest: empty' \
+  -H 'Sec-Fetch-Mode: cors' \
+  -H 'Sec-Fetch-Site: same-origin' \
+  -H 'Priority: u=0' \
+  -H 'Pragma: no-cache' \
+  -H 'Cache-Control: no-cache'
 
-> Screenshots: `screenshots/final/live-home-1280.png`, `screenshots/final/live-core-375.png`, `screenshots/final/live-core-1280.png`, `screenshots/final/render-log.png`.
+  {"id":1,"message":"Submission deleted."}
+```
+
+- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** I logged into may account, I submitted a scenario, I navigated to my user dashboard, I deleted the scenario. I played a scenario and refreshed.
+- **The log line on the Render dashboard for my own request (copy the line):**
+
+```text
+GET / 200
+GET / 200
+GET /assets/rolldown-runtime-B8xr6ykz.js 200
+GET /assets/theme-BJ5MuJbe.js 200
+GET /assets/index-RVoLDz2w.js 200
+GET /assets/theme-BJ-RcJhz.css 200
+GET /components/header.html 200
+GET /components/footer.html 200
+GET /favicon.ico 404
+GET /api/auth/me 401
+GET /login/?next=%2F 200
+GET /assets/rolldown-runtime-B8xr6ykz.js 200
+GET /assets/theme-BJ-RcJhz.css 200
+GET /assets/login-index-RVoLDz2w.js 200
+GET /assets/theme-BJ5MuJbe.js 200
+GET /api/auth/me 401
+GET /components/header.html 200
+GET /components/footer.html 200
+GET /favicon.ico 404
+GET /api/auth/me 401
+POST /api/auth/login 200
+GET / 200
+GET /assets/index-RVoLDz2w.js 200
+GET /assets/theme-BJ5MuJbe.js 200
+GET /assets/rolldown-runtime-B8xr6ykz.js 200
+GET /assets/theme-BJ-RcJhz.css 200
+GET /components/footer.html 200
+GET /components/header.html 200
+GET /favicon.ico 404
+GET /api/auth/me 200
+GET /submit/ 200
+GET /assets/submit-index-RVoLDz2w.js 200
+GET /assets/theme-BJ-RcJhz.css 200
+GET /assets/rolldown-runtime-B8xr6ykz.js 200
+GET /assets/theme-BJ5MuJbe.js 200
+GET /api/auth/me 200
+GET /components/footer.html 200
+GET /components/header.html 200
+GET /favicon.ico 404
+GET /api/auth/me 200
+GET /assets/theme-BJ-RcJhz.css 200
+GET /submit/ 200
+```
+
+> Screenshots:
+> ![](home_1280)
+> ![](play_1280)
+> ![](home_375)
+> ![](play_375)
 
 ### 7.5 Cold start and failures
 
-- **How many seconds the first request took after the service had been idle:** YOUR ANSWER HERE
+- **How many seconds the first request took after the service had been idle:** If fully inactive and spun down, about 10-20 seconds, however regular requests are far quicker
 - **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** YOUR ANSWER HERE
-
-### 7.6 Plan B (only if something did not work)
-
-> Fill this in only after one honest, documented attempt. Do not leave it to the last hour.
-
-- **Which Plan B I used (B-1 another hosted PostgreSQL, B-2 no database, B-3 live site not working), or "none":** YOUR ANSWER HERE
-
-- **What I tried, in order:** YOUR ANSWER HERE
-- **The exact error from the deploy log:** YOUR ANSWER HERE
-- **What I will show instead in the showcase:** YOUR ANSWER HERE
 
 ---
 
@@ -2402,8 +2489,8 @@ alt-svc: h3=":443"; ma=86400
 
 ### 8.1 README
 
-- **README link:** https://github.com/...
-- **Proof that the "Running Locally" steps work from a clean clone (what I ran and what I saw):** YOUR ANSWER HERE
+- **README link:** https://github.com/CC09092025/ScamScan-TW/blob/main/README.md
+- **Proof that the "Running Locally" steps work from a clean clone (what I ran and what I saw):** I ran `git checkout main && git pull` on a fresh clone, then followed the `README.md` ## Getting Started steps: `npm install`, `cp .env.example .env`, `docker compose up -d`, `psql \"\$DATABASE_URL\" -f schema.sql`, `node server/seed.js`, `npm run dev`. The home page loaded at `http://localhost:5173` showing the ScamScan hero, the inbox loaded 30 email scenarios, and I could click into an email scenario and select flags. No errors in the Console. This was verified on a completely fresh clone with no local modifications.
 
 ### 8.2 Future Work as issues
 
@@ -2411,64 +2498,178 @@ alt-svc: h3=":443"; ma=86400
 
 | Issue | Title | Which bucket from Milestone 1 (Should, Could or Won't) | What already exists to build on |
 | ----- | ----- | ------------------------------------------------------ | ------------------------------- |
-|       |       |                                                        |                                 |
-|       |       |                                                        |                                 |
-|       |       |                                                        |                                 |
+| [#37](https://github.com/CC09092025/ScamScan-TW/issues/37) | Follow system theme changes live | Could | `js/theme.js` already reads `prefers-color-scheme` on first load, persists the choice in `localStorage`, and toggles the `.dark` class. The header has `#theme-toggle`, and `src/input.css` defines the dark variant and tokens. Missing: a live `matchMedia` listener and an explicit System/Light/Dark choice. |
+| [#38](https://github.com/CC09092025/ScamScan-TW/issues/38) | Allow username changes with password confirmation | Won't | `accounts.username` is `UNIQUE`, `requireAccount` resolves the signed-in row from the session, `GET /api/auth/me` returns it, and login uses bcrypt. Missing: an update endpoint and account UI, password re-entry, duplicate handling (`409`), and a change limit or cooldown. |
+| [#39](https://github.com/CC09092025/ScamScan-TW/issues/39) | Require email verification before account creation | Won't | `POST /api/accounts` validates the email and `accounts.email` is `UNIQUE`; sessions already live in PostgreSQL. Missing: an email provider, a pending-verification table or token, a code-entry step, expiry, and rate limiting. |
+| [#40](https://github.com/CC09092025/ScamScan-TW/issues/40) | Allow changing an account's email address | Won't | Same account and session foundation. `accounts.id` is the stable owner key for submissions and results, so an email change does not orphan data. Missing: an update endpoint, password check, confirmation sent to the old address, and uniqueness handling. |
+| [#41](https://github.com/CC09092025/ScamScan-TW/issues/41) | Support phone number sign-up and login | Won't | `accounts`, bcrypt password checks, and session login already exist. Missing: a phone column, an SMS provider, number normalization and verification, an alternate login form, and privacy/rate-limit rules. |
+| [#42](https://github.com/CC09092025/ScamScan-TW/issues/42) | Add a reset-all-progress action | Should | `account_scenario_results` stores one row per account and scenario; `DELETE /api/scenario-results?scenarioId=` plus `clearScenarioResult()` in `js/scenario-results.js` already clear a single result; the account page renders progress. Missing: a bulk-delete endpoint and UI, password re-auth, and optional confirmation. |
+| [#43](https://github.com/CC09092025/ScamScan-TW/issues/43) | Build an admin panel for submissions and accounts | Could | `submissions.status` defaults to `pending`, `accounts.can_submit` gates writes, the submissions API is account-scoped, and the account page lists a user's submissions. Missing: an admin role, staff routes and UI, approve/reject/edit transitions, an audit log, and CSRF protection. |
+| [#44](https://github.com/CC09092025/ScamScan-TW/issues/44) | Lock scenarios until the previous one is completed | Could | `account_scenario_results` records `complete`, `incorrect`, or `missed` per scenario; scenario queries are ordered by id; the email, message, and website renderers restore saved results. Missing: an explicit order column, a defined lock rule, server-side enforcement, and locked-state UI. |
+| [#45](https://github.com/CC09092025/ScamScan-TW/issues/45) | Add end-of-module quizzes to Learn pages | Could | Learn topic pages exist as static HTML, scenario data already includes red flags and explanations, and `js/review-core.js` provides shared scoring. Missing: quiz content and data, a quiz UI, score persistence, and links from each lesson. |
 
 ### 8.3 Screenshots
 
 > Saved in `screenshots/final/` and embedded in my README. Tick each one. No secret may be visible in any of them.
 
-- [ ] `live-home-1280.png`
-- [ ] `live-core-1280.png`
-- [ ] `live-core-375.png`
+- [x] `live-home-1280.png`
+- [x] `live-core-1280.png`
+- [x] `live-core-375.png`
 - [ ] `network-post-201.png` (the request, its payload and the 201 answer)
 - [ ] `render-log.png`
 - [ ] `db-select.png` (a SELECT of my table)
-- [ ] `home-validation.png` and `core-validation.png`
+- [x] `home-validation.png` and `core-validation.png`
 
 ### 8.4 Pull Requests, issues and release
 
-**Issue Server (closed):** https://github.com/...
-**Issue Database (closed):** https://github.com/...
-**Issue Connect (closed):** https://github.com/...
-**Issue Deploy (closed, live URL in the comment):** https://github.com/...
-**Issue Docs (closed):** https://github.com/...
-**Merged Pull Request, Server:** https://github.com/...
-**Merged Pull Request, Database:** https://github.com/...
-**Merged Pull Request, Connect:** https://github.com/...
-**Merged Pull Request, Deploy:** https://github.com/...
+**Issue Server (closed):** https://github.com/CC09092025/ScamScan-TW/issues/21
+**Issue Database (closed):** https://github.com/CC09092025/ScamScan-TW/issues/23
+**Issue Connect (closed):** https://github.com/CC09092025/ScamScan-TW/issues/22
+**Issue Deploy (closed, live URL in the comment):** https://github.com/CC09092025/ScamScan-TW/issues/31
+**Issue Docs (closed):** https://github.com/CC09092025/ScamScan-TW/issues/36
+**Merged Pull Request, Server:** https://github.com/CC09092025/ScamScan-TW/pull/32
+**Merged Pull Request, Database:** https://github.com/CC09092025/ScamScan-TW/pull/33
+**Merged Pull Request, Connect:** N/A
+**Merged Pull Request, Deploy:** N/A
 **Merged Pull Request, Docs:** https://github.com/...
 **Release v1.0.0:** https://github.com/...
+
+Connecting the server to the database happened across multiple branches not one single branch, primarily these two: https://github.com/CC09092025/ScamScan-TW/pull/33 and https://github.com/CC09092025/ScamScan-TW/pull/34
 
 ### 8.5 History and safety
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l)
+~/Projects/ScamScan-TW main* ≡ ⇡
+❯ git log v0.3.0..HEAD --oneline | wc -l
+45
 ```
 
 ```text
-(git log v0.2.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
+~/Projects/ScamScan-TW main* ≡ ⇡
+❯ git log v0.2.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+7
+
+~/Projects/ScamScan-TW main* ≡ ⇡
+❯ git log v0.3.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+4
 ```
 
 ```text
-(git tag)
+~/Projects/ScamScan-TW final/stretch* ≡
+❯ git tag
+v0.1.0
+v0.2.0
+v0.3.0
+v1.0.0
 ```
 
 ```text
-(git branch -a)
+
+~/Projects/ScamScan-TW final/stretch* ≡
+❯ git branch -a
+  account/create
+  dev
+  feat/create
+  feat/data
+  feat/improve-submission
+  feat/play
+  feat/search
+  feat/search-count
+  feature/database
+  feature/server-api
+* final/stretch
+  game/messages
+  game/pages
+  game/websites
+  improve/submit
+  improve/ui
+  improvements
+  learn/pages
+  main
+  menu-fix
+  new/data
+  test/break-and-fix
+  tests-expand
+  theme/merge
+  ui/lucide
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/account/create
+  remotes/origin/dependabot/npm_and_yarn/multi-8cb0106f79
+  remotes/origin/dev
+  remotes/origin/feat/create
+  remotes/origin/feat/data
+  remotes/origin/feat/improve-submission
+  remotes/origin/feat/play
+  remotes/origin/feat/search
+  remotes/origin/feat/search-count
+  remotes/origin/feature/database
+  remotes/origin/feature/server-api
+  remotes/origin/game/messages
+  remotes/origin/game/pages
+  remotes/origin/game/websites
+  remotes/origin/improve/submit
+  remotes/origin/improve/ui
+  remotes/origin/improvements
+  remotes/origin/learn/pages
+  remotes/origin/main
+  remotes/origin/menu-fix
+  remotes/origin/new/data
+  remotes/origin/test/break-and-fix
+  remotes/origin/tests-expand
+  remotes/origin/theme/merge
+  remotes/origin/ui/lucide
 ```
 
 ```text
-(git ls-files | grep -E "^\.env$|node_modules"   must print nothing)
+~/Projects/ScamScan-TW main* ≡ ⇡
+❯ git ls-files | grep -E '^\.\env$|node_modules'
+grep: warning: stray \ before e
 ```
 
 ```text
-(git log --all -p | grep -nE "postgres(ql)?://"   every line must be a fake example such as USER:PASSWORD)
+~/Projects/ScamScan-TW main* ≡ ⇡
+❯ git log --all -p | grep -nE "postgres(ql)?://"
+126:+psql "postgres://scamscan:@127.0.0.1:5433/scamscan" -f schema.sql
+6118: DATABASE_URL=postgres://scamscan:YOUR_PASSWORD@127.0.0.1:5433/scamscan
+18529:+DATABASE_URL=postgres://scamscan:YOUR_PASSWORD@127.0.0.1:5433/scamscan
+18563:-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
+18564:+- **Connection string, with the password and host hidden (keep the shape):** postgres://scamscan:***@127.0.0.1:5433/scamscan
+22176:+- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
 ```
 
 ```text
-(git log --oneline --graph --all | head -30)
+~/Projects/ScamScan-TW final/stretch ≡
+❯ git log --oneline --graph --all | head -30
+* 86be5d9 more doucmentation
+*   16e21c5 Merge pull request #35 from CC09092025/test/break-and-fix
+|\
+| * fd7f578 more documentation
+| * 7284003 Quality Check Updates and Documentation
+| * 5a1a93a Add log out confirmation before logging user out
+| * 26c235d Update header to fit smaller screens better.
+| * 1747bec Show category and difficulty on scenarios.
+| * 35db07d Progress on tests
+| * 9815110 Fix issue where database shutdown would shutdown server and where if database not restarted before server, server cannot reach database
+| * afbda52 Change /api/scenarios to /api/submissions/ and remove leftover endpoints
+| * 665346e Initial Testing Results
+* | 4889f68 Merge pull request #34 from CC09092025/account/create
+|\|
+| * 1d53417 dooooocumentation
+| | * 454498d dooooocumentation
+| |/
+| * 5ab7cac You can now manage scenario submittions through account dashboard.
+| * 7b8742d There is now an account dashboard
+| * 39aa638 Submitting Scenarios Requires Account
+| * 130d3bf more game management
+| * 7220c3c more account management details
+| * a1cec27 more account stuff
+| * 577e98c paths to accounts
+| * da38ef1 account table
+| * f7e8480 Restore shared header and footer components
+| * 753285f More stufffff
+|/
+*   7ba22e3 Merge pull request #33 from CC09092025/feature/database
+|\
 ```
 
 ---
@@ -2477,8 +2678,8 @@ alt-svc: h3=":443"; ma=86400
 
 ### 9.1 My showcase time
 
-- **When I present in class (date and time):** YOUR ANSWER HERE
-- **What I will bring and set up before my turn:** YOUR ANSWER HERE
+- **When I present in class (date and time):** Unknown Time, December 15
+- **What I will bring and set up before my turn:** A video showcase of the system
 
 ### 9.2 My script
 

@@ -1,5 +1,5 @@
-import { evaluateEmailReview, REVIEW_OUTCOMES } from "./email-review.js";
 import { createEmailPartSelector } from "./email-selector.js";
+import { evaluateReview, REVIEW_OUTCOMES } from "./review-core.js";
 
 function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -345,7 +345,7 @@ export function createMessageReview({
       return;
     }
 
-    const result = evaluateEmailReview({ parts, scenario, verdict });
+    const result = evaluateReview({ parts, scenario, verdict });
     const message = buildReviewMessage(result, verdict);
 
     setLocked(true);
@@ -402,7 +402,9 @@ export function createMessageReview({
     }
 
     const nextVerdict =
-      saved.verdict === "scam" || saved.verdict === "safe" ? saved.verdict : null;
+      saved.verdict === "scam" || saved.verdict === "safe"
+        ? saved.verdict
+        : null;
     const selectedPartIds = Array.isArray(saved.selectedPartIds)
       ? saved.selectedPartIds
       : [];
@@ -448,7 +450,7 @@ export function createMessageReview({
     setLocked(true);
 
     const parts = selector?.getSelectedParts?.() ?? [];
-    const result = evaluateEmailReview({ parts, scenario, verdict });
+    const result = evaluateReview({ parts, scenario, verdict });
     const message = buildReviewMessage(result, verdict);
     showFeedback(result, message);
 

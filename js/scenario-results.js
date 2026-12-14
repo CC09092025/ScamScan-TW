@@ -1,4 +1,4 @@
-import { REVIEW_OUTCOMES } from "./email-review.js";
+import { REVIEW_OUTCOMES } from "./review-core.js";
 
 const OUTCOMES = new Set(Object.values(REVIEW_OUTCOMES));
 
@@ -34,9 +34,12 @@ export async function clearScenarioResult(scenarioId) {
   }
 
   try {
-    await fetch(`/api/scenario-results?scenarioId=${encodeURIComponent(scenarioId)}`, {
-      method: "DELETE",
-    });
+    await fetch(
+      `/api/scenario-results?scenarioId=${encodeURIComponent(scenarioId)}`,
+      {
+        method: "DELETE",
+      },
+    );
   } catch (error) {
     console.debug("Scenario result was not cleared:", error);
   }
