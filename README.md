@@ -194,7 +194,7 @@ ScamScanTW/
 │   ├── theme.js                  # Light/dark theme toggle
 │   ├── auth-nav.js               # Signed-in header state
 │   ├── data-loader.js            # Fetches scenarios from the API
-│   ├── renderer.js               # Scenario list rendering
+│   ├── email-renderer.js         # Email scenario page controller
 │   ├── search.js                 # Learn/Play list filtering
 │   ├── email-selector.js         # Selectable email parts
 │   ├── email-review.js           # Email scoring and feedback
@@ -633,7 +633,7 @@ The frontend modules mirror the three implemented scenario formats:
 
 | Format        | API `type`      | Rendering modules                                             | Review modules      |
 | ------------- | --------------- | ------------------------------------------------------------- | ------------------- |
-| Email         | `email`         | `email-selector.js`, `renderer.js`                            | `email-review.js`   |
+| Email         | `email`         | `email-renderer.js`, `email-selector.js`, `email-main.js`     | `email-review.js`   |
 | Text messages | `text-messages` | `message-renderer.js`, `message-main.js`                      | `message-review.js` |
 | Websites      | `websites`      | `website-blocks.js`, `website-renderer.js`, `website-main.js` | `website-review.js` |
 

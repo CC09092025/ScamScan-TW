@@ -1,4 +1,4 @@
-import { renderScenarios } from "./renderer.js";
+import { renderScenarios } from "./email-renderer.js";
 import { setupSearch } from "./search.js";
 
 renderScenarios()
