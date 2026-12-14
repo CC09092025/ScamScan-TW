@@ -1741,16 +1741,16 @@ There was no *single* branch created for connecting the client to the server, it
 | P2  | 🟢 PASS                     | POST /api/accounts with existing username/email returns 409 Conflict with appropriate error                                                                                  |
 | P3  | 🟢 PASS                     | POST /api/auth/login with valid credentials returns 200 OK with account details and session cookie                                                                           |
 | P4  | 🟢 PASS                     | POST /api/auth/login with incorrect password returns 401 Unauthorized                                                                                                        |
-| P5  | 🟡 MISMATCH                 | Test expects POST /api/submissions but creation endpoint is POST /api/scenarios. POST /api/scenarios works (200 with created submission). POST /api/submissions returns 404. |
+| P5  | 🟢 PASS (after fix)         | Test expects POST /api/submissions but creation endpoint is POST /api/scenarios. POST /api/scenarios works (200 with created submission). POST /api/submissions returns 404. | afbda52            |
 | P6  | 🟢 PASS (at /api/scenarios) | Missing required scenarioType returns 400 Bad Request with validation error                                                                                                  |
 | D1  | 🟢 PASS                     | DELETE /api/submissions/:id for own submission returns 200 with confirmation (test expects 204 No Content)                                                                   |
 | D2  | 🟢 PASS                     | DELETE non-existent ID returns 404 Not Found                                                                                                                                 |
 | D3  | 🟢 PASS                     | DELETE another user's submission returns 404 Not Found (account_id filter)                                                                                                   |
 | X1  | 🟢 PASS                     | Request to non-existent path returns 404 Not Found with error message                                                                                                        |
-| R1  |                             |                                                                                                                                                                              |
-| R2  |                             |                                                                                                                                                                              |
+| R1  | 🟢 PASS                     | Created an account and submitted a scenario. Logged into account after database restart and went to /account/ and saw submitted scenario                                     |
+| R2  | 🟢 PASS                     | Logged into account, completed a scenario, and refreshed page after database restart. The scenario progress was still available to view.                                     |
 | L1  | 🟢 PASS                     | G1, P1, D1 all work against the live address                                                                                                                                 |
-| RM1 |                             |                                                                                                                                                                              |
+| RM1 | 🟢 PASS                     | Went to account details, deleted a submitted scenario, and refreshed the page. The scenario submission was no longer available.                                              |
 | RM2 |                             |                                                                                                                                                                              |
 
 | Milestone 2 tests | Pass or fail | Notes |
@@ -1803,9 +1803,10 @@ There was no *single* branch created for connecting the client to the server, it
 
 > At least one real bug that you did not plan, found while testing. Write "none" only if you truly found none, and say how you looked.
 
-| #   | What I saw | Layer | How I isolated it | Cause | Fix |
-| --- | ---------- | ----- | ----------------- | ----- | --- |
-| 1   |            |       |                   |       |     |
+| #   | What I saw                                                                            | Layer                                             | How I isolated it                                                                                                                      | Cause                                                                                                                    | Fix                                                                                          |
+| --- | ------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 1   | Server crashes when DB (Dockage/Docker) shuts down                                    | server/index.js — pg Pool                         | Stopped scamscan-postgres under a running server; server PID died while nodemon waited                                                 | No pool.on("error") listener: dead idle clients emit pool "error", and unhandled EventEmitter "error" throws             | Add pool.on("error", log) + connectionTimeoutMillis: 5000                                    |
+| 2   | Server started before DB; after DB starts, DB use still errors until server restarted | server/index.js — connect-pg-simple session store | Read library source: #tableCreationPromise cached once, never retried; confirmed with cookie-bearing request while DB down, then DB up | First table-creation attempt fails while DB down and that rejected promise is replayed for every later session operation | createTableIfMissing: false; own ensureSessionTable() at startup retrying until DB reachable |
 
 ### 6.6 My Milestone 1 success criteria, re-checked
 
