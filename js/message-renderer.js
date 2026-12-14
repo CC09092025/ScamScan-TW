@@ -117,8 +117,25 @@ function createInboxItem(scenario, index, isSelected, onSelect) {
     scenario.description ?? "",
   );
 
+  const meta = createElement("div", "mt-1.5 flex flex-wrap gap-1.5");
+  [scenario.category, scenario.difficulty].forEach((value) => {
+    const text = String(value ?? "").trim();
+    if (text) {
+      meta.append(
+        createElement(
+          "span",
+          "bg-surface-muted text-muted rounded-pill px-2 py-0.5 text-xs",
+          text,
+        ),
+      );
+    }
+  });
+
   const content = createElement("div", "min-w-0 flex-1");
   content.append(title, description);
+  if (meta.childElementCount > 0) {
+    content.append(meta);
+  }
 
   link.append(status, content);
   link.addEventListener("click", (event) => {
