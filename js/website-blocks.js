@@ -2,7 +2,7 @@
 //
 // A scenario's `page.blocks` array is rendered by these components into
 // #website-blocks inside play/websites/index.html. Every component builds
-// DOM with textContent only (never innerHTML), so scenario data can never
+// DOM with textContent only (never HTML parsing), so scenario data can never
 // inject markup or scripts.
 //
 // Selectable parts follow the selector's data-email-part convention:

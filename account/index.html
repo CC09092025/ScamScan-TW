@@ -78,6 +78,7 @@
             </div>
             <a href="/submit/" class="btn-secondary">Submit a scenario</a>
           </div>
+          <p id="submissions-status" class="message text-danger mt-3" role="alert" hidden></p>
           <p id="submissions-empty" class="text-muted hidden">You haven’t submitted any scenarios yet.</p>
           <div class="overflow-x-auto">
             <table id="submissions-table" class="hidden w-full min-w-[640px] text-left text-sm">
@@ -118,9 +119,9 @@
               aria-label="Category progress"
               id="progress-category-track"
             >
-              <div id="progress-category-fill-complete" class="bg-status-passed h-full transition-all" style="width: 0%"></div>
-              <div id="progress-category-fill-missed" class="bg-status-missed h-full transition-all" style="width: 0%"></div>
-              <div id="progress-category-fill-incorrect" class="bg-status-failed h-full transition-all" style="width: 0%"></div>
+              <div id="progress-category-fill-complete" class="bg-status-passed h-full w-0 transition-all"></div>
+              <div id="progress-category-fill-missed" class="bg-status-missed h-full w-0 transition-all"></div>
+              <div id="progress-category-fill-incorrect" class="bg-status-failed h-full w-0 transition-all"></div>
             </div>
             <div class="text-muted flex flex-wrap gap-x-4 gap-y-1 text-xs">
               <span class="inline-flex items-center gap-1"><span class="bg-status-passed inline-block size-2.5 rounded-full"></span>Completed</span>

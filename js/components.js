@@ -25,6 +25,7 @@ import {
   Terminal,
   ThumbsUp,
   TriangleExclamationPoint,
+  X,
 } from "lucide";
 
 import { refreshAuthNav } from "./auth-nav.js";
@@ -55,6 +56,7 @@ const lucideIcons = {
   Terminal,
   ThumbsUp,
   TriangleExclamationPoint,
+  X,
 };
 
 async function loadComponent(selector, file) {
@@ -69,13 +71,16 @@ async function loadComponent(selector, file) {
     return;
   }
 
-  element.innerHTML = await response.text();
+  const html = await response.text();
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  element.replaceChildren(...parsed.body.childNodes);
 
   // Initialize Lucide icons
   createIcons({ icons: lucideIcons });
 
   if (selector === "#header") {
     setActiveNavLink(element);
+    setupMobileMenu(element);
     refreshAuthNav();
     document.dispatchEvent(new Event("headerLoaded"));
   }
@@ -100,6 +105,51 @@ function setActiveNavLink(headerElement) {
       link.setAttribute("aria-current", "page");
     }
   });
+}
+
+// Wire up the small-screen hamburger toggle in the header. The desktop
+// nav is plain CSS (hidden below md); this only shows/hides the mobile
+// panel and keeps its button state in sync.
+function setupMobileMenu(headerElement) {
+  const toggle = headerElement.querySelector("#mobile-menu-toggle");
+  const menu = headerElement.querySelector("#mobile-menu");
+  const openIcon = headerElement.querySelector("#menu-icon-open");
+  const closeIcon = headerElement.querySelector("#menu-icon-close");
+
+  if (!toggle || !menu) return;
+
+  const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+
+  function setOpen(open) {
+    menu.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.title = toggle.getAttribute("aria-label");
+    openIcon?.classList.toggle("hidden", open);
+    closeIcon?.classList.toggle("hidden", !open);
+  }
+
+  toggle.addEventListener("click", () => setOpen(!isOpen()));
+
+  // Following a link navigates away anyway; close so state stays honest
+  // if the page is restored from the back/forward cache.
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // Resizing up to the desktop nav resets the toggle.
+  window
+    .matchMedia("(min-width: 768px)")
+    .addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
 }
 
 loadComponent("#header", "/components/header.html");
