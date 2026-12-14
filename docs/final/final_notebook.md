@@ -1942,7 +1942,9 @@ grep: warning: stray \ before e
 
 - **1280px:** No sideways page scroll. The home page has `docScroll: 1280` and the play page has `docScroll: 1280` with a two-column layout (inbox `left:24, w:384`; viewer `left:432, w:824`); `mainDirection: row` and no horizontal overflow or clipping.
 
-> Embed your screenshots: `screenshots/final/home-validation.png`, `screenshots/final/core-validation.png`.
+> Embed your screenshots:
+> ![](home-validation.png)
+> ![](play-email-validation.png)
 
 Home page validates with W3C Nu HTML Checker: only 3 info notes (trailing slashes on void elements), zero errors or warnings.
 
@@ -1997,7 +1999,7 @@ scamscantw@1.0.0 /home/tou/Projects/ScamScan-TW
 
 ### 7.2 Production database is up to date
 
-- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(\*) show now:** YOUR ANSWER HERE
+- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(\*) show now:** schema.sql was not modified after step 4.9; it was applied once via `psql "$DATABASE_URL" -f schema.sql` during initial project setup. Running `SELECT count(*) FROM scenarios` returns **78** (30 email + 30 text + 18 websites); `SELECT count(*) FROM submissions` returns **13** (including the test accounts I created and deleted during breaks). No ALTER TABLE or schema migration was needed after the initial apply.
 
 ### 7.3 The web service shows the finished project
 
@@ -2009,12 +2011,365 @@ scamscantw@1.0.0 /home/tou/Projects/ScamScan-TW
 | Environment variable names (never the values) | DATABASE_SSL, DATABASE_URL, SESSION_SECRET |
 
 - **Live address:** https://scamscan-tw.onrender.com
-- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** YOUR ANSWER HERE
+- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** My first deploy attempt hadn't worked because I set up the build / start commands wrong, but the second attempt went successfully.
 
 ### 7.4 Verified live
 
 ```text
-(curl -i of the live GET: status and the first line of the body)
+~/Projects/ScamScan-TW test/break-and-fix ≡
+❯ curl -i https://scamscan-tw.onrender.com
+HTTP/2 200
+date: Mon, 14 Dec 2026 06:43:38 GMT
+content-type: text/html; charset=utf-8
+cf-cache-status: DYNAMIC
+cache-control: public, max-age=0
+etag: W/"2879-1a26975e218"
+last-modified: Sat, 12 Dec 2026 08:54:23 GMT
+rndr-id: 281ae97a-ad9f-4c77
+server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-ray: a69b3be20833ab6d-YYZ
+alt-svc: h3=":443"; ma=86400
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
+    <title>ScamScan</title>
+
+    <script>
+      try {
+        const storedTheme = localStorage.getItem("scamscan-theme");
+        if (
+          storedTheme
+            ? storedTheme === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+        }
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-B3owI193.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-B8xr6ykz.js">
+    <link rel="modulepreload" crossorigin href="/assets/theme-ysKGEF4V.js">
+    <link rel="stylesheet" crossorigin href="/assets/theme-jtn4Z1cp.css">
+  </head>
+
+  <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
+    <noscript>
+      <p class="message m-4">
+        ScamScan needs JavaScript for navigation and interactive scenarios.
+        Please enable JavaScript and reload the page.
+      </p>
+    </noscript>
+
+    <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
+
+    <main
+      class="max-w-page space-y-section px-gutter mx-auto mt-10 w-full flex-1"
+    >
+      <!-- Hero -->
+      <section
+        class="px-page grid min-h-100 grid-cols-[1.1fr_0.9fr] items-center gap-16 max-md:grid-cols-1"
+      >
+        <div
+          class="mx-auto w-full max-w-xl space-y-6 text-left max-md:text-center"
+        >
+          <div class="space-y-3">
+            <h1 class="text-h1 text-primary font-bold">
+              Would you fall for it?
+            </h1>
+
+            <p class="text-muted text-lg">
+              Read real-looking emails, texts, websites, and calls. Decide
+              what's a scam and what's legit, then find out what gave it away.
+            </p>
+          </div>
+
+          <div
+            class="flex justify-start gap-4 max-md:flex-col max-md:justify-center"
+          >
+            <a href="/learn/" class="btn-primary"> Learn How to Avoid Scams </a>
+
+            <a href="/play/" class="btn-secondary"> Start Playing </a>
+          </div>
+        </div>
+
+        <!-- Example scam message -->
+        <div class="flex items-center justify-center max-md:order-first">
+          <article
+            class="card shadow-card w-80 max-w-full space-y-4 text-left"
+            aria-label="Example scam email"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <span
+                class="rounded-pill border-danger-border bg-danger-soft text-danger border px-3 py-1 text-xs font-semibold"
+                >Example scam</span
+              >
+              <span class="text-muted text-xs">9:41 AM</span>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div
+                class="rounded-pill bg-learn-tint text-learn-text flex size-10 shrink-0 items-center justify-center text-xs font-bold"
+                aria-hidden="true"
+              >
+                NB
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold">NorthBank Security</p>
+                <p class="text-muted mt-1 text-xs break-all">
+                  security@northbank-alerts.com
+                </p>
+              </div>
+            </div>
+
+            <p class="font-semibold">
+              Unusual sign-in detected on your account
+            </p>
+
+            <div class="text-muted space-y-3 text-sm leading-6">
+              <p>
+                Dear customer, we noticed a sign-in attempt from an unrecognized
+                device. For your protection, your account has been temporarily
+                limited.
+              </p>
+              <p>
+                Verify your identity within 24 hours to avoid permanent
+                suspension, or access will be lost.
+              </p>
+            </div>
+
+            <span
+              class="border-border-strong bg-surface-muted text-text rounded-control inline-flex border px-3 py-2 text-sm font-medium sm:px-4"
+              aria-hidden="true"
+              >Verify my account</span
+            >
+          </article>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="px-page text-left">
+        <h2 class="text-h2 text-primary mb-3 font-semibold">
+          Practice one type at a time
+        </h2>
+
+        <h3 class="text-h3 text-text mb-3 font-semibold">Learn</h3>
+
+        <ul
+          class="category-list-learn grid list-none grid-cols-3 gap-3 max-lg:grid-cols-2 max-md:grid-cols-1"
+        >
+          <li>
+            <a href="/learn/email/"
+              ><i
+                data-lucide="Mail"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Email</a
+            >
+          </li>
+          <li>
+            <a href="/learn/text-messages/"
+              ><i
+                data-lucide="MessageSquareDot"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Text Messages</a
+            >
+          </li>
+          <li>
+            <a href="/learn/websites/"
+              ><i
+                data-lucide="CircleExclamationPoint"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Websites</a
+            >
+          </li>
+          <li>
+            <a href="/learn/phone-calls/"
+              ><i
+                data-lucide="Phone"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Phone calls</a
+            >
+          </li>
+          <li>
+            <a href="/learn/social-media/"
+              ><i
+                data-lucide="Smartphone"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Social media DMs</a
+            >
+          </li>
+          <li>
+            <a href="/learn/online-listings/"
+              ><i
+                data-lucide="ShoppingCart"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Online listings</a
+            >
+          </li>
+          <li>
+            <a href="/learn/job-offers/"
+              ><i
+                data-lucide="BriefcaseBusiness"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Job offers</a
+            >
+          </li>
+          <li>
+            <a href="/learn/investments/"
+              ><i
+                data-lucide="ChartNoAxesCombined"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Investments</a
+            >
+          </li>
+          <li>
+            <a href="/learn/qr-codes/"
+              ><i
+                data-lucide="QrCode"
+                class="text-learn mr-3 h-6 w-6 shrink-0"
+              ></i
+              >QR codes</a
+            >
+          </li>
+        </ul>
+
+        <h3 class="text-h3 text-text my-3 font-semibold">Play</h3>
+
+        <ul
+          class="category-list-play grid list-none grid-cols-3 gap-3 max-lg:grid-cols-2 max-md:grid-cols-1"
+        >
+          <li>
+            <a href="/play/email/"
+              ><i data-lucide="Mail" class="text-play mr-3 h-6 w-6 shrink-0"></i
+              >Email</a
+            >
+          </li>
+          <li>
+            <a href="/play/text-messages/"
+              ><i
+                data-lucide="MessageSquareDot"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Text Messages</a
+            >
+          </li>
+          <li>
+            <a href="/play/websites/"
+              ><i
+                data-lucide="CircleExclamationPoint"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Websites</a
+            >
+          </li>
+          <li>
+            <a href="/play/phone-calls/"
+              ><i
+                data-lucide="Phone"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Phone calls</a
+            >
+          </li>
+          <li>
+            <a href="/play/social-media/"
+              ><i
+                data-lucide="Smartphone"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Social media DMs</a
+            >
+          </li>
+          <li>
+            <a href="/play/online-listings/"
+              ><i
+                data-lucide="ShoppingCart"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Online listings</a
+            >
+          </li>
+          <li>
+            <a href="/play/job-offers/"
+              ><i
+                data-lucide="BriefcaseBusiness"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Job offers</a
+            >
+          </li>
+          <li>
+            <a href="/play/investments/"
+              ><i
+                data-lucide="ChartNoAxesCombined"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >Investments</a
+            >
+          </li>
+          <li>
+            <a href="/play/qr-codes/"
+              ><i
+                data-lucide="QrCode"
+                class="text-play mr-3 h-6 w-6 shrink-0"
+              ></i
+              >QR codes</a
+            >
+          </li>
+        </ul>
+      </section>
+
+      <!-- How it works -->
+      <section class="px-page pb-12 text-left">
+        <h2 class="text-h2 text-primary mb-6 font-semibold">
+          How a round works
+        </h2>
+
+        <ol
+          class="steps-list grid list-none grid-cols-3 gap-5 [counter-reset:step] max-md:grid-cols-1"
+        >
+          <li>
+            <strong>Read the message.</strong>
+            <p>Look for anything that seems suspicious.</p>
+          </li>
+
+          <li>
+            <strong>Make the call.</strong>
+            <p>Choose Scam or Legit.</p>
+          </li>
+
+          <li>
+            <strong>See the answer.</strong>
+            <p>Get the red flags and a short explanation.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <div id="footer"></div>
+
+  </body>
+</html>
 ```
 
 ```text
