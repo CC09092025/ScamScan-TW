@@ -69,13 +69,16 @@ function showAccount(nav, account) {
 
   const username = document.createElement("a");
   username.href = "/account/";
-  username.className = "text-text hover:text-accent font-medium transition-colors";
+  // Truncate long usernames so the header row cannot overflow on
+  // small screens; the full name stays available via the title below.
+  username.className =
+    "text-text hover:text-accent min-w-0 max-w-28 truncate font-medium transition-colors sm:max-w-40";
   username.textContent = account.username;
   username.title = `Signed in as ${account.username}`;
 
   const logoutButton = document.createElement("button");
   logoutButton.type = "button";
-  logoutButton.className = "btn-secondary";
+  logoutButton.className = "btn-secondary max-sm:px-3";
   logoutButton.textContent = "Log out";
   logoutButton.addEventListener("click", () => {
     logOut(nav, logoutButton);

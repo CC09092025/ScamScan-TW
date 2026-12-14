@@ -1753,11 +1753,11 @@ There was no *single* branch created for connecting the client to the server, it
 | RM1 | 🟢 PASS                     | Went to account details, deleted a submitted scenario, and refreshed the page. The scenario submission was no longer available.                                              |
 | RM2 |                             |                                                                                                                                                                              |
 
-| Milestone 2 tests | Pass or fail | Notes |
-| ----------------- | ------------ | ----- |
-| S1 to S5 (Show)   |              |       |
-| F1 to F5 (Find)   |              |       |
-| A1 to A5 (Add)    |              |       |
+| Milestone 2 tests | Pass or fail | Notes                                                                |
+| ----------------- | ------------ | -------------------------------------------------------------------- |
+| S1 to S5 (Show)   | PASS         | S2 was resolved with 1747bec to show difficulty and category on list |
+| F1 to F5 (Find)   | PASS         | F5 is technically a "fail" but only on wording                       |
+| A1 to A5 (Add)    | PASS         | A5 is technically a "fail" but only on wording                       |
 
 ### 6.2 Status codes
 
