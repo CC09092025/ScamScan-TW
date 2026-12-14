@@ -1733,25 +1733,25 @@ There was no *single* branch created for connecting the client to the server, it
 
 > Run every test from your plan (1.3), and your 15 tests from Milestone 2. Mark Pass or Fail. A failure that you found and fixed is a good sign.
 
-| ID  | Pass or fail | If fail: what was wrong, and the commit that fixed it |
-| --- | ------------ | ----------------------------------------------------- |
-| G1  |              |                                                       |
-| G2  |              |                                                       |
-| P1  |              |                                                       |
-| P2  |              |                                                       |
-| P3  |              |                                                       |
-| P4  |              |                                                       |
-| P5  |              |                                                       |
-| P6  |              |                                                       |
-| D1  |              |                                                       |
-| D2  |              |                                                       |
-| D3  |              |                                                       |
-| X1  |              |                                                       |
-| R1  |              |                                                       |
-| R2  |              |                                                       |
-| L1  |              |                                                       |
-| RM1 |              |                                                       |
-| RM2 |              |                                                       |
+| ID  | Pass or fail                | Notes                                                                                                                                                                        | Resolved in Commit |
+| --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| G1  | 🟢 PASS                     | GET /api/scenarios?type=email returns 200 OK with JSON array of scenarios                                                                                                    | N/A                |
+| G2  | 🟡 MISMATCH                 | API requires type parameter; valid type returns scenarios, invalid type returns 404. Empty [] would need a valid type with no DB rows.                                       |
+| P1  | 🟢 PASS                     | POST /api/accounts with valid details returns 201 Created with account details (no password exposed)                                                                         |
+| P2  | 🟢 PASS                     | POST /api/accounts with existing username/email returns 409 Conflict with appropriate error                                                                                  |
+| P3  | 🟢 PASS                     | POST /api/auth/login with valid credentials returns 200 OK with account details and session cookie                                                                           |
+| P4  | 🟢 PASS                     | POST /api/auth/login with incorrect password returns 401 Unauthorized                                                                                                        |
+| P5  | 🟡 MISMATCH                 | Test expects POST /api/submissions but creation endpoint is POST /api/scenarios. POST /api/scenarios works (200 with created submission). POST /api/submissions returns 404. |
+| P6  | 🟢 PASS (at /api/scenarios) | Missing required scenarioType returns 400 Bad Request with validation error                                                                                                  |
+| D1  | 🟢 PASS                     | DELETE /api/submissions/:id for own submission returns 200 with confirmation (test expects 204 No Content)                                                                   |
+| D2  | 🟢 PASS                     | DELETE non-existent ID returns 404 Not Found                                                                                                                                 |
+| D3  | 🟢 PASS                     | DELETE another user's submission returns 404 Not Found (account_id filter)                                                                                                   |
+| X1  | 🟢 PASS                     | Request to non-existent path returns 404 Not Found with error message                                                                                                        |
+| R1  |                             |                                                                                                                                                                              |
+| R2  |                             |                                                                                                                                                                              |
+| L1  | 🟢 PASS                     | G1, P1, D1 all work against the live address                                                                                                                                 |
+| RM1 |                             |                                                                                                                                                                              |
+| RM2 |                             |                                                                                                                                                                              |
 
 | Milestone 2 tests | Pass or fail | Notes |
 | ----------------- | ------------ | ----- |
