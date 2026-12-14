@@ -41,6 +41,7 @@ ScamScan is an interactive scam-awareness platform. It teaches the warning signs
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 - [Known Limitations](#known-limitations)
+- [Future Work](#future-work)
 - [Contributing](#contributing)
 - [Credits](#credits)
 - [Disclaimer](#disclaimer)
@@ -739,6 +740,22 @@ For any production deployment:
 - No automated tests, no password reset, and no email verification.
 - Scenario seed JSON is not committed; the SQL seed is the reliable way to populate a fresh database.
 - The `.env.example` uses port `5433`, which matches a Docker-mapped PostgreSQL instance. Adjust it for your setup.
+
+---
+
+## Future Work
+
+These are deliberate next steps rather than missing pieces of the current release. Each one builds on infrastructure that already exists in the project and is tracked as an issue:
+
+1. **System-aware theme.** Follow live operating-system theme changes instead of only reading the preference on page load, and offer an explicit "System" choice alongside light and dark. ([#37](https://github.com/CC09092025/ScamScan-TW/issues/37))
+2. **Username changes.** Let a signed-in user choose a new username after confirming their password. Uniqueness is enforced by the database, so the old username becomes available as soon as the row is updated. A change limit or cooldown would need to be defined. ([#38](https://github.com/CC09092025/ScamScan-TW/issues/38))
+3. **Email confirmation.** Verify ownership of an email address, likely with a short code, before an account is created. ([#39](https://github.com/CC09092025/ScamScan-TW/issues/39))
+4. **Email changes.** Let a user move an account to a new email address after confirming their password, with confirmation sent to the old address. The new address would most likely not need confirmation. ([#40](https://github.com/CC09092025/ScamScan-TW/issues/40))
+5. **Phone number sign-in.** Optionally add a phone number as a second login method (or the primary one), with verification before it is attached to an account. ([#41](https://github.com/CC09092025/ScamScan-TW/issues/41))
+6. **Reset all progress.** Clear every saved scenario result at once instead of one scenario at a time, gated by a password and optionally an email or phone confirmation. ([#42](https://github.com/CC09092025/ScamScan-TW/issues/42))
+7. **Admin panel.** Give authorized staff a place to review submitted scenarios, approve, reject, or edit them, and manage accounts for moderation or support. ([#43](https://github.com/CC09092025/ScamScan-TW/issues/43))
+8. **Progression locks.** Require a scenario to be completed before the next one unlocks. The exact rule (all correct selections, or success with some flags missed) still needs to be decided. ([#44](https://github.com/CC09092025/ScamScan-TW/issues/44))
+9. **Learn quizzes.** Add a short quiz at the end of each Learn module so users can test the material immediately before trying the scenarios. ([#45](https://github.com/CC09092025/ScamScan-TW/issues/45))
 
 ---
 
