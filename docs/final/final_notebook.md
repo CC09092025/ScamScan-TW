@@ -2685,16 +2685,16 @@ grep: warning: stray \ before e
 
 > What I will say and click in each section. Short notes, not sentences to read. The minutes add up to 20 to 30 in total.
 
-| Section                           | Minutes | What I will say and show |
-| --------------------------------- | ------- | ------------------------ |
-| 1. Opening                        | 1       |                          |
-| 2. Live demo                      | 5       |                          |
-| 3. One action through every layer | 4       |                          |
-| 4. Code review                    | 7       |                          |
-| 5. A bug found out loud           | 2       |                          |
-| 6. Deployment                     | 2       |                          |
-| 7. Future Work and limits         | 2       |                          |
-| 8. Questions                      | 3 to 5  |                          |
+| Section                           | Minutes | What I will say and show                                    |
+| --------------------------------- | ------- | ----------------------------------------------------------- |
+| 1. Opening                        | 1       | I will introduce the concept of the website and its purpose |
+| 2. Live demo                      | 5       |                                                             |
+| 3. One action through every layer | 4       |                                                             |
+| 4. Code review                    | 7       |                                                             |
+| 5. A bug found out loud           | 2       |                                                             |
+| 6. Deployment                     | 2       |                                                             |
+| 7. Future Work and limits         | 2       |                                                             |
+| 8. Questions                      | 3 to 5  |                                                             |
 
 - **My one-sentence problem statement:** YOUR ANSWER HERE
 - **The files I will open in the code review, in order, and the one point I will make about each:** YOUR ANSWER HERE
