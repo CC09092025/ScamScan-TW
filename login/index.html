@@ -342,6 +342,10 @@
       );
 
       signedInLogout.addEventListener("click", async () => {
+        if (!window.confirm("Log out of your ScamScan account?")) {
+          return;
+        }
+
         signedInMessage.hidden = true;
         signedInMessage.textContent = "";
         signedInLogout.disabled = true;

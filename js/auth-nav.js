@@ -81,6 +81,10 @@ function showAccount(nav, account) {
   logoutButton.className = "btn-secondary max-sm:px-3";
   logoutButton.textContent = "Log out";
   logoutButton.addEventListener("click", () => {
+    if (!window.confirm("Log out of your ScamScan account?")) {
+      return;
+    }
+
     logOut(nav, logoutButton);
   });
 
