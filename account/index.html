@@ -29,9 +29,13 @@
   <body class="bg-bg text-text flex min-h-screen flex-col transition-colors">
     <div id="header" class="border-border bg-surface min-h-20 border-b"></div>
 
-    <main class="max-w-page space-y-section px-gutter mx-auto mt-10 w-full flex-1 pb-12">
+    <main
+      class="max-w-page space-y-section px-gutter mx-auto mt-10 w-full flex-1 pb-12"
+    >
       <section class="mx-auto max-w-4xl space-y-3 py-6">
-        <span class="rounded-pill bg-learn-tint text-accent-dark inline-block px-4 py-1.5 text-sm font-semibold">
+        <span
+          class="rounded-pill bg-learn-tint text-accent-dark inline-block px-4 py-1.5 text-sm font-semibold"
+        >
           Account
         </span>
         <h1 class="text-h1 text-primary font-bold">Your account</h1>
@@ -40,7 +44,7 @@
         </p>
       </section>
 
-      <div id="account-loading" class="mx-auto max-w-4xl text-muted">
+      <div id="account-loading" class="text-muted mx-auto max-w-4xl">
         Loading your account…
       </div>
 
@@ -50,18 +54,27 @@
       >
         <p class="text-text font-semibold">Sign in required</p>
         <p class="text-muted">You need to be signed in to view your account.</p>
-        <a id="account-login-link" href="/login/?next=%2Faccount%2F" class="btn-primary inline-flex">
+        <a
+          id="account-login-link"
+          href="/login/?next=%2Faccount%2F"
+          class="btn-primary inline-flex"
+        >
           Log in to continue
         </a>
       </div>
 
       <div id="account-content" class="mx-auto hidden max-w-4xl space-y-8">
-        <section class="border-border bg-surface rounded-card space-y-4 border p-6">
+        <section
+          class="border-border bg-surface rounded-card space-y-4 border p-6"
+        >
           <h2 class="text-h2 text-primary font-semibold">Profile</h2>
           <dl class="grid gap-4 sm:grid-cols-2">
             <div>
               <dt class="text-muted text-sm font-medium">Username</dt>
-              <dd id="account-username" class="text-text mt-1 font-semibold"></dd>
+              <dd
+                id="account-username"
+                class="text-text mt-1 font-semibold"
+              ></dd>
             </div>
             <div>
               <dt class="text-muted text-sm font-medium">Email</dt>
@@ -70,18 +83,36 @@
           </dl>
         </section>
 
-        <section class="border-border bg-surface rounded-card space-y-4 border p-6">
-          <div class="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-start">
+        <section
+          class="border-border bg-surface rounded-card space-y-4 border p-6"
+        >
+          <div
+            class="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-start"
+          >
             <div>
-              <h2 class="text-h2 text-primary font-semibold">Submitted scenarios</h2>
-              <p class="text-muted mt-1 text-sm">Scenarios you submitted for review.</p>
+              <h2 class="text-h2 text-primary font-semibold">
+                Submitted scenarios
+              </h2>
+              <p class="text-muted mt-1 text-sm">
+                Scenarios you submitted for review.
+              </p>
             </div>
             <a href="/submit/" class="btn-secondary">Submit a scenario</a>
           </div>
-          <p id="submissions-status" class="message text-danger mt-3" role="alert" hidden></p>
-          <p id="submissions-empty" class="text-muted hidden">You haven’t submitted any scenarios yet.</p>
+          <p
+            id="submissions-status"
+            class="message text-danger mt-3"
+            role="alert"
+            hidden
+          ></p>
+          <p id="submissions-empty" class="text-muted hidden">
+            You haven’t submitted any scenarios yet.
+          </p>
           <div class="overflow-x-auto">
-            <table id="submissions-table" class="hidden w-full min-w-[640px] text-left text-sm">
+            <table
+              id="submissions-table"
+              class="hidden w-full min-w-160 text-left text-sm"
+            >
               <thead class="text-muted border-border border-b">
                 <tr>
                   <th class="py-2 pr-4 font-semibold">Name</th>
@@ -92,46 +123,88 @@
                   <th class="py-2 font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody id="submissions-body" class="divide-border divide-y"></tbody>
+              <tbody
+                id="submissions-body"
+                class="divide-border divide-y"
+              ></tbody>
             </table>
           </div>
         </section>
 
-        <section class="border-border bg-surface rounded-card space-y-4 border p-6">
+        <section
+          class="border-border bg-surface rounded-card space-y-4 border p-6"
+        >
           <div>
-            <h2 class="text-h2 text-primary font-semibold">Scenario progress</h2>
+            <h2 class="text-h2 text-primary font-semibold">
+              Scenario progress
+            </h2>
             <p class="text-muted mt-1 text-sm">
               Your completion status for each scenario.
             </p>
           </div>
           <p id="progress-summary" class="text-muted text-sm"></p>
 
-          <div id="progress-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Scenario categories"></div>
+          <div
+            id="progress-tabs"
+            class="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Scenario categories"
+          ></div>
 
           <div id="progress-category-bar" class="space-y-2">
             <div class="flex items-center justify-between gap-4 text-sm">
               <p id="progress-category-label" class="text-muted"></p>
-              <p id="progress-category-count" class="text-muted font-medium"></p>
+              <p
+                id="progress-category-count"
+                class="text-muted font-medium"
+              ></p>
             </div>
             <div
-              class="bg-surface-muted border-border flex h-3 w-full overflow-hidden rounded-pill border"
+              class="bg-surface-muted border-border rounded-pill flex h-3 w-full overflow-hidden border"
               role="img"
               aria-label="Category progress"
               id="progress-category-track"
             >
-              <div id="progress-category-fill-complete" class="bg-status-passed h-full w-0 transition-all"></div>
-              <div id="progress-category-fill-missed" class="bg-status-missed h-full w-0 transition-all"></div>
-              <div id="progress-category-fill-incorrect" class="bg-status-failed h-full w-0 transition-all"></div>
+              <div
+                id="progress-category-fill-complete"
+                class="bg-status-passed h-full w-0 transition-all"
+              ></div>
+              <div
+                id="progress-category-fill-missed"
+                class="bg-status-missed h-full w-0 transition-all"
+              ></div>
+              <div
+                id="progress-category-fill-incorrect"
+                class="bg-status-failed h-full w-0 transition-all"
+              ></div>
             </div>
             <div class="text-muted flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              <span class="inline-flex items-center gap-1"><span class="bg-status-passed inline-block size-2.5 rounded-full"></span>Completed</span>
-              <span class="inline-flex items-center gap-1"><span class="bg-status-missed inline-block size-2.5 rounded-full"></span>Missed</span>
-              <span class="inline-flex items-center gap-1"><span class="bg-status-failed inline-block size-2.5 rounded-full"></span>Incorrect</span>
+              <span class="inline-flex items-center gap-1"
+                ><span
+                  class="bg-status-passed inline-block size-2.5 rounded-full"
+                ></span
+                >Completed</span
+              >
+              <span class="inline-flex items-center gap-1"
+                ><span
+                  class="bg-status-missed inline-block size-2.5 rounded-full"
+                ></span
+                >Missed</span
+              >
+              <span class="inline-flex items-center gap-1"
+                ><span
+                  class="bg-status-failed inline-block size-2.5 rounded-full"
+                ></span
+                >Incorrect</span
+              >
             </div>
           </div>
 
           <div class="overflow-x-auto">
-            <table id="progress-table" class="hidden w-full min-w-[640px] table-fixed text-left text-sm">
+            <table
+              id="progress-table"
+              class="hidden w-full min-w-160 table-fixed text-left text-sm"
+            >
               <thead class="text-muted border-border border-b">
                 <tr>
                   <th class="w-[55%] py-2 pr-4 font-semibold">Scenario</th>
@@ -142,7 +215,9 @@
               <tbody id="progress-body" class="divide-border divide-y"></tbody>
             </table>
           </div>
-          <p id="progress-empty" class="text-muted hidden text-sm">No scenarios in this category.</p>
+          <p id="progress-empty" class="text-muted hidden text-sm">
+            No scenarios in this category.
+          </p>
         </section>
       </div>
     </main>

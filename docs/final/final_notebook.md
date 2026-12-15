@@ -2496,17 +2496,17 @@ GET /submit/ 200
 
 > At least three open issues, one for each item in the README's Future Work list. Say what already exists in the project to build on.
 
-| Issue | Title | Which bucket from Milestone 1 (Should, Could or Won't) | What already exists to build on |
-| ----- | ----- | ------------------------------------------------------ | ------------------------------- |
-| [#37](https://github.com/CC09092025/ScamScan-TW/issues/37) | Follow system theme changes live | Could | `js/theme.js` already reads `prefers-color-scheme` on first load, persists the choice in `localStorage`, and toggles the `.dark` class. The header has `#theme-toggle`, and `src/input.css` defines the dark variant and tokens. Missing: a live `matchMedia` listener and an explicit System/Light/Dark choice. |
-| [#38](https://github.com/CC09092025/ScamScan-TW/issues/38) | Allow username changes with password confirmation | Won't | `accounts.username` is `UNIQUE`, `requireAccount` resolves the signed-in row from the session, `GET /api/auth/me` returns it, and login uses bcrypt. Missing: an update endpoint and account UI, password re-entry, duplicate handling (`409`), and a change limit or cooldown. |
-| [#39](https://github.com/CC09092025/ScamScan-TW/issues/39) | Require email verification before account creation | Won't | `POST /api/accounts` validates the email and `accounts.email` is `UNIQUE`; sessions already live in PostgreSQL. Missing: an email provider, a pending-verification table or token, a code-entry step, expiry, and rate limiting. |
-| [#40](https://github.com/CC09092025/ScamScan-TW/issues/40) | Allow changing an account's email address | Won't | Same account and session foundation. `accounts.id` is the stable owner key for submissions and results, so an email change does not orphan data. Missing: an update endpoint, password check, confirmation sent to the old address, and uniqueness handling. |
-| [#41](https://github.com/CC09092025/ScamScan-TW/issues/41) | Support phone number sign-up and login | Won't | `accounts`, bcrypt password checks, and session login already exist. Missing: a phone column, an SMS provider, number normalization and verification, an alternate login form, and privacy/rate-limit rules. |
-| [#42](https://github.com/CC09092025/ScamScan-TW/issues/42) | Add a reset-all-progress action | Should | `account_scenario_results` stores one row per account and scenario; `DELETE /api/scenario-results?scenarioId=` plus `clearScenarioResult()` in `js/scenario-results.js` already clear a single result; the account page renders progress. Missing: a bulk-delete endpoint and UI, password re-auth, and optional confirmation. |
-| [#43](https://github.com/CC09092025/ScamScan-TW/issues/43) | Build an admin panel for submissions and accounts | Could | `submissions.status` defaults to `pending`, `accounts.can_submit` gates writes, the submissions API is account-scoped, and the account page lists a user's submissions. Missing: an admin role, staff routes and UI, approve/reject/edit transitions, an audit log, and CSRF protection. |
-| [#44](https://github.com/CC09092025/ScamScan-TW/issues/44) | Lock scenarios until the previous one is completed | Could | `account_scenario_results` records `complete`, `incorrect`, or `missed` per scenario; scenario queries are ordered by id; the email, message, and website renderers restore saved results. Missing: an explicit order column, a defined lock rule, server-side enforcement, and locked-state UI. |
-| [#45](https://github.com/CC09092025/ScamScan-TW/issues/45) | Add end-of-module quizzes to Learn pages | Could | Learn topic pages exist as static HTML, scenario data already includes red flags and explanations, and `js/review-core.js` provides shared scoring. Missing: quiz content and data, a quiz UI, score persistence, and links from each lesson. |
+| Issue                                                      | Title                                              | Which bucket from Milestone 1 (Should, Could or Won't) | What already exists to build on                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [#37](https://github.com/CC09092025/ScamScan-TW/issues/37) | Follow system theme changes live                   | Could                                                  | `js/theme.js` already reads `prefers-color-scheme` on first load, persists the choice in `localStorage`, and toggles the `.dark` class. The header has `#theme-toggle`, and `src/input.css` defines the dark variant and tokens. Missing: a live `matchMedia` listener and an explicit System/Light/Dark choice.               |
+| [#38](https://github.com/CC09092025/ScamScan-TW/issues/38) | Allow username changes with password confirmation  | Won't                                                  | `accounts.username` is `UNIQUE`, `requireAccount` resolves the signed-in row from the session, `GET /api/auth/me` returns it, and login uses bcrypt. Missing: an update endpoint and account UI, password re-entry, duplicate handling (`409`), and a change limit or cooldown.                                                |
+| [#39](https://github.com/CC09092025/ScamScan-TW/issues/39) | Require email verification before account creation | Won't                                                  | `POST /api/accounts` validates the email and `accounts.email` is `UNIQUE`; sessions already live in PostgreSQL. Missing: an email provider, a pending-verification table or token, a code-entry step, expiry, and rate limiting.                                                                                               |
+| [#40](https://github.com/CC09092025/ScamScan-TW/issues/40) | Allow changing an account's email address          | Won't                                                  | Same account and session foundation. `accounts.id` is the stable owner key for submissions and results, so an email change does not orphan data. Missing: an update endpoint, password check, confirmation sent to the old address, and uniqueness handling.                                                                   |
+| [#41](https://github.com/CC09092025/ScamScan-TW/issues/41) | Support phone number sign-up and login             | Won't                                                  | `accounts`, bcrypt password checks, and session login already exist. Missing: a phone column, an SMS provider, number normalization and verification, an alternate login form, and privacy/rate-limit rules.                                                                                                                   |
+| [#42](https://github.com/CC09092025/ScamScan-TW/issues/42) | Add a reset-all-progress action                    | Should                                                 | `account_scenario_results` stores one row per account and scenario; `DELETE /api/scenario-results?scenarioId=` plus `clearScenarioResult()` in `js/scenario-results.js` already clear a single result; the account page renders progress. Missing: a bulk-delete endpoint and UI, password re-auth, and optional confirmation. |
+| [#43](https://github.com/CC09092025/ScamScan-TW/issues/43) | Build an admin panel for submissions and accounts  | Could                                                  | `submissions.status` defaults to `pending`, `accounts.can_submit` gates writes, the submissions API is account-scoped, and the account page lists a user's submissions. Missing: an admin role, staff routes and UI, approve/reject/edit transitions, an audit log, and CSRF protection.                                       |
+| [#44](https://github.com/CC09092025/ScamScan-TW/issues/44) | Lock scenarios until the previous one is completed | Could                                                  | `account_scenario_results` records `complete`, `incorrect`, or `missed` per scenario; scenario queries are ordered by id; the email, message, and website renderers restore saved results. Missing: an explicit order column, a defined lock rule, server-side enforcement, and locked-state UI.                               |
+| [#45](https://github.com/CC09092025/ScamScan-TW/issues/45) | Add end-of-module quizzes to Learn pages           | Could                                                  | Learn topic pages exist as static HTML, scenario data already includes red flags and explanations, and `js/review-core.js` provides shared scoring. Missing: quiz content and data, a quiz UI, score persistence, and links from each lesson.                                                                                  |
 
 ### 8.3 Screenshots
 
@@ -2531,8 +2531,8 @@ GET /submit/ 200
 **Merged Pull Request, Database:** https://github.com/CC09092025/ScamScan-TW/pull/33
 **Merged Pull Request, Connect:** N/A
 **Merged Pull Request, Deploy:** N/A
-**Merged Pull Request, Docs:** https://github.com/...
-**Release v1.0.0:** https://github.com/...
+**Merged Pull Request, Docs:** https://github.com/CC09092025/ScamScan-TW/pull/47
+**Release v1.0.0:** https://github.com/CC09092025/ScamScan-TW/releases/tag/v1.0.0
 
 Connecting the server to the database happened across multiple branches not one single branch, primarily these two: https://github.com/CC09092025/ScamScan-TW/pull/33 and https://github.com/CC09092025/ScamScan-TW/pull/34
 
@@ -2685,16 +2685,16 @@ grep: warning: stray \ before e
 
 > What I will say and click in each section. Short notes, not sentences to read. The minutes add up to 20 to 30 in total.
 
-| Section                           | Minutes | What I will say and show |
-| --------------------------------- | ------- | ------------------------ |
-| 1. Opening                        | 1       |                          |
-| 2. Live demo                      | 5       |                          |
-| 3. One action through every layer | 4       |                          |
-| 4. Code review                    | 7       |                          |
-| 5. A bug found out loud           | 2       |                          |
-| 6. Deployment                     | 2       |                          |
-| 7. Future Work and limits         | 2       |                          |
-| 8. Questions                      | 3 to 5  |                          |
+| Section                           | Minutes | What I will say and show                                    |
+| --------------------------------- | ------- | ----------------------------------------------------------- |
+| 1. Opening                        | 1       | I will introduce the concept of the website and its purpose |
+| 2. Live demo                      | 5       |                                                             |
+| 3. One action through every layer | 4       |                                                             |
+| 4. Code review                    | 7       |                                                             |
+| 5. A bug found out loud           | 2       |                                                             |
+| 6. Deployment                     | 2       |                                                             |
+| 7. Future Work and limits         | 2       |                                                             |
+| 8. Questions                      | 3 to 5  |                                                             |
 
 - **My one-sentence problem statement:** YOUR ANSWER HERE
 - **The files I will open in the code review, in order, and the one point I will make about each:** YOUR ANSWER HERE
@@ -2739,28 +2739,58 @@ grep: warning: stray \ before e
 
 > Two to four sentences each, about your own project.
 
-1. **Runtime:** YOUR ANSWER HERE
-2. **Server and browser:** YOUR ANSWER HERE
+1. **Runtime:**
+
+> I already understood some of the differences between using JavaScript in a browser and using it in a runtime such as Node.js or Deno. Browsers keep their JavaScript environments restricted because it is much easier for a malicious actor to compromise a device or gain access to other parts of the browser environment if those restrictions are not in place.
+
+2. **Server and browser:**
+
+>
+
 3. **Database:** YOUR ANSWER HERE
-4. **Integration:** YOUR ANSWER HERE
-5. **Deployment:** YOUR ANSWER HERE
-6. **Plan against result:** YOUR ANSWER HERE
-7. **What next:** YOUR ANSWER HERE
-8. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+
+> There are also many more related tables, meaning tables that are connected to one another. The original `data.json` file contained all the scenario details together, whereas the database uses one central table for the scenarios, with several additional tables dedicated to storing different types of specialized data points.
+>
+> For example, the `scenarios` table holds `id`, `title`, `description`, `category`, `difficulty`, `completed`, `is_scam`, and `explanation`, while `email_scenarios` holds `scenario_id`, `subject`, `sender_name`, `sender_address`, `timestamp`, `recipient`, `greeting`, `paragraphs`, `cta` (call to action), `signature_name`, `signature_company`, and `attachments`.
+> These fields are specific to email scenarios and are not used by any other scenario types. Including them in the general `scenarios` table would result in numerous empty columns for scenarios that are not emails. Separating them into their own table keeps the database more organized and avoids storing unnecessary NULL values.
+
+4. **Integration:**
+
+> The most difficult layer to debug was the integration between the frontend and backend. This involved issues such as the backend crashing when the database shut down, or the backend being unable to access the database despite having the correct credentials and network connectivity due to the order in which the services were started.
+
+5. **Deployment:**
+
+> I did not notice any substantial changes when moving the database or backend / frontend from localhost to hosting with Render.
+
+6. **Plan against result:**
+
+> Initially there was no plan to allow users to submit scenarios to be reviewed and potentially added to the scenarios list, but given a form was one of the requirements for the milestone, I added it in. Additionally, I had planned for a more robust scoring system, however that had not been implemented.
+
+7. **What next:**
+
+> I would like to create an admin panel that could be used for functions such as disabling account creation, preventing specific accounts from submitting new scenarios, and reviewing submitted scenarios, including modifying, rejecting, or approving them. It could also provide additional account management functionality to assist staff. However, these API endpoints do not currently exist, and the system has no way of identifying whether an account belongs to a staff member.
+
+8. **Tools (including any AI tool, and what I did myself):**
+
+> Admittedly, a substantial amount of AI was used during the final portion of the milestone project. I primarily used OpenCode, an open-source coding agent, along with the free models it provides, to help develop the features that were added. These included implementing the database, creating the backend, and developing features such as account management and the gameplay functionality for completing the scenarios.
+>
+> I was concerned about presenting what would have effectively been an empty project outline, as scenario gameplay is the main component of the program, while the account management system was necessary to allow users to manage their scenario submissions. Neither had been implemented by Milestone 2 and with only a few days to implement it all, I admit I panicked .
+>
+> I reviewed all the changes it made and pushed back where I felt the implementation was incorrect or did not align with how I wanted the functionality to work.
 
 ### Self-assessment
 
-| Area                            | Points | My score | One line of justification |
-| ------------------------------- | ------ | -------- | ------------------------- |
-| Plan, API spec and data model   | 8      |          |                           |
-| Node project and Express server | 15     |          |                           |
-| Database and persistence        | 12     |          |                           |
-| Connecting the front end        | 10     |          |                           |
-| Testing and debugging           | 10     |          |                           |
-| Deployment                      | 10     |          |                           |
-| Git, GitHub and README          | 10     |          |                           |
-| Reflection and completeness     | 5      |          |                           |
-| Showcase                        | 20     |          |                           |
+| Area                            | Points | My score | One line of justification                                                                                                                 |
+| ------------------------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Plan, API spec and data model   | 8      | 7        | I believe I had a strong planning with a good API spect and Data Model                                                                    |
+| Node project and Express server | 15     | 12       | I believe I created a good backend with express.                                                                                          |
+| Database and persistence        | 12     | 10       | I believe I created a strong database that fits the use-case of the project.                                                              |
+| Connecting the front end        | 10     | 8        | I believe that the frontend was properly connected with the backend.                                                                      |
+| Testing and debugging           | 10     | 8        | I believe I properly and extensively tested every feature after implementation and ensured everything looked and performed properly.      |
+| Deployment                      | 10     | 9        | I was able to publish the database and website onto Render with only minor error initially, but was easily resolved.                      |
+| Git, GitHub and README          | 10     | 9        | I believe I showed my understanding of Git and GitHub strongly and the README lays out the project                                        |
+| Reflection and completeness     | 5      | 5        | I believe I showed what I understood and also admitted my shortcomings and my extensive use of AI to push the project to a v1 finish line |
+| Showcase                        | 20     | 15       | I believe it demonstrates most aspects, though it was recorded late at night, so its not the best put-together                            |
 
 ## Bonus (optional)
 

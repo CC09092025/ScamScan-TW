@@ -1,4 +1,4 @@
-# ScamScan
+# ScamScan-TW
 
 **Learn to spot a scam before it costs you.**
 
@@ -64,7 +64,7 @@ ScamScan was developed as a Web Development course project. See [docs/final/fina
 
 ---
 
-## Features
+> **Mission**: Help people become more skeptical and better at spotting social engineering attacks.
 
 - **Interactive scenario review** for three formats:
   - Email, with sender details, paragraphs, call-to-action buttons, and attachments.
@@ -83,7 +83,7 @@ ScamScan was developed as a Web Development course project. See [docs/final/fina
 
 ---
 
-## Showcase
+---
 
 <table>
 <tr>
@@ -138,20 +138,38 @@ ScamScan was developed as a Web Development course project. See [docs/final/fina
 
 ScamScan is a traditional multi-page app with a JSON API. There is no frontend framework and no client-side router: each page is its own HTML document.
 
+```yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scamscan-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scamscan
+      POSTGRES_PASSWORD:
+      POSTGRES_DB: scamscan
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - scamscan-postgres-data:/var/lib/postgresql/data
+volumes:
+  scamscan-postgres-data: null
 ```
-┌────────────────────┐       /api/* (dev proxy)      ┌─────────────────────┐
-│      Browser       │ ───────────────────────────► │   Express server    │
-│  HTML / CSS / JS   │ ◄─────────────────────────── │   server/index.js   │
-└─────────┬──────────┘          JSON responses      └──────────┬──────────┘
-          │                                                    │ pg
-          │ static assets                                      ▼
-┌─────────▼──────────┐                              ┌─────────────────────┐
-│ Vite dev server    │                              │     PostgreSQL      │
-│ or dist/ (prod)    │                              │ scenarios, accounts │
-└────────────────────┘                              │ submissions, results│
-                                                    │ sessions            │
-                                                    └─────────────────────┘
-```
+
+┌────────────────────┐ /api/* (dev proxy) ┌─────────────────────┐
+│ Browser │ ───────────────────────────► │ Express server │
+│ HTML / CSS / JS │ ◄─────────────────────────── │ server/index.js │
+└─────────┬──────────┘ JSON responses └──────────┬──────────┘
+│ │ pg
+│ static assets ▼
+┌─────────▼──────────┐ ┌─────────────────────┐
+│ Vite dev server │ │ PostgreSQL │
+│ or dist/ (prod) │ │ scenarios, accounts │
+└────────────────────┘ │ submissions, results│
+│ sessions │
+└─────────────────────┘
+
+````
 
 - In **development**, Vite serves the pages and proxies `/api` to the Express server (`http://localhost:${PORT || 3000}`).
 - In **production**, `npm run build` writes the site to `dist/`, and Express serves it with `express.static`. The same server hosts the API, so there is one origin and one port.
@@ -219,7 +237,7 @@ ScamScanTW/
 ├── .env.example
 ├── docs/                         # Design docs, notebooks, screenshots
 └── .github/workflows/test.yaml   # CI build
-```
+````
 
 > `public/scenarios/<category>/data.json` is read by `server/seed.js`. Those JSON files are not included in this repository; use `seed.sql` or add them yourself if you want to seed from JSON.
 
@@ -240,16 +258,33 @@ Optional:
 
 ### 1. Clone the repository
 
-```bash
+````bash
 git clone https://github.com/CC09092025/ScamScan-TW.git
 cd ScamScan-TW
-```
 
 ### 2. Install dependencies
 
 ```bash
 npm install
-```
+
+# 3. Set up environment variables
+cp .env.example .env
+# Edit .env with your credentials (DATABASE_URL, SESSION_SECRET)
+
+# 3. Start the database
+docker compose up -d  # or start scamscan-postgres manually
+
+# 4. Run schema + seed
+psql "$DATABASE_URL" -f schema.sql
+node server/seed.js
+
+# 5. Start the servers
+npm run dev      # Vite on port 5173
+npm run server   # Express on port 5000
+
+# 6. Open the app
+open http://localhost:5173
+````
 
 ### 3. Configure the environment
 
@@ -350,7 +385,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Available Scripts
+## 📁 Project Structure
 
 | Command                  | Description                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------- |
@@ -782,7 +817,7 @@ If you are adding a new scenario format, update the schema, the seeder, the API 
 
 ---
 
-## Disclaimer
+---
 
 ScamScan is an educational project. It is intended to raise awareness of common scams, phishing attempts, and online security threats. Its content and interactive activities are for educational purposes only and are not professional cybersecurity advice or a guarantee of protection.
 
